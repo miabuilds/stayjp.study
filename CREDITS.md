@@ -50,6 +50,14 @@
 - `a-n3-16.jpg` POSTCARD STAMPS（John K Thorne）— flickr.com/photos/89918055@N05/14584896301（CC0）
 - `a-n4-15.jpg` Rubber gloves（rawpixel）— rawpixel.com/image/5940545（CC0）
 - `a-n2-13.jpg` Chikuwa-salad at izakaya in Kumamoto（妖精書士）— commons.wikimedia.org/wiki/File:Chikuwa-salad_at_izakaya_in_Kumamoto.jpg（CC0）
+- `a-n5-15.jpg` Christmas cake!（clvs7）— flickr.com/photos/182866455@N04/49277398267（CC0）
+- `a-n3-17.jpg` Gift Box（George Dolgikh）— stocksnap.io/photo/gift-box-KBGJKIUPDH（CC0）
+- `a-n4-16.jpg` Writing Postcard（Roman Drits）— stocksnap.io/photo/writing-postcard-85D4IPPQ98（CC0）
+- `a-n2-14.jpg` Kiyomizu-dera temple（clvs7）— flickr.com/photos/182866455@N04/50503848243（CC0）
+- `a-n5-16.jpg` Close-up of several wrinkled yellow Yuzu fruits（渡邉厚夫）— wordpress.org/photos/photo/758692fdc7（CC0）
+- `a-n3-18.jpg` Kakesoba of Fuji-soba（毒島みるく）— commons.wikimedia.org/wiki/File:Kakesoba_of_Fuji-soba.jpg（CC0）
+- `a-n4-17.jpg` Omikuji at Senso-ji Temple（Sominemo）— flickr.com/photos/200230397@N07/53576370469（CC0）
+- `a-n2-15.jpg` Osechi 001（Ocdp）— commons.wikimedia.org/wiki/File:Osechi_001.jpg（CC0）
 
 ## 繪本故事插圖 — StayJP 自製
 

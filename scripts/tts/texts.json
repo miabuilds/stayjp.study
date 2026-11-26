@@ -2430,6 +2430,13 @@
     ]
   },
   {
+    "text": "LINEなら、すぐに新年のあいさつを送れるので、使う人が増えました。",
+    "hash": "db45561de4a3",
+    "sources": [
+      "article#a-n4-16"
+    ]
+  },
+  {
     "text": "SNSの普及によってどんな新しい問題が生まれましたか。",
     "hash": "9aaa32246e05",
     "sources": [
@@ -2757,7 +2764,8 @@
     "hash": "dd450823cddf",
     "sources": [
       "vocab-n5",
-      "article-vocab#a-n5-13"
+      "article-vocab#a-n5-13",
+      "article-vocab#a-n5-15"
     ]
   },
   {
@@ -4780,7 +4788,8 @@
     "text": "あまい",
     "hash": "54a98b039322",
     "sources": [
-      "vocab-n5"
+      "vocab-n5",
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -5966,6 +5975,13 @@
     ]
   },
   {
+    "text": "いえでかぞくとケーキとチキンをたべます。",
+    "hash": "82729be88386",
+    "sources": [
+      "article#a-n5-15"
+    ]
+  },
+  {
     "text": "いか",
     "hash": "eda9dcc5477a",
     "sources": [
@@ -6937,6 +6953,13 @@
     ]
   },
   {
+    "text": "いちご",
+    "hash": "4e325762999a",
+    "sources": [
+      "article-vocab#a-n5-15"
+    ]
+  },
+  {
     "text": "いちごいちえ",
     "hash": "3894166a90cc",
     "sources": [
@@ -7020,7 +7043,8 @@
     "text": "いちばん",
     "hash": "419d11f5e0ff",
     "sources": [
-      "vocab-n5"
+      "vocab-n5",
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -8223,7 +8247,8 @@
     "hash": "9ebfcf3f2e60",
     "sources": [
       "vocab-n5",
-      "article-vocab#a-n5-14"
+      "article-vocab#a-n5-14",
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -8279,6 +8304,13 @@
       "article-vocab#a-n4-13",
       "article-vocab#a-n3-6-n4",
       "article-vocab#a-n4-13-n3"
+    ]
+  },
+  {
+    "text": "いわかん",
+    "hash": "8e38391942f9",
+    "sources": [
+      "article-vocab#a-n2-14"
     ]
   },
   {
@@ -10221,6 +10253,13 @@
     ]
   },
   {
+    "text": "えんぎもの",
+    "hash": "12e7dfa9539d",
+    "sources": [
+      "article-vocab#a-n2-15"
+    ]
+  },
+  {
     "text": "えんげん",
     "hash": "9814ca4a7e41",
     "sources": [
@@ -10657,7 +10696,8 @@
     "text": "おうぼ",
     "hash": "bd7348821bc5",
     "sources": [
-      "vocab-n2"
+      "vocab-n2",
+      "article-vocab#a-n2-14"
     ]
   },
   {
@@ -10840,6 +10880,13 @@
     "hash": "5e0096899c4c",
     "sources": [
       "vocab-n2"
+    ]
+  },
+  {
+    "text": "おおみそか",
+    "hash": "d814222cee2b",
+    "sources": [
+      "article-vocab#a-n3-18"
     ]
   },
   {
@@ -11222,6 +11269,13 @@
     ]
   },
   {
+    "text": "おさいせん",
+    "hash": "5cbfbaf33b4e",
+    "sources": [
+      "article-vocab#a-n4-17"
+    ]
+  },
+  {
     "text": "おさえる",
     "hash": "e84281b77476",
     "sources": [
@@ -11444,6 +11498,27 @@
     "hash": "a677d5072ace",
     "sources": [
       "phrases"
+    ]
+  },
+  {
+    "text": "おせいぼ",
+    "hash": "e15d9d83af01",
+    "sources": [
+      "article-vocab#a-n3-17"
+    ]
+  },
+  {
+    "text": "おせちの一品一品には願いが込められており、黒豆は「まめに働く」ことから勤勉と健康を意味する。",
+    "hash": "334472660ec0",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
+    "text": "おせち料理は、一つ一つの料理に意味が込められているそうです。",
+    "hash": "8e9d570e5b1d",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -12155,6 +12230,27 @@
     ]
   },
   {
+    "text": "おまもり",
+    "hash": "be4ac99cb7ea",
+    "sources": [
+      "article-vocab#a-n4-17"
+    ]
+  },
+  {
+    "text": "おみくじ",
+    "hash": "c8731ddb6bb4",
+    "sources": [
+      "article-vocab#a-n4-17"
+    ]
+  },
+  {
+    "text": "おみくじを引いてみたいです。",
+    "hash": "a4b3e572d38c",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "おみまい",
     "hash": "c64f6072eb39",
     "sources": [
@@ -12553,7 +12649,15 @@
     "sources": [
       "vocab-n4",
       "article-vocab#a-n3-14-n4",
-      "article-vocab#a-n3-16-n4"
+      "article-vocab#a-n3-16-n4",
+      "article-vocab#a-n4-16"
+    ]
+  },
+  {
+    "text": "おれいじょう",
+    "hash": "a28b80bb87ca",
+    "sources": [
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -13147,6 +13251,20 @@
     ]
   },
   {
+    "text": "お歳暮は感謝の気持ちを伝えるものなので、もらっても、お返しする必要はありません。",
+    "hash": "7c187136f355",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
+    "text": "お歳暮を贈る時期は、十二月上旬から二十日ごろまでが一般的だと言われています。",
+    "hash": "7fafcad0194e",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
     "text": "お皿が六つあります。",
     "hash": "c98476e922bb",
     "sources": [
@@ -13340,6 +13458,20 @@
     "hash": "890e029d2bf0",
     "sources": [
       "vocab-n4#神社"
+    ]
+  },
+  {
+    "text": "お正月は家でゆっくりします。",
+    "hash": "7ad51013217d",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
+    "text": "お正月は店が休みかもしれません。",
+    "hash": "524fa345a00f",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -13775,6 +13907,20 @@
     "hash": "f32fd81e32d9",
     "sources": [
       "grammar-n1#n1-60"
+    ]
+  },
+  {
+    "text": "お礼状には「お心づかいをいただき、誠にありがとうございます」と書くと丁寧です。",
+    "hash": "527f2de53e71",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
+    "text": "お賽銭を入れたら、二礼二拍手一礼でお参りをする。",
+    "hash": "7ff216240cc5",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -15749,7 +15895,8 @@
     "text": "かぜ",
     "hash": "eeae999e9ad7",
     "sources": [
-      "vocab-n5"
+      "vocab-n5",
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -15829,6 +15976,7 @@
     "sources": [
       "vocab-n5",
       "article-vocab#a-n5-3",
+      "article-vocab#a-n5-15",
       "essentials"
     ]
   },
@@ -16470,7 +16618,8 @@
     "sources": [
       "vocab-n2",
       "article-vocab#a-n1-2-n3",
-      "article-vocab#a-n5-2-n3"
+      "article-vocab#a-n5-2-n3",
+      "article-vocab#a-n3-18"
     ]
   },
   {
@@ -16769,6 +16918,20 @@
     "hash": "c90c25500402",
     "sources": [
       "vocab-n2"
+    ]
+  },
+  {
+    "text": "かぼちゃ",
+    "hash": "9c24f5bf45da",
+    "sources": [
+      "article-vocab#a-n5-16"
+    ]
+  },
+  {
+    "text": "かぼちゃはあまくておいしいです。",
+    "hash": "7ee670d1775c",
+    "sources": [
+      "article#a-n5-16"
     ]
   },
   {
@@ -17528,11 +17691,19 @@
     ]
   },
   {
+    "text": "がんじつ",
+    "hash": "c7d23e4aa2b3",
+    "sources": [
+      "article-vocab#a-n4-16"
+    ]
+  },
+  {
     "text": "かんしゃ",
     "hash": "d1575c806f70",
     "sources": [
       "article-vocab#a-n3-12-n4",
-      "article-vocab#a-n2-12-n4"
+      "article-vocab#a-n2-12-n4",
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -18580,6 +18751,13 @@
     "hash": "623a95136aef",
     "sources": [
       "vocab-n2"
+    ]
+  },
+  {
+    "text": "きせいひん",
+    "hash": "696c1cb8b5bf",
+    "sources": [
+      "article-vocab#a-n2-15"
     ]
   },
   {
@@ -20907,6 +21085,13 @@
     ]
   },
   {
+    "text": "きんうん",
+    "hash": "0e240b9cd2eb",
+    "sources": [
+      "article-vocab#a-n3-18"
+    ]
+  },
+  {
     "text": "ぎんが",
     "hash": "77f0d4c0004b",
     "sources": [
@@ -21091,7 +21276,8 @@
     "text": "きんべん",
     "hash": "857360b53522",
     "sources": [
-      "vocab-n2"
+      "vocab-n2",
+      "article-vocab#a-n2-15"
     ]
   },
   {
@@ -21989,6 +22175,27 @@
     ]
   },
   {
+    "text": "クリスマス",
+    "hash": "a646289ad73a",
+    "sources": [
+      "article-vocab#a-n5-15"
+    ]
+  },
+  {
+    "text": "クリスマスに何をしますか。",
+    "hash": "4e6c5d7e2053",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
+    "text": "クリスマスのケーキを予約しておきました。",
+    "hash": "9f50fc612db8",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "クリスマスの一日だけ休戦し、敵味方が同じ塹壕の外で歌を交わしたという逸話は名高い。",
     "hash": "804c3551e77c",
     "sources": [
@@ -22098,7 +22305,8 @@
     "text": "くろう",
     "hash": "8ad8d5f68ce6",
     "sources": [
-      "vocab-n3"
+      "vocab-n3",
+      "article-vocab#a-n3-18"
     ]
   },
   {
@@ -22718,6 +22926,13 @@
     "hash": "45e961de31d0",
     "sources": [
       "vocab-n1"
+    ]
+  },
+  {
+    "text": "ケーキ",
+    "hash": "c973e21d6d52",
+    "sources": [
+      "article-vocab#a-n5-15"
     ]
   },
   {
@@ -25167,7 +25382,8 @@
     "text": "こうへい",
     "hash": "a3b90f95d196",
     "sources": [
-      "vocab-n3"
+      "vocab-n3",
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -29321,6 +29537,13 @@
     ]
   },
   {
+    "text": "この行事がこれほど注目されるのは、漢字という身近な文字を通して、一年の出来事を振り返ることができるからだ。",
+    "hash": "2a1af4fdc070",
+    "sources": [
+      "article#a-n2-14"
+    ]
+  },
+  {
     "text": "この講演は、これから起業を目指す学生にとって非常に有益な内容だった。",
     "hash": "2cc5943272c1",
     "sources": [
@@ -33121,6 +33344,13 @@
     ]
   },
   {
+    "text": "こめる",
+    "hash": "ed5e27c25ffe",
+    "sources": [
+      "article-vocab#a-n3-18"
+    ]
+  },
+  {
     "text": "ごめん",
     "hash": "573351f8aafa",
     "sources": [
@@ -33293,6 +33523,13 @@
     "hash": "0ca0756be5ff",
     "sources": [
       "article#a-n2-11"
+    ]
+  },
+  {
+    "text": "これが「今年の漢字」と呼ばれる行事で、その年の世相を表す漢字一字を、一般の人々の投票で決めるものだ。",
+    "hash": "64637b0dbe28",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -33597,6 +33834,13 @@
     ]
   },
   {
+    "text": "これはプレゼントです。",
+    "hash": "30590cf914e0",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "これはほんの気持ちですが、どうぞお受け取りください。",
     "hash": "1600f50d6c4d",
     "sources": [
@@ -33797,6 +34041,13 @@
     "hash": "842e32ce5e80",
     "sources": [
       "speak-test"
+    ]
+  },
+  {
+    "text": "これをゆずゆといいます。",
+    "hash": "ea4606496683",
+    "sources": [
+      "article#a-n5-16"
     ]
   },
   {
@@ -35309,7 +35560,8 @@
     "hash": "d8d57142d368",
     "sources": [
       "vocab-n3",
-      "article-vocab#a-n3-14"
+      "article-vocab#a-n3-14",
+      "article-vocab#a-n4-17"
     ]
   },
   {
@@ -36002,6 +36254,13 @@
     ]
   },
   {
+    "text": "さらに昆布巻きは「喜ぶ」に通じ、金色に輝く栗きんとんは財運を呼ぶ縁起物として欠かせない存在である。",
+    "hash": "1cdaf15e4efb",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "さらに厄介なのは、自分の好みに合う情報ばかりが表示される仕組みだ。",
     "hash": "20ff1277b695",
     "sources": [
@@ -36141,6 +36400,13 @@
     "sources": [
       "vocab-n5",
       "essentials"
+    ]
+  },
+  {
+    "text": "さんがにち",
+    "hash": "7c8e408df94c",
+    "sources": [
+      "article-vocab#a-n4-17"
     ]
   },
   {
@@ -37736,6 +38002,13 @@
     ]
   },
   {
+    "text": "しそんはんえい",
+    "hash": "7169bc37fc94",
+    "sources": [
+      "article-vocab#a-n2-15"
+    ]
+  },
+  {
     "text": "した",
     "hash": "98502b144336",
     "sources": [
@@ -39324,7 +39597,9 @@
       "article-vocab#a-n5-1-n2",
       "article-vocab#a-n5-3-n2",
       "article-vocab#a-n3-13-n4",
-      "article-vocab#a-n5-11-n2"
+      "article-vocab#a-n5-11-n2",
+      "article-vocab#a-n3-17",
+      "article-vocab#a-n3-18"
     ]
   },
   {
@@ -39656,6 +39931,13 @@
     ]
   },
   {
+    "text": "じゅうばこ",
+    "hash": "113ca3f477c0",
+    "sources": [
+      "article-vocab#a-n2-15"
+    ]
+  },
+  {
     "text": "しゅうふく",
     "hash": "6085f5297e8d",
     "sources": [
@@ -39927,6 +40209,13 @@
     "hash": "734f3ca139fa",
     "sources": [
       "vocab-n2"
+    ]
+  },
+  {
+    "text": "しゅさい",
+    "hash": "252a13f84a56",
+    "sources": [
+      "article-vocab#a-n2-14"
     ]
   },
   {
@@ -40274,6 +40563,13 @@
     "hash": "7dd15a538019",
     "sources": [
       "vocab-n1"
+    ]
+  },
+  {
+    "text": "しゅふ",
+    "hash": "7325fb0118b0",
+    "sources": [
+      "article-vocab#a-n2-15"
     ]
   },
   {
@@ -40805,7 +41101,8 @@
     "text": "じょうじゅん",
     "hash": "14c5e11874da",
     "sources": [
-      "vocab-n2"
+      "vocab-n2",
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -41896,7 +42193,15 @@
     "text": "しろい",
     "hash": "b9be63dcb45f",
     "sources": [
-      "vocab-n5"
+      "vocab-n5",
+      "article-vocab#a-n5-15"
+    ]
+  },
+  {
+    "text": "しろいケーキのうえにあかいいちごがあります。",
+    "hash": "4e4564528939",
+    "sources": [
+      "article#a-n5-15"
     ]
   },
   {
@@ -45168,6 +45473,13 @@
     ]
   },
   {
+    "text": "せそう",
+    "hash": "96bd5f8b8aad",
+    "sources": [
+      "article-vocab#a-n2-14"
+    ]
+  },
+  {
     "text": "せだい",
     "hash": "325b66152b62",
     "sources": [
@@ -46907,6 +47219,13 @@
     ]
   },
   {
+    "text": "そうりょ",
+    "hash": "10d71e85a9a3",
+    "sources": [
+      "article-vocab#a-n2-14"
+    ]
+  },
+  {
     "text": "そうりょう",
     "hash": "af1e37b37c55",
     "sources": [
@@ -47203,6 +47522,13 @@
     ]
   },
   {
+    "text": "そこで陳さんも、今年は夜十一時までに必ず食べ終えることにしました。",
+    "hash": "651582039bee",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "そこで土曜日、友人と一緒に買い物をするために、ある店まで出かけることにした。",
     "hash": "0dd66039fb90",
     "sources": [
@@ -47340,6 +47666,13 @@
     "hash": "8252e9ab2436",
     "sources": [
       "article#a-n5-7-n3"
+    ]
+  },
+  {
+    "text": "そして、母にあげる健康のお守りを買った。",
+    "hash": "4f73eef04eeb",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -47588,6 +47921,13 @@
     ]
   },
   {
+    "text": "そのあと、おみくじを引いたら、王さんは「小吉」で、田中さんは「大吉」だった。",
+    "hash": "8a6fb5e0561a",
+    "sources": [
+      "article#a-n4-17"
+    ]
+  },
+  {
     "text": "そのいっぽう",
     "hash": "97b331ee9607",
     "sources": [
@@ -47790,6 +48130,13 @@
     "hash": "5a87db999dd4",
     "sources": [
       "article#a-n2-2-n3"
+    ]
+  },
+  {
+    "text": "そのため、味付けは濃いめで日持ちするものが多く、主婦は年末に大忙しで準備を整えておく必要があった。",
+    "hash": "bf7da5278070",
+    "sources": [
+      "article#a-n2-15"
     ]
   },
   {
@@ -48655,6 +49002,13 @@
     ]
   },
   {
+    "text": "そばを食べる理由は二つあると言われています。",
+    "hash": "56b52e4e4e29",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "そびえる",
     "hash": "637553ee8b73",
     "sources": [
@@ -48915,6 +49269,13 @@
     "hash": "0351c1b1d4ba",
     "sources": [
       "article#a-n4-8-n3"
+    ]
+  },
+  {
+    "text": "それでも毎年多くの人が投票するのは、字そのものより、そこに込めた自分の思いを言葉にしたいからではないだろうか。",
+    "hash": "652d8d980971",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -49373,6 +49734,13 @@
     "hash": "7c5416463f3d",
     "sources": [
       "article#eh-n4-2-n2"
+    ]
+  },
+  {
+    "text": "そんなときのために、今のうちから自分の一年を振り返り、心に残った一字とその理由を考えておくと役に立つ。",
+    "hash": "f9f414b3049e",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -50582,6 +50950,13 @@
     ]
   },
   {
+    "text": "だからはやくちゅうもんしましょう。",
+    "hash": "f2ef5059a1e6",
+    "sources": [
+      "article#a-n5-15"
+    ]
+  },
+  {
     "text": "たからもの",
     "hash": "4134cf6b47de",
     "sources": [
@@ -50646,6 +51021,13 @@
     "hash": "1ba4f4acf00f",
     "sources": [
       "vocab-n5"
+    ]
+  },
+  {
+    "text": "たくさんの人がケーキをちゅうもんします。",
+    "hash": "92ebb8e8e1e7",
+    "sources": [
+      "article#a-n5-15"
     ]
   },
   {
@@ -51136,10 +51518,24 @@
     ]
   },
   {
+    "text": "ただし、全部の人がこの意味を信じているわけではなく、おいしいから食べるという人も多いです。",
+    "hash": "bd64ead97e9d",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "ただし、断れるかどうかは店によって違うし、最近はお通しを出さない店も増えてきた。",
     "hash": "cef67eeee59c",
     "sources": [
       "article#a-n2-11-n3"
+    ]
+  },
+  {
+    "text": "ただし、届いたらすぐに電話やお礼状で感謝を伝えるようにします。",
+    "hash": "689a2847bebb",
+    "sources": [
+      "article#a-n3-17"
     ]
   },
   {
@@ -51521,6 +51917,13 @@
     "hash": "41c5c9ce1ab7",
     "sources": [
       "article#a-n2-10-n4"
+    ]
+  },
+  {
+    "text": "たとえば香川県では、うどんが有名な土地なので、年越しうどんを食べる家庭も少なくありません。",
+    "hash": "05a716b4abb5",
+    "sources": [
+      "article#a-n3-18"
     ]
   },
   {
@@ -52234,7 +52637,8 @@
     "sources": [
       "article-vocab#a-n3-5-n2",
       "article-vocab#a-n5-2-n2",
-      "article-vocab#a-n5-10-n2"
+      "article-vocab#a-n5-10-n2",
+      "article-vocab#a-n2-14"
     ]
   },
   {
@@ -53053,6 +53457,13 @@
     ]
   },
   {
+    "text": "チキン",
+    "hash": "41c3decf7d23",
+    "sources": [
+      "article-vocab#a-n5-15"
+    ]
+  },
+  {
     "text": "ちく",
     "hash": "3b8420a4048a",
     "sources": [
@@ -53295,7 +53706,8 @@
     "text": "ちほう",
     "hash": "eda17f5f02af",
     "sources": [
-      "vocab-n4"
+      "vocab-n4",
+      "article-vocab#a-n3-18"
     ]
   },
   {
@@ -53621,7 +54033,8 @@
       "article-vocab#a-n4-5-n3",
       "article-vocab#a-n2-11-n3",
       "article-vocab#a-n5-10-n2",
-      "article-vocab#a-n5-10-n3"
+      "article-vocab#a-n5-10-n3",
+      "article-vocab#a-n5-15"
     ]
   },
   {
@@ -53719,6 +54132,13 @@
     ]
   },
   {
+    "text": "ちょうじゅ",
+    "hash": "269cc7cd7e52",
+    "sources": [
+      "article-vocab#a-n2-15"
+    ]
+  },
+  {
     "text": "ちょうしょ",
     "hash": "f350f5481a9e",
     "sources": [
@@ -53730,6 +54150,13 @@
     "hash": "ee7f09c6b1c1",
     "sources": [
       "vocab-n3"
+    ]
+  },
+  {
+    "text": "ちょうずや",
+    "hash": "df44dd182a14",
+    "sources": [
+      "article-vocab#a-n4-17"
     ]
   },
   {
@@ -55772,7 +56199,15 @@
     "hash": "d0592a37d947",
     "sources": [
       "vocab-n1",
-      "article-vocab#eh-n5-2-n2"
+      "article-vocab#eh-n5-2-n2",
+      "article-vocab#a-n2-14"
+    ]
+  },
+  {
+    "text": "てがき",
+    "hash": "a01beb2f6e1a",
+    "sources": [
+      "article-vocab#a-n4-16"
     ]
   },
   {
@@ -55810,7 +56245,8 @@
     "hash": "bedb1d21491a",
     "sources": [
       "vocab-n3",
-      "article-vocab#a-n5-2-n3"
+      "article-vocab#a-n5-2-n3",
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -56631,6 +57067,13 @@
     ]
   },
   {
+    "text": "でも、手書きの年賀状をもらうと、やはり嬉しいです。",
+    "hash": "e76cafe0aca5",
+    "sources": [
+      "article#a-n4-16"
+    ]
+  },
+  {
     "text": "でも、少しずつできることが増えてきました。",
     "hash": "a6baec6132c0",
     "sources": [
@@ -56663,6 +57106,13 @@
     "hash": "4eaa75630cd1",
     "sources": [
       "article#a-n2-10-n4"
+    ]
+  },
+  {
+    "text": "でも、二十四日はケーキがすぐなくなります。",
+    "hash": "93cad939ec9f",
+    "sources": [
+      "article#a-n5-15"
     ]
   },
   {
@@ -57734,7 +58184,8 @@
     "text": "とうじ",
     "hash": "803eb3dca341",
     "sources": [
-      "vocab-n3"
+      "vocab-n3",
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -58110,7 +58561,8 @@
     "text": "とうひょう",
     "hash": "a69e93c6f1a3",
     "sources": [
-      "vocab-n3"
+      "vocab-n3",
+      "article-vocab#a-n2-14"
     ]
   },
   {
@@ -58868,6 +59320,13 @@
     ]
   },
   {
+    "text": "ところで、おせちが重箱に詰められるのは、めでたさを重ねるという意味が込められているからだ。",
+    "hash": "72327913b2fb",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "ところどころ",
     "hash": "094c479f5cd1",
     "sources": [
@@ -59202,7 +59661,8 @@
     "sources": [
       "vocab-n4",
       "article-vocab#a-n2-12-n4",
-      "article-vocab#a-n3-13-n4"
+      "article-vocab#a-n3-13-n4",
+      "article-vocab#a-n4-16"
     ]
   },
   {
@@ -59583,7 +60043,8 @@
     "sources": [
       "vocab-n5",
       "article-vocab#a-n5-9",
-      "article-vocab#a-n5-13"
+      "article-vocab#a-n5-13",
+      "article-vocab#a-n5-15"
     ]
   },
   {
@@ -59591,6 +60052,13 @@
     "hash": "c1e9b6ce9ae4",
     "sources": [
       "article#a-n5-1"
+    ]
+  },
+  {
+    "text": "ともだちとたべるごはんもおいしいです。",
+    "hash": "b8238f44e5e9",
+    "sources": [
+      "article#a-n5-15"
     ]
   },
   {
@@ -59724,6 +60192,13 @@
     ]
   },
   {
+    "text": "とりい",
+    "hash": "1a5d4e49cf85",
+    "sources": [
+      "article-vocab#a-n4-17"
+    ]
+  },
+  {
     "text": "とりいれる",
     "hash": "d7e1c6d06fe3",
     "sources": [
@@ -59831,6 +60306,13 @@
     "hash": "ef3bf2e2a371",
     "sources": [
       "vocab-n3"
+    ]
+  },
+  {
+    "text": "とりひきさき",
+    "hash": "9ecd0d931f1d",
+    "sources": [
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -60686,7 +61168,8 @@
     "text": "ながいき",
     "hash": "42207c2646b8",
     "sources": [
-      "article-vocab#a-n4-13"
+      "article-vocab#a-n4-13",
+      "article-vocab#a-n3-18"
     ]
   },
   {
@@ -61034,7 +61517,8 @@
     "text": "なっとく",
     "hash": "6ec4d92e31e9",
     "sources": [
-      "vocab-n3"
+      "vocab-n3",
+      "article-vocab#a-n2-14"
     ]
   },
   {
@@ -61926,8 +62410,8 @@
     ]
   },
   {
-    "text": "にづまる",
-    "hash": "fbe4d05909a1",
+    "text": "につまる",
+    "hash": "89ed3664decb",
     "sources": [
       "vocab-n1"
     ]
@@ -62477,7 +62961,8 @@
       "vocab-n3",
       "article-vocab#a-n4-13",
       "article-vocab#a-n4-13-n2",
-      "article-vocab#a-n4-13-n3"
+      "article-vocab#a-n4-13-n3",
+      "article-vocab#a-n3-18"
     ]
   },
   {
@@ -62773,7 +63258,8 @@
     "text": "ねんがじょう",
     "hash": "f9cf67e42259",
     "sources": [
-      "article-vocab#a-n3-16"
+      "article-vocab#a-n3-16",
+      "article-vocab#a-n4-16"
     ]
   },
   {
@@ -65075,7 +65561,8 @@
     "text": "はつもうで",
     "hash": "985a6e2e03d7",
     "sources": [
-      "article-vocab#a-n3-6-n2"
+      "article-vocab#a-n3-6-n2",
+      "article-vocab#a-n4-17"
     ]
   },
   {
@@ -65345,6 +65832,13 @@
     ]
   },
   {
+    "text": "はやく",
+    "hash": "38fab5862f72",
+    "sources": [
+      "article-vocab#a-n5-15"
+    ]
+  },
+  {
     "text": "はやくち",
     "hash": "3c58894ad27e",
     "sources": [
@@ -65517,7 +66011,8 @@
     "text": "はる",
     "hash": "3f2dd2588db6",
     "sources": [
-      "vocab-n3"
+      "vocab-n3",
+      "article-vocab#a-n4-16"
     ]
   },
   {
@@ -66760,7 +67255,8 @@
       "article-vocab#a-n3-2-n4",
       "article-vocab#a-n5-5-n3",
       "article-vocab#a-n3-15-n4",
-      "article-vocab#a-n5-12-n3"
+      "article-vocab#a-n5-12-n3",
+      "article-vocab#a-n4-16"
     ]
   },
   {
@@ -67113,6 +67609,13 @@
     ]
   },
   {
+    "text": "ひもち",
+    "hash": "5e60cc35f7fe",
+    "sources": [
+      "article-vocab#a-n2-15"
+    ]
+  },
+  {
     "text": "ひもとく",
     "hash": "d016e6d1e523",
     "sources": [
@@ -67173,6 +67676,13 @@
     "hash": "2e43562e6f55",
     "sources": [
       "vocab-n2"
+    ]
+  },
+  {
+    "text": "ひゃっかてん",
+    "hash": "795cce63c402",
+    "sources": [
+      "article-vocab#a-n2-15"
     ]
   },
   {
@@ -67502,7 +68012,8 @@
     "hash": "b20c67bcce59",
     "sources": [
       "vocab-n5",
-      "article-vocab#a-n5-1"
+      "article-vocab#a-n5-1",
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -67989,7 +68500,8 @@
       "article-vocab#a-n3-3-n4",
       "article-vocab#a-n3-4-n4",
       "article-vocab#a-n2-11-n4",
-      "article-vocab#a-n2-13-n4"
+      "article-vocab#a-n2-13-n4",
+      "article-vocab#a-n4-16"
     ]
   },
   {
@@ -68649,7 +69161,8 @@
       "vocab-n3",
       "article-vocab#a-n3-4",
       "article-vocab#a-n3-4-n2",
-      "article-vocab#a-n3-13-n2"
+      "article-vocab#a-n3-13-n2",
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -69344,7 +69857,8 @@
     "text": "ふりかえる",
     "hash": "4b7d9f764f41",
     "sources": [
-      "vocab-n3"
+      "vocab-n3",
+      "article-vocab#a-n2-14"
     ]
   },
   {
@@ -70271,7 +70785,8 @@
       "article-vocab#a-n3-4",
       "article-vocab#a-n1-3-n4",
       "article-vocab#a-n3-3-n4",
-      "article-vocab#a-n3-4-n4"
+      "article-vocab#a-n3-4-n4",
+      "article-vocab#a-n4-16"
     ]
   },
   {
@@ -71515,6 +72030,13 @@
     ]
   },
   {
+    "text": "ほぞんしょく",
+    "hash": "339abac97d7e",
+    "sources": [
+      "article-vocab#a-n2-15"
+    ]
+  },
+  {
     "text": "ほぞんする",
     "hash": "ee754d10e2e3",
     "sources": [
@@ -72628,6 +73150,20 @@
     ]
   },
   {
+    "text": "また、おせちはもともと、正月三が日は火を使うことを控えるべきだという考えから生まれた保存食でもあった。",
+    "hash": "84d173272c12",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
+    "text": "また、かぼちゃをたべます。",
+    "hash": "9d3cfc53118b",
+    "sources": [
+      "article#a-n5-16"
+    ]
+  },
+  {
     "text": "また、ゴミが増えたり、マナーを守らない人が増えたりする問題も起きている。",
     "hash": "222fe3f5401c",
     "sources": [
@@ -73699,7 +74235,8 @@
     "text": "みじかい",
     "hash": "1afe719fcd2d",
     "sources": [
-      "vocab-n5"
+      "vocab-n5",
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -74691,6 +75228,13 @@
     ]
   },
   {
+    "text": "むかしから、ゆずゆに入る人はかぜをひかないといいます。",
+    "hash": "60359fdcc5b8",
+    "sources": [
+      "article#a-n5-16"
+    ]
+  },
+  {
     "text": "むかしながら",
     "hash": "94c9d2e137d2",
     "sources": [
@@ -75493,6 +76037,13 @@
     ]
   },
   {
+    "text": "めしあがります",
+    "hash": "2d3f09a9beb5",
+    "sources": [
+      "article-vocab#a-n3-18"
+    ]
+  },
+  {
     "text": "めしあがる",
     "hash": "eb8afc018da6",
     "sources": [
@@ -75617,7 +76168,8 @@
     "hash": "6facc852f056",
     "sources": [
       "vocab-n3",
-      "article-vocab#a-n5-7-n2"
+      "article-vocab#a-n5-7-n2",
+      "article-vocab#a-n3-17"
     ]
   },
   {
@@ -78037,6 +78589,20 @@
     "hash": "a1e0465e55f4",
     "sources": [
       "vocab-n2"
+    ]
+  },
+  {
+    "text": "ゆず",
+    "hash": "174b3652c403",
+    "sources": [
+      "article-vocab#a-n5-16"
+    ]
+  },
+  {
+    "text": "ゆずゆ",
+    "hash": "14d62611048a",
+    "sources": [
+      "article-vocab#a-n5-16"
     ]
   },
   {
@@ -80556,6 +81122,13 @@
     ]
   },
   {
+    "text": "れつ",
+    "hash": "58be90cfc4b6",
+    "sources": [
+      "article-vocab#a-n4-17"
+    ]
+  },
+  {
     "text": "れつあく",
     "hash": "e2d3ae66569a",
     "sources": [
@@ -82024,6 +82597,13 @@
     ]
   },
   {
+    "text": "わたしも今日の夜、ゆずゆに入ります。",
+    "hash": "1a6ea4b06c59",
+    "sources": [
+      "article#a-n5-16"
+    ]
+  },
+  {
     "text": "わたす",
     "hash": "fea90a9096b9",
     "sources": [
@@ -82823,6 +83403,13 @@
     ]
   },
   {
+    "text": "一つ目は、そばが細くて長いので、長生きできるようにという願いが込められていることです。",
+    "hash": "84372807dfba",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "一気に春めいてきた。",
     "hash": "576e0e92e036",
     "sources": [
@@ -82855,6 +83442,13 @@
     "hash": "7b69d8fb89ae",
     "sources": [
       "vocab-n5#一月"
+    ]
+  },
+  {
+    "text": "一月一日の朝、王さんは友達の田中さんと近所の神社へ初詣に行った。",
+    "hash": "256f750dde3f",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -82914,6 +83508,13 @@
     ]
   },
   {
+    "text": "一字で一年を言い切れなくても、選ぶ過程で自分と社会を見つめ直せる点に、この行事の価値があるのだろう。",
+    "hash": "c01b1f8cb20e",
+    "sources": [
+      "article#a-n2-14"
+    ]
+  },
+  {
     "text": "一時の失敗で部下を切り捨てるようでは、指導者としての器量が疑われる。",
     "hash": "b267b7d54e93",
     "sources": [
@@ -82960,6 +83561,13 @@
     "hash": "d24cc49a33bc",
     "sources": [
       "vocab-n1#食物連鎖"
+    ]
+  },
+  {
+    "text": "一緒に神社へ行きませんか。",
+    "hash": "7015a431dd0c",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -83580,10 +84188,24 @@
     ]
   },
   {
+    "text": "一方で、お歳暮をやめたからといって、感謝の気持ちがなくなったわけではありません。",
+    "hash": "c886661ebaca",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
     "text": "一方で、まだ解決しなければならない問題もある。",
     "hash": "dd60f83fa6bf",
     "sources": [
       "article#a-n2-5-n3"
+    ]
+  },
+  {
+    "text": "一方で、一字で一年を表すことには限界があるという意見も少なくない。",
+    "hash": "4b1d95616757",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -85623,6 +86245,13 @@
     "hash": "bce98a67efd5",
     "sources": [
       "vocab-n1#平伏す"
+    ]
+  },
+  {
+    "text": "王さんは田中さんに勉強のお守りをもらった。",
+    "hash": "ebc81ab1ebb4",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -88709,6 +89338,13 @@
     ]
   },
   {
+    "text": "会社員の佐藤さんも今年、初めて上司にお歳暮を贈ることにしました。",
+    "hash": "86d25f3fa021",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
     "text": "会場で友達のお父さんに挨拶して、お母さんも紹介してもらいました。",
     "hash": "7d22a5f30f0b",
     "sources": [
@@ -89014,6 +89650,13 @@
     "hash": "bce58a8df0a1",
     "sources": [
       "vocab-n2#協力"
+    ]
+  },
+  {
+    "text": "皆様のご健康とご多幸を心よりお祈り申し上げます。",
+    "hash": "62419177f0c3",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -91539,6 +92182,20 @@
     ]
   },
   {
+    "text": "帰省の新幹線は、もう指定席が取れないかもしれません。",
+    "hash": "6752da32ae4d",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
+    "text": "帰省ラッシュを避けるには、早めに出発するに越したことはありません。",
+    "hash": "a723a7823f76",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "帰宅してから、家にある保険の書類を探し、書くべき内容をじっくり確認することにした。",
     "hash": "2b22c9256e50",
     "sources": [
@@ -92435,6 +93092,13 @@
     ]
   },
   {
+    "text": "休み明けは仕事がたまりがちなので、優先順位をつけて進めます。",
+    "hash": "c33afeca45cf",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "休む→休んで、使う→使って",
     "hash": "1b60ab4c47f3",
     "sources": [
@@ -92838,6 +93502,13 @@
     "hash": "e633a0006f5a",
     "sources": [
       "vocab-n3#旧"
+    ]
+  },
+  {
+    "text": "旧年中は大変お世話になりました。本年もどうぞよろしくお願い申し上げます。",
+    "hash": "5946f43fb152",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -93548,6 +94219,13 @@
     ]
   },
   {
+    "text": "謹んで新春のお慶びを申し上げます。",
+    "hash": "ddf5f8b336e2",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "近々、新しい店がこの駅前にオープンする予定です。",
     "hash": "581030dd9a7d",
     "sources": [
@@ -93734,6 +94412,13 @@
     "hash": "99bb3b459556",
     "sources": [
       "article#a-n4-10-n2"
+    ]
+  },
+  {
+    "text": "近年は生活スタイルの変化に伴って、おせちを自分で作る家庭は減り、買って済ませる家庭が大きく増えている。",
+    "hash": "57d2707cfd9a",
+    "sources": [
+      "article#a-n2-15"
     ]
   },
   {
@@ -96208,6 +96893,13 @@
     "hash": "ab108a22b471",
     "sources": [
       "vocab-n1#内幕"
+    ]
+  },
+  {
+    "text": "元日に届けてもらうには、十二月二十五日までに出す必要があります。",
+    "hash": "c44197cf33e5",
+    "sources": [
+      "article#a-n4-16"
     ]
   },
   {
@@ -99131,6 +99823,13 @@
     ]
   },
   {
+    "text": "今はネットで注文して送れるので、手軽な品と短い手紙で気持ちを伝える人も増えています。",
+    "hash": "b203d8a3ecac",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
     "text": "今はマンションが多いが、その感覚は形を変えて残っている。",
     "hash": "1ef2c142d88b",
     "sources": [
@@ -100000,6 +100699,13 @@
     ]
   },
   {
+    "text": "今日はとうじです。",
+    "hash": "993c5272aea8",
+    "sources": [
+      "article#a-n5-16"
+    ]
+  },
+  {
     "text": "今日はどうなさいますか。",
     "hash": "aa7fa6405e24",
     "sources": [
@@ -100512,6 +101218,13 @@
     ]
   },
   {
+    "text": "今年の正月は、重箱を開けながら一品ずつの意味を家族に話してみるのも、きっと楽しい時間になるだろう。",
+    "hash": "8348eb54ec95",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "今年の展示会は各社の新技術が百花繚乱で、どれも目を見張るものばかりだった。",
     "hash": "c648ac751ba3",
     "sources": [
@@ -100551,6 +101264,13 @@
     "hash": "1ec5e4ac48dd",
     "sources": [
       "vocab-n2#降水"
+    ]
+  },
+  {
+    "text": "今年は仕事が忙しくて、書く時間があまりありません。",
+    "hash": "46cb3a953bbd",
+    "sources": [
+      "article#a-n4-16"
     ]
   },
   {
@@ -100596,8 +101316,22 @@
     ]
   },
   {
+    "text": "今年も、短くても心のこもった一枚を書こうと思っています。",
+    "hash": "be0d35b2e3dc",
+    "sources": [
+      "article#a-n4-16"
+    ]
+  },
+  {
     "text": "今年もお世話になりました。",
     "hash": "35ae44f14391",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
+    "text": "今年もよろしくお願いします。",
+    "hash": "8e4f1aa2144f",
     "sources": [
       "speak-test"
     ]
@@ -101280,6 +102014,13 @@
     "hash": "aaf25b692666",
     "sources": [
       "grammar-n1#n1-45"
+    ]
+  },
+  {
+    "text": "最近は、お歳暮をやめる会社や家庭が増えており、とくに会社では禁止しているところもあります。",
+    "hash": "8cbc1d1f5823",
+    "sources": [
+      "article#a-n3-17"
     ]
   },
   {
@@ -102753,6 +103494,13 @@
     ]
   },
   {
+    "text": "三日間は台所に立たなくてよいという仕組みは、一年の疲れを休めてほしいという思いやりの表れでもあった。",
+    "hash": "d90311748c15",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "三日後、たぬたろうはすっかり元気になりました。",
     "hash": "0f43fc1b7dfa",
     "sources": [
@@ -103608,6 +104356,13 @@
     ]
   },
   {
+    "text": "仕事始めは五日からなので、それまでにメールを確認しておきます。",
+    "hash": "483ae6e190dc",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "仕組みは単純に見えるが、実際に作るのはかなり難しい。",
     "hash": "370e44900a8a",
     "sources": [
@@ -103753,6 +104508,13 @@
     "hash": "f73138b49430",
     "sources": [
       "vocab-n1#盆地"
+    ]
+  },
+  {
+    "text": "始まったのは1995年で、日本漢字能力検定協会が主催しており、毎年全国から多くの応募が寄せられている。",
+    "hash": "28794bfd9b80",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -107804,6 +108566,13 @@
     ]
   },
   {
+    "text": "実は、地方によって年越しに食べるものは少しずつ違います。",
+    "hash": "6846bfd53b7d",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "実は去年の冬、わたしはインフルエンザにかかり、一週間も会社を休まざるを得ませんでした。",
     "hash": "a22e4055c4a8",
     "sources": [
@@ -107920,6 +108689,13 @@
     "hash": "c73d170c3ec2",
     "sources": [
       "vocab-n1#考察"
+    ]
+  },
+  {
+    "text": "実際、清水寺の境内には発表の瞬間を見ようと、寒さをものともせず多くの人が集まるそうだ。",
+    "hash": "6345d3fab679",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -109233,6 +110009,13 @@
     ]
   },
   {
+    "text": "手作りの味が失われると嘆く声がある一方で、忙しい現代人にとって既製品に頼らざるを得ない現実も理解できる。",
+    "hash": "a360aa34236a",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "手紙には、はがきのお礼と、家族を思う言葉を書くようにした。",
     "hash": "d308e0a51f07",
     "sources": [
@@ -109307,6 +110090,20 @@
     "hash": "c3a90891cbe0",
     "sources": [
       "grammar-n3#n3-17"
+    ]
+  },
+  {
+    "text": "手書きで一言書いたら、もらった人はきっと喜びます。",
+    "hash": "2d29d1eeeb16",
+    "sources": [
+      "article#a-n4-16"
+    ]
+  },
+  {
+    "text": "手水舎では、水で両手と口を清めることができる。",
+    "hash": "c689e85a05fa",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -111415,6 +112212,27 @@
     ]
   },
   {
+    "text": "初詣に行ったことがありますか。",
+    "hash": "0c4eb05e1c39",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
+    "text": "初詣は、新しい年に初めて神社やお寺にお参りすることだ。",
+    "hash": "b0ec364a8517",
+    "sources": [
+      "article#a-n4-17"
+    ]
+  },
+  {
+    "text": "初詣は混むので、三が日を避けて行くことにしました。",
+    "hash": "658dbebfa5f0",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "初心を忘れることなく、目標達成に向けて日々邁進してまいります。",
     "hash": "e830b62c5646",
     "sources": [
@@ -112028,6 +112846,13 @@
     "hash": "144d18331f91",
     "sources": [
       "jlpt-listening"
+    ]
+  },
+  {
+    "text": "除夜の鐘を聞きながら、過ぎ去った一年に思いを馳せた。",
+    "hash": "a9d552f2cb1f",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -113459,6 +114284,13 @@
     ]
   },
   {
+    "text": "情報の発信手段が多様化したのに伴って、世相を語り合う場も、新聞の紙面から画面の中へと広がってきた。",
+    "hash": "fb9dfca9752d",
+    "sources": [
+      "article#a-n2-14"
+    ]
+  },
+  {
     "text": "情報を正しく読み解く力は、もはや一部の専門家だけのものではない。",
     "hash": "06e5fa46985e",
     "sources": [
@@ -113561,6 +114393,13 @@
     "hash": "34d7cea3d163",
     "sources": [
       "article#a-n2-12"
+    ]
+  },
+  {
+    "text": "職場の雑談で話題に上れば、「あなたならどの字ですか」と聞かれ、何か答えざるを得ない場面もあるだろう。",
+    "hash": "1a18bbc1d2bd",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -113722,6 +114561,20 @@
     "hash": "62e9f784bdda",
     "sources": [
       "grammar-n5#n5-45"
+    ]
+  },
+  {
+    "text": "食べる時間は決まっていませんが、夜の十時ごろから食べる家庭が多いようです。",
+    "hash": "23190ab9d741",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
+    "text": "食べ慣れた味にこだわる人もいれば、毎年違うおせちを楽しむ人もおり、選び方はますます多様になっている。",
+    "hash": "c0ff52f56366",
+    "sources": [
+      "article#a-n2-15"
     ]
   },
   {
@@ -115421,6 +116274,20 @@
     ]
   },
   {
+    "text": "新年を迎えるにあたって、今年の目標を立ててみました。",
+    "hash": "83997d2abb66",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
+    "text": "新年早々恐縮ですが、先日の件についてご相談させていただけますでしょうか。",
+    "hash": "be660addb91f",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "新年度の会議で、社長は今後の事業拡大に向けた抱負を力強く語った。",
     "hash": "a916945a95e6",
     "sources": [
@@ -115453,6 +116320,13 @@
     "hash": "f8febfc6a4e3",
     "sources": [
       "vocab-n2#欄"
+    ]
+  },
+  {
+    "text": "新聞やテレビは発表の前から特集を組み、SNSでは自分なりの一字を投稿する人が増えている。",
+    "hash": "6775a76b5108",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -115736,6 +116610,13 @@
     ]
   },
   {
+    "text": "神社の前に着くと、人がとても多くて、長い列ができていた。",
+    "hash": "f994129a5cca",
+    "sources": [
+      "article#a-n4-17"
+    ]
+  },
+  {
     "text": "神父は生涯を人々への奉仕に捧げ、安らかに帰天された。",
     "hash": "1b1b99755f33",
     "sources": [
@@ -116013,6 +116894,20 @@
     "hash": "34329fa4c8d1",
     "sources": [
       "vocab-n1#崇める"
+    ]
+  },
+  {
+    "text": "人が多いのが苦手なら、三が日を避ければ、ゆっくりお参りできる。",
+    "hash": "f6a0edc00261",
+    "sources": [
+      "article#a-n4-17"
+    ]
+  },
+  {
+    "text": "人が多くて、お参りまで三十分も待った。",
+    "hash": "46f1add74058",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -116731,6 +117626,13 @@
     ]
   },
   {
+    "text": "数の子はたくさんの卵を持つので子孫繁栄、海老は腰が曲がるまで生きるようにと長寿の願いを表している。",
+    "hash": "b81047e2d5a4",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "数学、科学、地理、法律 — 高校では何でも勉強しました。",
     "hash": "8cc319ea5617",
     "sources": [
@@ -117200,6 +118102,20 @@
     ]
   },
   {
+    "text": "正月になると、日本の家庭では重箱に彩りよく詰められたおせち料理がテーブルの中心に並ぶ。",
+    "hash": "8715f3407a79",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
+    "text": "正月休みの間に、たまっていた本を読もうと思っています。",
+    "hash": "1317022888c0",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "正式な合意に至るまで、両社は暫定的な取り決めで対応することにした。",
     "hash": "f63650082979",
     "sources": [
@@ -117400,6 +118316,13 @@
     "hash": "943e801e4b25",
     "sources": [
       "vocab-n4#西洋"
+    ]
+  },
+  {
+    "text": "誠に勝手ながら、十二月二十九日から一月三日まで休業とさせていただきます。",
+    "hash": "44e1b3d778b6",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -119490,6 +120413,13 @@
     ]
   },
   {
+    "text": "選ばれた字に納得できないどころか、違和感さえ覚えたと話す人がいるのも、無理のないことだろう。",
+    "hash": "60d9187e9188",
+    "sources": [
+      "article#a-n2-14"
+    ]
+  },
+  {
     "text": "選んだ三つの品はどれも私の好きな色で、色合いの統一感も気に入っている。",
     "hash": "c114d0c41f0c",
     "sources": [
@@ -120715,6 +121645,13 @@
     ]
   },
   {
+    "text": "相手が年末の準備で忙しくなる前に届くように、早めに注文するのがマナーです。",
+    "hash": "45495714bbde",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
     "text": "相手が予想外の戦術に出てきたため、我々は試合の途中で作戦の練り直しを迫られた。",
     "hash": "155d33d76037",
     "sources": [
@@ -121069,6 +122006,13 @@
     "hash": "4d14f31c0e76",
     "sources": [
       "vocab-n3#世論"
+    ]
+  },
+  {
+    "text": "贈る相手は、両親や親戚のほか、仕事でお世話になった上司や取引先であることも多いです。",
+    "hash": "a021fed902bd",
+    "sources": [
+      "article#a-n3-17"
     ]
   },
   {
@@ -122661,6 +123605,20 @@
     ]
   },
   {
+    "text": "大切なのは、形式にとらわれることではなく、家族がそろって新年の無事を祝う気持ちを忘れないことではないだろうか。",
+    "hash": "b8ece8b7ca40",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
+    "text": "大切なのは、新しい年になる前に食べ終えることで、残すと新しい年の金運が悪くなると言われます。",
+    "hash": "ce552f20f538",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "大切なのは、訪れる人が地元の人々への敬意を忘れないことではないだろうか。",
     "hash": "73424fe29c94",
     "sources": [
@@ -123421,6 +124379,13 @@
     "hash": "29260f629edd",
     "sources": [
       "vocab-n3#必ずしも"
+    ]
+  },
+  {
+    "text": "値段の目安は三千円から五千円ほどで、高すぎると相手が気を使ってしまいます。",
+    "hash": "907c294a85d3",
+    "sources": [
+      "article#a-n3-17"
     ]
   },
   {
@@ -124262,6 +125227,13 @@
     "hash": "fb81a750aae3",
     "sources": [
       "vocab-n3#具体的"
+    ]
+  },
+  {
+    "text": "昼がいちばんみじかい日です。",
+    "hash": "728ee53a71d1",
+    "sources": [
+      "article#a-n5-16"
     ]
   },
   {
@@ -125704,6 +126676,13 @@
     "hash": "35785b0ae3fb",
     "sources": [
       "confusables-word"
+    ]
+  },
+  {
+    "text": "陳さんは今年の大晦日、温かいそばを食べながら、静かに一年をふり返るつもりです。",
+    "hash": "c44acc628542",
+    "sources": [
+      "article#a-n3-18"
     ]
   },
   {
@@ -127493,6 +128472,20 @@
     ]
   },
   {
+    "text": "田中さんは「どんな麺でも、一年の無事を願う気持ちは同じですよ」と教えてくださいました。",
+    "hash": "b9f6287e535f",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
+    "text": "田中さんは「もちろん年越しそばですよ」と笑顔で答えてくださいました。",
+    "hash": "b7f248a440f6",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "田中さんは「人込みを避けるために、朝早く出発するのはどうでしょうか」と提案してくれた。",
     "hash": "4c9d2ebc4ff4",
     "sources": [
@@ -127518,6 +128511,13 @@
     "hash": "a58fdab4b877",
     "sources": [
       "vocab-n5#優しい"
+    ]
+  },
+  {
+    "text": "田中さんは嬉しそうに笑っていた。",
+    "hash": "6db4a80a5531",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -127560,6 +128560,20 @@
     "hash": "ede0d4daa5df",
     "sources": [
       "listening"
+    ]
+  },
+  {
+    "text": "田中さんは毎年、十二月になると年賀状を書きます。",
+    "hash": "a7d9452b390c",
+    "sources": [
+      "article#a-n4-16"
+    ]
+  },
+  {
+    "text": "田中さんは友達にあげる年賀状に、旅行の写真も貼ります。",
+    "hash": "1f4b464cc3ec",
+    "sources": [
+      "article#a-n4-16"
     ]
   },
   {
@@ -129545,6 +130559,13 @@
     ]
   },
   {
+    "text": "道がすべりやすいので、気をつけてください。",
+    "hash": "0640ac1ed503",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "道が滑りやすいので、足元に注意してください。",
     "hash": "c213d1c6da1e",
     "sources": [
@@ -130231,6 +131252,20 @@
     ]
   },
   {
+    "text": "二つ目は、そばは切れやすいので、一年の苦労や悪いことを切り捨てるという意味があることです。",
+    "hash": "e142ea0eb0a7",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
+    "text": "二回おじぎをして、二回拍手をし、最後に一回おじぎをする。",
+    "hash": "ba063f5ec9b6",
+    "sources": [
+      "article#a-n4-17"
+    ]
+  },
+  {
     "text": "二月、三月は寒いので、家でゆっくり過ごします。",
     "hash": "6563112ffc7e",
     "sources": [
@@ -130368,6 +131403,13 @@
     "hash": "95ef5b2dba44",
     "sources": [
       "vocab-n1#囁き"
+    ]
+  },
+  {
+    "text": "二人は鳥居の前で軽くおじぎをしてから、中に入った。",
+    "hash": "069277fe1de6",
+    "sources": [
+      "article#a-n4-17"
     ]
   },
   {
@@ -130665,6 +131707,13 @@
     ]
   },
   {
+    "text": "日本では十二月にクリスマスがあります。",
+    "hash": "3afa69b268b6",
+    "sources": [
+      "article#a-n5-15"
+    ]
+  },
+  {
     "text": "日本では小学校と中学校の九年間が義務教育とされている。",
     "hash": "c9d8bfce30a4",
     "sources": [
@@ -130872,6 +131921,13 @@
     "hash": "f3647ac37e3c",
     "sources": [
       "article#a-n1-6-n4"
+    ]
+  },
+  {
+    "text": "日本には、年末に普段お世話になっている人へ品物を贈る、お歳暮という習慣があります。",
+    "hash": "e444005bfe48",
+    "sources": [
+      "article#a-n3-17"
     ]
   },
   {
@@ -131759,6 +132815,13 @@
     ]
   },
   {
+    "text": "日本語を学ぶ人にとっても、この行事は日本社会の空気を知る手がかりになる。",
+    "hash": "e5bb5e14c3c1",
+    "sources": [
+      "article#a-n2-14"
+    ]
+  },
+  {
     "text": "日本語を習い始めたころは、片仮名を覚えるのが大変だった。",
     "hash": "c8ae7f3f1355",
     "sources": [
@@ -131826,6 +132889,13 @@
     "hash": "01c2616c4065",
     "sources": [
       "article#a-n4-13-n2"
+    ]
+  },
+  {
+    "text": "日本人はおふろにゆずを入れます。",
+    "hash": "c0d44dbb14aa",
+    "sources": [
+      "article#a-n5-16"
     ]
   },
   {
@@ -132368,6 +133438,13 @@
     ]
   },
   {
+    "text": "年が改まったからといって、急に何かが変わるわけではないが、気持ちを新たにするには良い節目だ。",
+    "hash": "28ba27fab50e",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "年が明けてから「寒中見舞い」を送ると、気持ちが伝わると教えてもらった。",
     "hash": "264b63c3b361",
     "sources": [
@@ -132424,10 +133501,24 @@
     ]
   },
   {
+    "text": "年越しそばとは、十二月三十一日の大晦日の夜に食べる、日本の昔からの習慣のことです。",
+    "hash": "42124b020628",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "年越しには、家族みんなで蕎麦を食べるのが習慣だ。",
     "hash": "a12d89410b4b",
     "sources": [
       "vocab-n2#蕎麦"
+    ]
+  },
+  {
+    "text": "年賀状には、新年のあいさつと、去年のお礼を書きます。",
+    "hash": "21d50a390a36",
+    "sources": [
+      "article#a-n4-16"
     ]
   },
   {
@@ -132456,6 +133547,20 @@
     "hash": "a3c5d77fc03d",
     "sources": [
       "article#a-n3-16-n2"
+    ]
+  },
+  {
+    "text": "年賀状の数は年々減っているそうです。",
+    "hash": "4d1fdcba531f",
+    "sources": [
+      "article#a-n4-16"
+    ]
+  },
+  {
+    "text": "年賀状はもう書きましたか。",
+    "hash": "8ba7e951e230",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -132557,6 +133662,13 @@
     ]
   },
   {
+    "text": "年末の会社で、陳さんは先輩の田中さんに「大晦日には何を召し上がりますか」と聞きました。",
+    "hash": "0bf36f8266f1",
+    "sources": [
+      "article#a-n3-18"
+    ]
+  },
+  {
     "text": "年末の棚卸しで、帳簿と実在庫との間に無視できない差異があることが判明した。",
     "hash": "e3c6cc211a99",
     "sources": [
@@ -132606,6 +133718,13 @@
     ]
   },
   {
+    "text": "年末年始の営業時間は、店舗によって異なりますのでご注意ください。",
+    "hash": "cd3f29568da6",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "年末年始の休業期間中は、メールの返信が遅れる場合がございます。",
     "hash": "325b9f866576",
     "sources": [
@@ -132615,6 +133734,13 @@
   {
     "text": "年末年始の診療体制につきましては、各医療機関にご確認ください。",
     "hash": "bc7c055e080b",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
+    "text": "年末年始はごみの収集日が変わるので、確認しておいてください。",
+    "hash": "b38ec07222dc",
     "sources": [
       "speak-test"
     ]
@@ -133331,6 +134457,13 @@
     "hash": "4e3b55154ad4",
     "sources": [
       "vocab-n1#搾取"
+    ]
+  },
+  {
+    "text": "発表の日が近づくにつれて、今年はどんな字が選ばれるのかと、予想する声が職場や学校でもよく聞かれる。",
+    "hash": "c874ee621942",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -137996,6 +139129,13 @@
     ]
   },
   {
+    "text": "百貨店やネット通販では秋ごろから予約が始まり、早期割引を目当てに申し込む人も少なくない。",
+    "hash": "872855fe18c9",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "百年前の人が今の日本語を聞いたら、おかしいと感じるかもしれません。",
     "hash": "4f89182bdab4",
     "sources": [
@@ -138241,6 +139381,13 @@
     ]
   },
   {
+    "text": "品物はハムやビール、お菓子など食べ物が人気で、相手の好みに合わせて選びます。",
+    "hash": "83c68e876ec0",
+    "sources": [
+      "article#a-n3-17"
+    ]
+  },
+  {
     "text": "貧困を根絶するには、対症療法ではなく構造そのものの改革が不可欠だ。",
     "hash": "450b48497587",
     "sources": [
@@ -138357,6 +139504,13 @@
     "hash": "ef1bd3783795",
     "sources": [
       "vocab-n2#些細"
+    ]
+  },
+  {
+    "text": "夫婦二人や一人暮らし向けの小さなセットのほか、洋風や中華風のおせちも人気を集めている。",
+    "hash": "73f17939cc5a",
+    "sources": [
+      "article#a-n2-15"
     ]
   },
   {
@@ -139435,6 +140589,13 @@
     "hash": "3bb907f2b68c",
     "sources": [
       "grammar-n5#n5-25"
+    ]
+  },
+  {
+    "text": "福袋を買うために、朝早くから並んでいる人がたくさんいます。",
+    "hash": "43eaf8386890",
+    "sources": [
+      "speak-test"
     ]
   },
   {
@@ -142086,6 +143247,13 @@
     ]
   },
   {
+    "text": "毎年十二月になると、京都の清水寺で僧侶が大きな和紙に一文字を書き上げる様子がニュースで流れる。",
+    "hash": "265ca71fa477",
+    "sources": [
+      "article#a-n2-14"
+    ]
+  },
+  {
     "text": "毎年十二月になると、大そうじが大変で、いつも疲れてしまいます。",
     "hash": "82e50843d357",
     "sources": [
@@ -142779,6 +143947,13 @@
     ]
   },
   {
+    "text": "明けましておめでとうございます。",
+    "hash": "774719fb7632",
+    "sources": [
+      "speak-test"
+    ]
+  },
+  {
     "text": "明け方まで友達と話していたので、今日は一日中眠くてたまりません。",
     "hash": "e15ee4319224",
     "sources": [
@@ -142790,6 +143965,13 @@
     "hash": "d39990e2d1f9",
     "sources": [
       "grammar-n3#n3-13"
+    ]
+  },
+  {
+    "text": "明るい出来事もあれば暗い出来事もあり、すべてを一文字にまとめようとすれば、こぼれ落ちるものが必ず出てしまう。",
+    "hash": "c4d3a1000c66",
+    "sources": [
+      "article#a-n2-14"
     ]
   },
   {
@@ -145782,6 +146964,13 @@
     ]
   },
   {
+    "text": "予約する際は、受け取り日と冷凍か冷蔵かを確認しておくと、当日あわてずに済む。",
+    "hash": "ccc1f4e051d3",
+    "sources": [
+      "article#a-n2-15"
+    ]
+  },
+  {
     "text": "予約なしには、人気ラーメン店には入れない。",
     "hash": "7c8107354ef9",
     "sources": [
@@ -147256,6 +148445,13 @@
     "hash": "edfd6adec899",
     "sources": [
       "grammar-n1#n1-66"
+    ]
+  },
+  {
+    "text": "理由は、費用の負担が大きいことや、取引先との公平な関係が保てなくなることなどです。",
+    "hash": "b6b056dbabeb",
+    "sources": [
+      "article#a-n3-17"
     ]
   },
   {
