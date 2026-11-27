@@ -6,6 +6,7 @@
 |---|---|---|
 | 文章 | 每週一 08:00（台灣）2 篇：入門 N5/N4 一篇＋進階 N3/N2 一篇 | `articles.js` 的 `publish_at` |
 | AI 跟讀句 | 每月 1 號 08:00 加 30 句（N5–N1 各 6），每月一個生活主題 | `speak.html` 的排程欄位（見檔內 S() 定義） |
+| YouTube 跟讀 | 每月 15 號 08:00 加 4 支（2026-11-27 Mia 定案） | `yt-shadow.html` SAMPLES 的 `pub` 欄位（時間沒到不顯示，`?ytpreview=1` 可預覽） |
 | 通知 | 每週一 09:30（裝置當地）App 本機通知 | stayjp-app `scheduleArticleNotice`，不用每月動 |
 | 社群 | 每篇文章一則鉤子文（官方帳號 brand，配封面、連結放留言） | stayjp-autopost `scheduled_posts.json` |
 | 更新紀錄 | 每週一一筆「本週新文章」、每月 1 號一筆「跟讀句」 | changelog.html `.tl-item[data-pub]`（時間到才顯示） |
@@ -34,6 +35,8 @@ done
 
 1. **文章**：照 memory `stayjp-article-publish.md` 管線（gen-articles.mjs → kuromoji 核讀音 → merge-articles.mjs → overrides.json → tts collect/generate → **`npm run tts:google && npm run tts:google:upload`（Premium 自然語音 Leda/Charon，缺檔會退回標準聲但 Premium 用戶會聽到換聲音）** → tokenize-articles → gen-article-timings → Openverse CC0 封面＋CREDITS.md → `node scripts/validate-articles.mjs`）。先列出既有標題避免撞題；主題挑當月季節/在日生活。API key 用 `.env` 的 `PROJECT_ANTHROPIC_KEY`（新創組織 4de38567…，跑前驗組織）。
 2. **跟讀句**：30 句寫進 speak.html（帶上架日期），kuromoji 整句核 kana → tts collect/generate → `npm run tts:google && npm run tts:google:upload` → `node scripts/tts/gen-speak-ruby.mjs`（`ALIGN_LOG=1` 逐句看對位結果）。
+2b. **YouTube 跟讀 4 支**（下個月 15 號上架）：從下面候選佇列挑 4 支 → `node scripts/yt-seed.mjs probe <id>` 確認 `manual:true`、`embeddable:true` → `node scripts/yt-seed-own.mjs <id>`（**一支一支跑、中間隔 90 秒**，連發會 429）→ 全部種完再跑 `node scripts/yt-ruby.mjs <id...>`（補逐詞注音，seed 會洗掉，要最後跑）→ SAMPLES 加條目帶 `pub:'YYYY-MM-15T08:00:00+08:00'`，頻道沒中文軌的 tag 寫「日英字幕」。字幕是寫進 Firestore 快取，種了就生效，不用等 merge。⚠️ worktree 沒裝 functions/node_modules，種字幕腳本到主 checkout 跑（只寫 Firestore，不動檔案）。
+   - **候選佇列**（用掉就刪）：Aki 先生剩 8 支 `Awbqrh7Qygo AF9BvWygLTI ubMTZjpVBPg Nnjo3TIsJBU XtyYeTm1diw zvPzsu9rCbc CIbLWyayXI8 gVdBH4zWMXI`（撐到 2027-02；gVdBH4zWMXI 頻道沒中文軌，字幕已種，放最後、tag 寫日英字幕）。之後要找新頻道：官方頻道＋可嵌入＋人工日文字幕，自動字幕（asr）一律不收。
 3. **更新紀錄**：在 changelog.html `<!-- SCHEDULED-ENTRIES -->` 下面加條目，`data-pub="YYYY-MM-DDT08:00:00+08:00"`；內容規模數字（文章數、跟讀句數）順手更新。
 4. **社群**：每篇文章一則寫進 stayjp-autopost `scheduled_posts.json`（account `brand`、`at`=epoch 秒、`images`=`https://stayjp.study/images/articles/<id>.jpg`、`reply`=`https://stayjp.study/app.html?open=article:<id>&utm_source=threads&utm_medium=social&utm_campaign=weekly_article`）。文案要用內容當鉤子（文化落差／反直覺），**不要寫成「本週更新公告」**（10/9 成效：公告類最冷）；短、像 Mia 隨手打、不寫她本人日文程度/簽證/住日本。時間建議週一 12:30 一篇、週一 20:30 一篇。
 5. **驗證**：localhost `?artpreview=1` 截圖看文章＋跟讀頁；validate-articles 全過；音檔、ruby、tokens/timings 覆蓋。
