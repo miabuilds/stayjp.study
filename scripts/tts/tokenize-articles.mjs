@@ -38,6 +38,16 @@ const COMPOUND_FIX = { '報連相': 'ほうれんそう', '大そうじ': 'お�
   '試着': 'しちゃく', '番号札': 'ばんごうふだ', '内見': 'ないけん', '避難所': 'ひなんじょ', '保証人': 'ほしょうにん', '十分以内': 'じゅっぷんいない', '三日前': 'みっかまえ', '十四日': 'じゅうよっか', '一本': 'いっぽん', '一回': 'いっかい', '一階': 'いっかい', '二十四時間': 'にじゅうよじかん', '放っておく': 'ほうっておく' };
 // 依前/後一個詞判讀音(冪等,修到新舊句):「〜ている間」kuromoji 給 ま→あいだ;「角が立つ」給 かく→かど
 const PREV_FIX = [{ s: '間', prev: ['いる', 'いた'], r: 'あいだ' }, { s: '角', next: ['が'], r: 'かど' }];
+// 假名同音詞誤判(冪等):N5 假名文「うち に かえって」kuromoji 判成副詞 却って(反而),其實是 帰る 的て形。
+// 2026-11-29 用戶回報。條件:前面是「地點+に/へ」才改,N2 的「〜、かえって〜」(反而)不受影響。
+const HOME_NOUN = new Set(['うち', 'いえ', '家', 'くに', '国', 'へや', '部屋', '寮', '実家', 'ホテル', '日本', '台湾']);
+function fixKaette(arr) {
+  let n = 0;
+  arr.forEach((t, i) => {
+    if (t.s === 'かえって' && !t.b && i > 1 && ['に', 'へ'].includes(arr[i - 1].s) && HOME_NOUN.has(arr[i - 2].s)) { t.b = '帰る'; t.k = 1; n++; }
+  });
+  return n;
+}
 function mergeCompounds(arr) {
   const out = [];
   for (let i = 0; i < arr.length; i++) {
@@ -105,6 +115,7 @@ for (const [k, arr] of Object.entries(TOKENS)) {
   if (!k.includes('日本') || applyOverrides(k, OV).includes('日本')) continue;
   for (const t of arr) if (NIHON[t.s] && t.r !== NIHON[t.s]) { t.r = NIHON[t.s]; fixed++; }
 }
+for (const arr of Object.values(TOKENS)) fixed += fixKaette(arr);
 if (fixed) console.log(`同音字修正套用 ${fixed} 處`);
 let merged = 0;
 for (const k of Object.keys(TOKENS)) { const before = TOKENS[k].length; TOKENS[k] = mergeCompounds(TOKENS[k]); if (TOKENS[k].length !== before) merged++; }

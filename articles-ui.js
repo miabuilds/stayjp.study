@@ -283,6 +283,10 @@ window.Articles = (function () {
       return null;
     }
     function stems(word, extraBase) {
+      // N5 假名文的同音詞:「うち に かえって」是 帰る 的て形,直接查假名會撞到 N3 副詞 かえって(却って,反而)。
+      // 這裡只給 N5 的空格詞塊用,N5 文章不會出現「反而」→ 一律當 帰る(2026-11-29 用戶回報)
+      var HOMO = { 'かえって': '帰る' };
+      if (HOMO[word]) { var hh = hit(HOMO[word], enOr('活用形', 'conjugated')); if (hh) return hh; }
       var d0 = hit(word, extraBase);
       if (d0) return d0;
       // ます形還原：たべます→たべる(一段)、いきます→いく(五段)
