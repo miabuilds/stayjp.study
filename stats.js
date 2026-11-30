@@ -34,7 +34,7 @@ const Stats = (() => {
     document.querySelectorAll('.ftb-btn').forEach(b => b.classList.remove('on'));
     const btns = document.querySelectorAll('.ftb-btn');
     if (btns[3]) btns[3].classList.add('on'); // 「我的」 is index 3
-    mn.innerHTML = '<div style="padding:10px 10px 24px;max-width:880px;margin:0 auto">' + buildHTML(false) + '</div>';
+    mn.innerHTML = '<div class="pf2" style="padding:12px 12px 24px;max-width:720px;margin:0 auto">' + buildHTML(false) + '</div>';
     document.getElementById('quizBg').classList.remove('show');
     // 回頂部:從捲到下面的「學習」頁切過來時,舊 scrollY 會被夾到這頁的底 → 看起來像「跳到頁尾」
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -72,32 +72,35 @@ const Stats = (() => {
     const badges =
       (lv ? `<span class="pf-badge">${lv}</span>` : '') +
       (prem ? `<span class="pf-badge pf-prem">Premium</span>` : '') +
-      (!loggedIn ? `<button class="pf-login" onclick="handleAuth&&handleAuth()">${_e('登入同步進度', 'Sign in to sync')}</button>` : '');
+      (!loggedIn ? `<button class="pf-login" onclick="event.stopPropagation();handleAuth&&handleAuth()">${_e('登入同步進度', 'Sign in to sync')}</button>` : '');
     return `<style>
-    .pf-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--bg2),var(--bg3,var(--bg2)));border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px}
-    .pf-ava{width:64px;height:64px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--bd);background:var(--soft,rgba(var(--ac-rgb),.08))}
+    .pf-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:18px 18px 16px;margin-bottom:16px;border-radius:22px;color:#fff;cursor:pointer;
+      background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 72%,#7a2e1c));box-shadow:0 10px 26px color-mix(in srgb,var(--ac) 28%,transparent)}
+    .pf-hero::before{content:"";position:absolute;right:-56px;top:-64px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.12)}
+    .pf-hero>*{position:relative}
+    .pf-ava{width:68px;height:68px;border-radius:50%;object-fit:cover;flex-shrink:0;border:3px solid rgba(255,255,255,.85);background:#fff;box-sizing:border-box}
     .pf-ava-tk{object-fit:contain;padding:6px}
-    .pf-name{font-size:17px;font-weight:800;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-    .pf-badge{font-size:10.5px;font-weight:800;color:var(--ac);border:1px solid var(--ac);border-radius:999px;padding:1px 8px}
-    .pf-prem{color:#B8860B;border-color:#D4A537;background:rgba(212,165,55,.1)}
-    .pf-login{font:inherit;font-size:12px;font-weight:700;color:#fff;background:var(--ac);border:0;border-radius:999px;padding:4px 12px;cursor:pointer}
-    .pf-sub{font-size:11.5px;color:var(--tx3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .pf-stats{display:flex;gap:0;margin-top:10px}
-    .pf-stats>div{flex:1;text-align:center;cursor:pointer}
-    .pf-stats>div+div{border-left:1px solid var(--bd)}
-    .pf-stats b{display:block;font-size:20px;font-weight:800;color:var(--ac)}
-    .pf-stats span{font-size:10.5px;color:var(--tx2)}
+    .pf-id{min-width:0}
+    .pf-name{font-size:19px;font-weight:800;line-height:1.3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+    .pf-badge{font-size:11px;font-weight:800;color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:1px 9px}
+    .pf-prem{color:#5b4300;border-color:#F3D27A;background:#F3D27A}
+    .pf-login{font:inherit;font-size:12.5px;font-weight:800;color:var(--ac);background:#fff;border:0;border-radius:999px;padding:5px 13px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+    .pf-sub{font-size:12.5px;opacity:.9;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pf-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+    .pf-stats>div{text-align:center;padding:11px 4px 10px;border-radius:14px;background:rgba(255,255,255,.17)}
+    .pf-stats b{display:flex;align-items:center;justify-content:center;gap:5px;font-size:22px;font-weight:800;line-height:1.2}
+    .pf-stats span{display:block;font-size:11.5px;opacity:.92;margin-top:3px}
     </style>
     <div class="pf-hero" onclick="if(window.Streak&&Streak.showInfo)Streak.showInfo()" title="${_e('點擊看學習熱力圖','Tap for study heatmap')}">
       ${avatar}
-      <div style="flex:1;min-width:0">
+      <div class="pf-id">
         <div class="pf-name"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(name||'').replace(/</g,'&lt;')}</span>${badges}</div>
         ${email ? `<div class="pf-sub">${email.replace(/</g,'&lt;')}</div>` : `<div class="pf-sub">${_e('和狸太郎一起,今天也前進一點','One step forward with Tanutaro today')}</div>`}
-        <div class="pf-stats">
-          <div><b><i data-ic=fire></i> ${days}</b><span>${_e('連續天數','Streak')}</span></div>
-          <div><b>${daysLearned}</b><span>${_e('學習天數','Days studied')}</span></div>
-          <div><b>${todayN}</b><span>${_e('今日動作','Today')}</span></div>
-        </div>
+      </div>
+      <div class="pf-stats">
+        <div><b><i data-ic=fire></i> ${days}</b><span>${_e('連續天數','Streak')}</span></div>
+        <div><b>${daysLearned}</b><span>${_e('學習天數','Days studied')}</span></div>
+        <div><b>${todayN}</b><span>${_e('今日動作','Today')}</span></div>
       </div>
     </div>`;
   }
@@ -115,15 +118,26 @@ const Stats = (() => {
     // 改成 flex:1 三等分填滿整列 + 選中態(對齊 JLPT 刷題 .lvtab 樣式);字級放大時
     // white-space:normal 讓文字自動換行不破版,不再擠成一團或出現橫向捲軸。
     h += `<style>
-    .stat-tabs{display:flex;gap:6px;margin-bottom:14px}
-    .stat-tab{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:700;line-height:1.2;
+    .stat-tabs{display:flex;gap:8px;margin-bottom:16px}
+    .stat-tab{flex:1;min-width:0;text-align:center;font:inherit;font-size:14px;font-weight:700;line-height:1.25;
       border:1px solid var(--bd);background:var(--bg2);color:var(--tx2);
-      border-radius:10px;padding:9px 4px;cursor:pointer;white-space:normal}
-    .stat-tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+      border-radius:999px;padding:10px 2px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 var(--bd);display:flex;align-items:center;justify-content:center;gap:5px}
+    .stat-tab em{font-style:normal;font-size:11px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+    .stat-tab.on em{background:#fff;color:var(--ac)}
+    @media (max-width:360px){.stat-tab{font-size:13px}.stat-tab>i{display:none}}
+    .stat-tab.on{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:0 3px 0 color-mix(in srgb,var(--ac) 70%,#000)}
+    .stat-tab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bd)}
+    .pf2 .st-section{border:1px solid var(--bd);border-radius:18px;padding:16px 16px 14px;margin-bottom:14px;box-shadow:0 3px 0 var(--bd)}
+    .pf2 .st-title{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:15.5px;font-weight:800;margin-bottom:12px}
+    .pf2 .st-title>i:first-child{flex:none;width:32px;height:32px;border-radius:10px;display:inline-flex!important;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac);font-size:16px}
+    .pf2 .st-title>i:first-child svg{vertical-align:0;display:block}
+    .pf2 .st-empty{font-size:14px;line-height:1.7;padding:6px 0 4px}
+    .pf2 .st-prog:last-child{margin-bottom:2px}
+    .pf2 .pf-set{border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd)}
     </style>`;
     h += '<div class="stat-tabs">';
     h += `<button class="stat-tab on" data-tab="stats" onclick="Stats.switchTab('stats')"><i data-ic=chart></i> 學習統計</button>`;
-    h += `<button class="stat-tab" data-tab="collection" onclick="Stats.switchTab('collection')"><i data-ic=book></i> 我的詞庫${nbCnt+wqCnt?` (${nbCnt+wqCnt})`:''}</button>`;
+    h += `<button class="stat-tab" data-tab="collection" onclick="Stats.switchTab('collection')"><i data-ic=book></i> 我的詞庫${nbCnt+wqCnt?`<em>${nbCnt+wqCnt}</em>`:''}</button>`;
     h += `<button class="stat-tab" data-tab="settings" onclick="Stats.switchTab('settings')"><i data-ic=settings></i> 設定</button>`;
     h += '</div>';
     h += '<div id="statContent">';
@@ -232,12 +246,12 @@ const Stats = (() => {
   // ── 考試紀錄 ──
   function buildHistory() {
     const hist = getHistory();
-    if (!hist.length) return `<div class="st-section"><div class="st-title">${t('tab_history')}</div><div class="st-empty">${t('history_empty')}</div></div>`;
+    if (!hist.length) return `<div class="st-section"><div class="st-title"><i data-ic=clipboard></i> ${t('tab_history')}</div><div class="st-empty">${t('history_empty')}</div></div>`;
     // 精簡(用戶回饋:紀錄一大串沒意義):只列最近 8 筆,上方一行彙總(總次數/平均/最佳)
     const pctsAll = hist.map(x => Math.round(x.score / x.total * 100));
     const avgAll = Math.round(pctsAll.reduce((a,b)=>a+b,0) / pctsAll.length);
     const bestAll = Math.max(...pctsAll);
-    let h = `<div class="st-section"><div class="st-title">${t('history_title').replace(/\s*[（(].*[）)]\s*/,'')}</div>`;
+    let h = `<div class="st-section"><div class="st-title"><i data-ic=clipboard></i> ${t('history_title').replace(/\s*[（(].*[）)]\s*/,'')}</div>`;
     h += `<div style="font-size:12.5px;color:var(--tx2);margin-bottom:8px">${_en2('共 '+hist.length+' 次 · 平均 '+avgAll+'% · 最佳 '+bestAll+'%','Total '+hist.length+' · avg '+avgAll+'% · best '+bestAll+'%')} <span style="color:var(--tx3)">${_en2('(只顯示最近 8 筆)','(latest 8 shown)')}</span></div>`;
     h += '<div>';
     const recent = hist.slice(-8).reverse();
@@ -324,7 +338,7 @@ const Stats = (() => {
 
   function buildNotebook() {
     const nb = getNotebook();
-    let h = `<div class="st-section"><div class="st-title">${t('notebook_title')} <span style="font-weight:400;font-size:12px;color:var(--tx2)">${t('notebook_count', { n: nb.length })}</span></div>`;
+    let h = `<div class="st-section"><div class="st-title"><i data-ic=bookmark></i> ${t('notebook_title')} <span style="font-weight:400;font-size:12px;color:var(--tx2)">${t('notebook_count', { n: nb.length })}</span></div>`;
     if (!nb.length) {
       h += `<div class="st-empty">${t('notebook_empty').replace(/\n/g, '<br>')}</div>`;
     } else {
@@ -399,7 +413,7 @@ const Stats = (() => {
   }
   function buildScoreChart() {
     const hist = getAllScores();
-    if (!hist.length) return `<div class="st-section"><div class="st-title">${t('score_title')}</div><div class="st-empty">${t('score_empty')}</div></div>`;
+    if (!hist.length) return `<div class="st-section"><div class="st-title"><i data-ic=chart></i> ${t('score_title')}</div><div class="st-empty">${t('score_empty')}</div></div>`;
 
     const last20 = hist.slice(-20);
     const pcts = last20.map(h => Math.round(h.score / h.total * 100));
@@ -454,7 +468,7 @@ const Stats = (() => {
         <div style="position:absolute;right:0;bottom:-6px;font-size:11px;color:var(--tx3);line-height:1">${baseline}%</div>
       </div>`;
 
-    return `<div class="st-section"><div class="st-title">${t('score_title')}</div>${bars}` +
+    return `<div class="st-section"><div class="st-title"><i data-ic=chart></i> ${t('score_title')}</div>${bars}` +
       `<div class="st-row"><span>${t('score_recent', { n: recent })}</span><span>${t('score_avg', { n: avg })}</span><span>${t('score_high', { n: max })}</span><span>${t('score_total', { n: hist.length })}</span></div></div>`;
   }
 
@@ -462,7 +476,7 @@ const Stats = (() => {
   function buildProgress() {
     const srs = getSRS();
     const levels = ['n5', 'n4', 'n3', 'n2', 'n1'];
-    let h = `<div class="st-section"><div class="st-title">${t('progress_title')}</div>`;
+    let h = `<div class="st-section"><div class="st-title"><i data-ic=flag></i> ${t('progress_title')}</div>`;
 
     levels.forEach(lv => {
       const total = getVocabData(lv).length;
@@ -486,6 +500,14 @@ const Stats = (() => {
         '</div></div>';
     });
 
+    if (h.indexOf('st-prog') < 0) {
+      h += '<div class="st-empty">' + _en2('載入中…', 'Loading…') + '</div>';
+      if (!buildProgress._t) buildProgress._t = setTimeout(function () {
+        buildProgress._t = 0;
+        var on = document.querySelector('.stat-tab.on');
+        if (on && on.dataset.tab === 'stats' && document.getElementById('statContent')) switchTab('stats');
+      }, 1500);
+    }
     h += '</div>';
     return h;
   }
@@ -512,11 +534,11 @@ const Stats = (() => {
     const top20 = weak.slice(0, 20);
 
     if (!top20.length) {
-      return `<div class="st-section"><div class="st-title">${t('weak_title')}</div>` +
+      return `<div class="st-section"><div class="st-title"><i data-ic=bolt></i> ${t('weak_title')}</div>` +
         `<div class="st-empty">${t('weak_empty')}</div></div>`;
     }
 
-    let h = `<div class="st-section"><div class="st-title">${t('weak_title')} <span style="font-weight:400;font-size:12px;color:#64748B">${t('weak_subtitle')}</span></div>`;
+    let h = `<div class="st-section"><div class="st-title"><i data-ic=bolt></i> ${t('weak_title')} <span style="font-weight:400;font-size:12px;color:#64748B">${t('weak_subtitle')}</span></div>`;
     h += '<div class="st-weak-list">';
     top20.forEach(w => {
       const rateColor = w.rate < 40 ? '#dc2626' : '#ca8a04';
@@ -622,7 +644,7 @@ const Stats = (() => {
     const isApp = !!(window.STAYJP_NATIVE && window.STAYJP_NATIVE.isNativeApp);
     const rmOn = _lsGet('reminder_time_pref','');
     const fab = _lsGet('fab_mode','all');   // 右下角浮動按鈕:all / top(只留回頂端)/ none
-    const box = 'background:var(--bg2);border-radius:12px;padding:16px;margin-bottom:12px';
+    const box = 'background:var(--bg2);border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd);border-radius:18px;padding:16px;margin-bottom:14px';
     const seg = 'display:flex;gap:6px;flex-wrap:wrap';
     const chip = (on)=>'flex:1;min-width:72px;text-align:center;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'var(--ac)':'transparent')+';color:'+(on?'#fff':'var(--tx)');
     const LVN=['none','n5','n4','n3','n2'], LVL={none:'零基礎',n5:'N5',n4:'N4',n3:'N3',n2:'N2'};
@@ -688,23 +710,23 @@ const Stats = (() => {
         <div style="font-size:12.5px;color:var(--tx2);line-height:1.6;margin-bottom:12px">${_esc(_wt('sub'))}</div>
         <button type="button" onclick="Stats._wtHow()" style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer">${_esc(_wt('btn'))}</button>
       </div>` : ''}
-      <a href="account.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border-radius:12px;color:var(--tx);text-decoration:none;margin-bottom:12px">
+      <a href="account.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd);border-radius:16px;color:var(--tx);text-decoration:none;margin-bottom:12px">
         <span style="font-size:20px"><i data-ic=user></i></span><div style="flex:1"><div style="font-weight:600">我的帳號</div><div style="font-size:12px;color:var(--tx2);margin-top:2px">訂閱・登入・推薦碼</div></div><span style="color:var(--tx3)">›</span>
       </a>
       <div id="sisterSet" class="sis-set" hidden></div>
       ${_OLD_SETTINGS_TAIL}
-      <a href="howto.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border-radius:12px;color:var(--tx);text-decoration:none;margin-top:12px">
+      <a href="howto.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd);border-radius:16px;color:var(--tx);text-decoration:none;margin-top:12px">
         <span style="font-size:20px"><i data-ic=book></i></span>
         <div style="flex:1"><div style="font-weight:600">使用教學</div><div style="font-size:12px;color:var(--tx2);margin-top:2px">全部功能怎麼用，一頁看完</div></div><span style="color:var(--tx3)">›</span>
       </a>
-      <button type="button" onclick="if(window.resetAllProgress)resetAllProgress()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;padding:14px 16px;background:var(--bg2);border:0;border-radius:12px;color:var(--tx);cursor:pointer;margin-top:12px">
+      <button type="button" onclick="if(window.resetAllProgress)resetAllProgress()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;padding:14px 16px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd);border-radius:16px;color:var(--tx);cursor:pointer;margin-top:12px">
         <span style="font-size:20px;color:var(--wrong,#dc2626)"><i data-ic=refresh></i></span>
         <div style="flex:1"><div style="font-weight:600;color:var(--wrong,#dc2626)">清除學習紀錄</div><div style="font-size:12px;color:var(--tx2);margin-top:2px">進度全部歸零、從頭開始（設定與訂閱會保留）</div></div><span style="color:var(--tx3)">›</span>
       </button>`;
   }
   const FS_OPTS = [{k:'normal',n:'標準 A'},{k:'large',n:'大 A+'},{k:'xlarge',n:'特大 A++'}];
   const _OLD_SETTINGS_TAIL = `
-      <a href="contact.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border-radius:12px;color:var(--tx);text-decoration:none">
+      <a href="contact.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd);border-radius:16px;color:var(--tx);text-decoration:none">
         <span style="font-size:20px"><i data-ic=chat></i></span>
         <div style="flex:1"><div style="font-weight:600">意見回饋 / 回報錯誤</div><div style="font-size:12px;color:var(--tx2);margin-top:2px">內容有誤或想提建議都歡迎</div></div><span style="color:var(--tx3)">›</span>
       </a>`
@@ -842,7 +864,7 @@ const Stats = (() => {
     const all = getWrongQuestions().slice().sort((a,b) => (b.ts||0) - (a.ts||0));
     if (_wqFilter !== 'all' && !all.some(x => x.mode === _wqFilter)) _wqFilter = 'all';   // 那個題型清空了 → 回全部
     const arr = _wqFiltered(all);
-    let h = `<div class="st-section"><div class="st-title">錯題回顧 <span style="font-weight:400;font-size:12px;color:var(--tx2)">（${all.length} 題）</span></div>`;
+    let h = `<div class="st-section"><div class="st-title"><i data-ic=refresh></i> 錯題回顧 <span style="font-weight:400;font-size:12px;color:var(--tx2)">（${all.length} 題）</span></div>`;
     const _cnt = {}; all.forEach(x => { _cnt[x.mode] = (_cnt[x.mode] || 0) + 1; });
     const _modes = ['listening', 'reading', 'mock', 'basics'].filter(m => _cnt[m]);
     if (_modes.length > 1) {
