@@ -278,7 +278,7 @@ const Stats = (() => {
       const pct = Math.round(r.score / r.total * 100);
       const color = pct >= 80 ? 'var(--correct,#16a34a)' : pct >= 60 ? 'var(--ok-tx,#ca8a04)' : 'var(--wrong,#dc2626)';
       const date = new Date(r.date).toLocaleDateString('zh-TW', {month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});
-      const typeMap = {word2meaning: t('type_ja_zh'), meaning2word: t('type_zh_ja'), reading: t('type_reading')};
+      const typeMap = {word2meaning: t('type_ja_zh'), meaning2word: t('type_zh_ja'), reading: t('type_reading'), typing: t('type_typing'), listen: _en2('聽音選意思','Listen → meaning'), cloze: _en2('例句填空','Fill in the sentence')};
       const hasW = r.wrong && r.wrong.length;
       h += '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px'+(hasW?';cursor:pointer':'')+'"'+(hasW?' onclick="Stats._toggleQh('+i+')"':'')+'>';
       h += '<span style="min-width:35px;font-weight:700;color:'+color+'">'+pct+'%</span>';

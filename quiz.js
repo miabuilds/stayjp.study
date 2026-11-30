@@ -24,6 +24,8 @@ const Quiz = (() => {
         <button data-v="meaning2word">${t('type_zh_ja')}</button>
         <button data-v="reading">${t('type_reading')}</button>
         <button data-v="typing">${t('type_typing')}</button>
+        <button data-v="listen"><i data-ic=headphones></i> ${_pk('聽音選意思', 'Listen → meaning')}</button>
+        <button data-v="cloze"><i data-ic=edit></i> ${_pk('例句填空', 'Fill in the sentence')}</button>
       </div></div>
       <div class="qf"><label>範圍</label><div class="qo" id="qRange">
         <button class="on" data-v="all">全部</button>
@@ -97,6 +99,10 @@ const Quiz = (() => {
               'The words in this range are all kana-only, so there is no reading to test. Please pick another type or range.'));
       return;
     }
+    if (quizType === 'cloze' && !source.some(_clozeOk)) {
+      _say(_pk('這個範圍的字沒有可以挖空的例句，請換一個題型或範圍。', 'No example sentences can be used for this range. Please pick another type or range.'));
+      return;
+    }
     // generate 用 source 當題目來源，但錯誤選項仍從 data（全 pool）抽 — 維持挑戰性
     const qs = generate(source, data, Math.min(count, source.length));
     if (!qs.length) { _say(_pk('這個範圍目前出不了題，請換一個題型或範圍。', 'No questions available for this selection. Please pick another type or range.')); return; }
@@ -145,6 +151,14 @@ const Quiz = (() => {
 
   // 讀音題只考有漢字的字(片假名字 フォーク 問「讀音」沒意義)
   function _hasKanji(d) { return d.w !== d.r && /[\u3400-\u9fff々]/.test(d.w); }
+  // 2026-11-30 新題型(付費用戶回饋:單字測驗題型太少):
+  //   listen 聽音選意思:只播聲音、不給字,選中文意思(考「聽到就懂」)
+  //   cloze  例句填空:例句把這個字挖掉,附中文翻譯,選項只給假名(給漢字的話對著翻譯看字就猜到了)
+  // 例句填空只出「例句裡原封不動出現這個字」的字(動詞在例句裡變了形的先不出,挖不乾淨)
+  function _plainEx(d) { return d && d.ex && d.ex.j ? String(d.ex.j).replace(/<[^>]+>/g, '') : ''; }
+  function _clozeOk(d) { const p = _plainEx(d); return !!(p && d.w && p.indexOf(d.w) >= 0 && p.length > String(d.w).length + 2); }
+  // 這個題型的選項是「意思」還是「字」
+  function _optIsMeaning() { return quizType === 'word2meaning' || quizType === 'listen'; }
   function generate(source, distractorPool, count) {
     // 兼容舊呼叫：如果只傳 1~2 個參數，補成同個 pool
     if (count === undefined) { count = distractorPool; distractorPool = source; }
@@ -152,6 +166,8 @@ const Quiz = (() => {
     // 意思題:優先出「中文意思跟漢字不同字」的字(命題=命題 這種看字就知道答案,只有讀音題才考得到)
     const VD = window.VocabDistract;
     const filtered = quizType === 'reading' ? source.filter(_hasKanji)
+      : quizType === 'cloze' ? source.filter(_clozeOk)
+      : quizType === 'listen' ? source          // 聽音題看不到字,不用避開「漢字=中文」的字
       : (VD ? VD.preferOpaque(source, Math.min(count, source.length)) : source);
     // 已經會的字少出:用 SRS 紀錄(每題答完 SRS.record 會寫)把「連續答對、間隔已拉長」的字排到後面,
     // 先出沒考過/答錯過/剛學的字;池子不夠才輪到會的字。(用戶 2026-10-07 回饋:答對的字在之後的測驗一直重複出現)
@@ -174,14 +190,17 @@ const Quiz = (() => {
       } else {
         // 調難度:干擾項優先挑「同詞性」的真詞(全是名詞/動詞 → 不能靠語感一眼刪),
         // 同詞性不足 3 個才用其他詞性補。比原本純隨機難、但仍是合理迷惑項。
-        const diff = d => quizType === 'word2meaning' ? d.m !== word.m : d.w !== word.w;
+        const diff = d => _optIsMeaning() ? d.m !== word.m : d.w !== word.w;
         const rnd = arr => arr.sort(() => Math.random() - 0.5);
         // 2026-10-21:改用 VocabDistract(同詞性+長度相近+形近字,排除近義);沒載到才走舊的同詞性隨機
-        let pool = VD ? (quizType === 'word2meaning' ? VD.meanings(word, distractorPool, 3) : VD.words(word, distractorPool, 3)) : [];
-        if (!pool.length) pool = rnd(distractorPool.filter(d => diff(d) && d.c && d.c === word.c)).slice(0, 3);
+        // 例句填空:這句話裡本來就有的字不能當誤答(選了也「對」),讀音一樣的也不行(選項只顯示假名)
+        const sent = quizType === 'cloze' ? _plainEx(word) : '';
+        const dp = quizType === 'cloze' ? distractorPool.filter(d => d.r !== word.r && sent.indexOf(d.w) < 0) : distractorPool;
+        let pool = VD ? (_optIsMeaning() ? VD.meanings(word, dp, 3) : VD.words(word, dp, 3)) : [];
+        if (!pool.length) pool = rnd(dp.filter(d => diff(d) && d.c && d.c === word.c)).slice(0, 3);
         if (pool.length < 3) {
           const seen = new Set([word.w, ...pool.map(o => o.w)]);
-          pool = pool.concat(rnd(distractorPool.filter(d => diff(d) && !seen.has(d.w))).slice(0, 3 - pool.length));
+          pool = pool.concat(rnd(dp.filter(d => diff(d) && !seen.has(d.w))).slice(0, 3 - pool.length));
         }
         distractors = pool;
       }
@@ -191,7 +210,7 @@ const Quiz = (() => {
   }
 
   function disp(item) {
-    if (quizType === 'word2meaning') return typeof cvt==='function'?cvt(item.m):item.m;
+    if (_optIsMeaning()) return typeof cvt==='function'?cvt(item.m):item.m;
     if (quizType === 'meaning2word') return item.w + (item.w !== item.r ? '（' + item.r + '）' : '');
     return item.r;
   }
@@ -364,6 +383,19 @@ const Quiz = (() => {
       else { main = q.word.r; sub = ''; }
     }
     else if (quizType === 'meaning2word') { main = typeof cvt==='function'?cvt(q.word.m):q.word.m; sub = ''; }
+    else if (quizType === 'listen') {
+      main = `<button type="button" class="q-listen" onclick="Quiz.sayNow()" aria-label="${_pk('再聽一次', 'Play again')}"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg></button>`;
+      sub = _pk('聽聲音，選出意思（可以按喇叭再聽一次）', 'Listen and pick the meaning (tap the speaker to replay)');
+    }
+    else if (quizType === 'cloze') {
+      // 字的前後分開標讀音,挖空本身不給
+      const FR = x => (x ? (window.furiganaHTMLRich ? window.furiganaHTMLRich(x) : x) : '');
+      const p = _plainEx(q.word), i = p.indexOf(q.word.w);
+      const ex = q.word.ex || {};
+      const tr = _uiLang() === 'en' ? (ex.e || '') : (typeof cvt === 'function' ? cvt(ex.z || '') : (ex.z || ''));
+      main = `<span class="q-sent">${FR(p.slice(0, i))}<span class="q-blank">＿＿＿</span>${FR(p.slice(i + q.word.w.length))}</span>`;
+      sub = tr;
+    }
     else { main = q.word.w; sub = t('quiz_reading_sub'); }
     const kanjiToggle = quizType === 'word2meaning' ?
       `<button onclick="Quiz.toggleKanji()" style="margin-top:8px;font-size:11px;padding:4px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg2);color:var(--tx2);cursor:pointer">${showKanji?'<i data-ic=eye></i> 隱藏漢字':'<i data-ic=eye></i> 顯示漢字'}</button>` : '';
@@ -375,12 +407,17 @@ const Quiz = (() => {
       <button class="qstart" id="qSubmit" disabled onclick="Quiz.submit()">${t('ty_submit')}</button>`;
     picked = null; judged = false;
     _css();
+    if (quizType === 'listen') sayNow();
   }
+  // 聽音題:播這題的單字(進題自動播一次,按喇叭可重聽)
+  function sayNow() { const q = questions[current]; if (q) _sayWord(q.word); }
   function _css() {
     if (document.getElementById('qSelCss')) return;
     const st = document.createElement('style'); st.id = 'qSelCss';
     st.textContent = '.qopt.qsel{border-color:var(--ac);background:var(--soft,var(--bg3));box-shadow:0 0 0 2px var(--ac) inset;font-weight:700}'
       + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4;cursor:default}'
+      + '.q-listen{width:88px;height:88px;border-radius:50%;border:0;background:var(--ac);color:#fff;cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.14)}.q-listen{padding:0}.q-listen svg{width:40px;height:40px;display:block;margin:auto}.q-listen:active{transform:scale(.96)}'
+      + '.qmain:has(.q-sent){font-size:19px !important;line-height:2.1 !important;font-weight:600;text-align:left}.q-blank{color:var(--ac);font-weight:800;letter-spacing:1px;margin:0 2px}'
       + '.q-why{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--wrong-bd);background:var(--wrong-bg);color:var(--wrong-tx);font-size:13.5px;line-height:1.7;text-align:left}';
     document.head.appendChild(st);
   }
@@ -407,7 +444,7 @@ const Quiz = (() => {
         : _pk('你選的「' + o.r + '」跟正確讀音「' + q.word.r + '」' + typingDiffHint(o.r, q.word.r) + '。', 'You chose "' + o.r + '". The correct reading is "' + q.word.r + '".');
     } else {
       const wf = o.w + (o.w !== o.r ? '（' + o.r + '）' : '');
-      msg = quizType === 'word2meaning'
+      msg = _optIsMeaning()
         ? _pk('你選的「' + cv(o.m) + '」是「' + wf + '」的意思。', 'You chose the meaning of ' + wf + '.')
         : _pk('你選的「' + wf + '」意思是「' + cv(o.m) + '」。', 'You chose ' + wf + ', which has a different meaning.');
     }
@@ -494,6 +531,6 @@ const Quiz = (() => {
     renderQ();
   }
 
-  return { start, begin, answer, pick, submit, close, toggleKanji, retrySame, submitTyping, genPhoneticConfusables, markUnknown, sayExample };
+  return { start, begin, answer, pick, submit, close, toggleKanji, retrySame, submitTyping, genPhoneticConfusables, markUnknown, sayExample, sayNow };
 })();
 window.Quiz = Quiz;   // const 不會上 window:path.js 用 root.Quiz.genPhoneticConfusables 拿讀音混淆項,以前一直拿不到
