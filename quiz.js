@@ -227,7 +227,7 @@ const Quiz = (() => {
       const q = questions[current];
       const opts = (q && q.word === word && q.options) ? '\n選項：' + q.options.map(o => String(disp(o)).replace(/<[^>]+>/g, '')).join(' / ') : '';
       const rep = window.stayjpReportHref('單字測驗', word.w, '級別：' + quizLevel + '　題型：' + quizType + '\n單字：' + word.w + '\n讀音：' + word.r + '\n意思：' + word.m + opts);
-      return `<a href="${rep}" target="_blank" rel="noopener" style="display:block;text-align:right;margin-top:10px;font-size:12px;color:var(--tx3);text-decoration:none"><i data-ic=flag></i> ${_pk('這題有誤?回報', 'Report this question')}</a>`;
+      return `<a href="${rep}" target="_blank" rel="noopener" style="display:block;text-align:right;margin-top:6px;padding:8px 0;font-size:12px;color:var(--tx3);text-decoration:none"><i data-ic=flag></i> ${_pk('這題有誤?回報', 'Report this question')}</a>`;
     } catch (e) { return ''; }
   }
   function explainCardHtml(word) {
@@ -398,7 +398,7 @@ const Quiz = (() => {
     }
     else { main = q.word.w; sub = t('quiz_reading_sub'); }
     const kanjiToggle = quizType === 'word2meaning' ?
-      `<button onclick="Quiz.toggleKanji()" style="margin-top:8px;font-size:11px;padding:4px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg2);color:var(--tx2);cursor:pointer">${showKanji?'<i data-ic=eye></i> 隱藏漢字':'<i data-ic=eye></i> 顯示漢字'}</button>` : '';
+      `<button onclick="Quiz.toggleKanji()" style="margin-top:10px;font-size:12.5px;min-height:36px;padding:0 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bg2);color:var(--tx2);cursor:pointer">${showKanji?'<i data-ic=eye></i> 隱藏漢字':'<i data-ic=eye></i> 顯示漢字'}</button>` : '';
     box.innerHTML = `
       <div class="qhd"><span>${current+1} / ${questions.length}</span><span>${t('quiz_score', { n: score })}</span><button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="Quiz.close()"><i data-ic=x></i></button></div>
       <div class="qprompt"><div class="qmain">${main}</div>${sub?'<div class="qsub">'+sub+'</div>':''}${kanjiToggle}</div>

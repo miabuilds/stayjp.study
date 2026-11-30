@@ -1,0 +1,153 @@
+// 版面檢查:各種螢幕尺寸下,整頁面板的每一顆按鈕都要「看得到、按得到」。
+// 2026-11-30 Mia:「不想再看到更新後各個裝置破版或畫面超出版面按不到按鈕」→ 改畫面(app.html / *.js 的 UI)上線前必跑這支。
+//
+//   node scripts/layout-check.mjs            全部尺寸 × 全部畫面,有問題結束碼 1
+//   node scripts/layout-check.mjs --shots    另外把每個畫面截圖存到 /tmp/stayjp-layout/(要自己看一眼)
+//   node scripts/layout-check.mjs --only=393x759
+//
+// 檢查兩件事:
+//   ① 靜態:CSS 不准用 100vh / 100dvh 定「高度」(max-height 可以)。iPhone App 的 WebView 被原生內縮,
+//      dvh 會比實際可視範圍高 → 面板底部跑到螢幕外(11/30 兩位用戶回報的就是這個)。要滿版就跟著 position:fixed;inset:0 的外層用 100%。
+//   ② 動態:無頭 WebKit 開線上同一份檔案(route 到本機),每個畫面把面板裡每顆按鈕捲到中間,
+//      量它是不是完整落在可視範圍內、有沒有被別的東西蓋住、有沒有橫向捲動。
+//
+// 需要 playwright-core@1.48.2(對得上本機 ~/Library/Caches/ms-playwright/webkit-2083),裝在 ~/stayjp-autopilot/node_modules。
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const argv = process.argv.slice(2);
+const SHOTS = argv.includes('--shots');
+const ONLY = (argv.find(a => a.startsWith('--only=')) || '').split('=')[1];
+const OUT = '/tmp/stayjp-layout';
+let fail = 0; const warn = new Set();
+const bad = (m) => { fail++; console.log('  ✗ ' + m); };
+
+// ── ① 靜態 ──
+console.log('① 靜態:不准用 vh/dvh 定高度');
+const SKIP = /^(admin|content-|grammar-detail|grammar-n|vocab-n|articles|article-|ui-map|path-skit-n|ex-furigana|sw\.js)/;
+for (const f of fs.readdirSync(ROOT).filter(x => /\.(html|js)$/.test(x) && !SKIP.test(x))) {
+  const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const re = /(^|[^-\w])height\s*:\s*[^;}"'`]*\b100d?vh\b[^;}"'`]*/g;
+  let m; while ((m = re.exec(src))) {
+    const line = src.slice(0, m.index).split('\n').length;
+    if (/layout-ok/.test(src.split('\n')[line - 1])) continue;          // 真的需要的那行自己加註解 layout-ok 並寫原因
+    bad(`${f}:${line}  ${m[0].trim().slice(0, 70)}  ← 改成跟外層(fixed;inset:0)走的 100%,或 max-height`);
+  }
+}
+if (!fail) console.log('  ✓ 沒有');
+
+// ── ② 動態 ──
+const require = createRequire(path.join(os.homedir(), 'stayjp-autopilot/node_modules/'));
+let webkit;
+try { ({ webkit } = require('playwright-core')); } catch (e) {
+  console.log('✗ 找不到 playwright-core:cd ~/stayjp-autopilot && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright-core@1.48.2'); process.exit(1);
+}
+// 寬x高 = 網頁實際拿到的大小(iPhone App 要扣掉上下安全區)
+const SIZES = [
+  ['320x520', 'iPhone SE 一代 App'], ['375x603', 'iPhone SE/8 App'], ['393x759', 'iPhone 15 Pro App'],
+  ['430x839', 'iPhone Pro Max App'], ['360x700', 'Android 小螢幕'], ['412x840', 'Android 大螢幕'],
+  ['768x954', 'iPad 直'], ['1280x720', '電腦']
+].filter(s => !ONLY || s[0] === ONLY);
+const FONT = ['', 'xlarge'];   // 文字大小:標準 / 特大
+const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+
+// 在頁面裡量:最上層面板裡每顆看得到的按鈕
+const MEASURE = () => {
+  const roots = [...document.querySelectorAll('.vl-mask, #shadowMask.on, #quizBg.show')].filter(e => getComputedStyle(e).display !== 'none');
+  const root = roots[0]; if (!root) return { err: '沒有面板開著' };
+  const out = [];
+  const W = innerWidth, H = innerHeight;
+  if (document.documentElement.scrollWidth > W + 1) out.push('整頁可以左右捲(' + document.documentElement.scrollWidth + ' > ' + W + ')');
+  const box = root.querySelector('.quiz-box, .shadow-box') || root;
+  const br = box.getBoundingClientRect();
+  if (br.top < -1 || br.bottom > H + 1) out.push('面板超出畫面:top ' + Math.round(br.top) + ' bottom ' + Math.round(br.bottom) + ' / 可視高 ' + H);
+  if (br.left < -1 || br.right > W + 1) out.push('面板左右超出畫面');
+  const els = [...root.querySelectorAll('button, a[href], input, select, textarea')].filter(e => {
+    const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.disabled;
+  });
+  for (const e of els) {
+    e.scrollIntoView({ block: 'center', inline: 'center' });
+    const r = e.getBoundingClientRect();
+    const name = (e.getAttribute('aria-label') || e.textContent || e.placeholder || e.className || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 16);
+    if (r.top < -1 || r.bottom > H + 1) { out.push('按鈕「' + name + '」捲不進畫面(top ' + Math.round(r.top) + ' bottom ' + Math.round(r.bottom) + ' / ' + H + ')'); continue; }
+    if (r.left < -1 || r.right > W + 1) { out.push('按鈕「' + name + '」左右超出畫面'); continue; }
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (hit && !(e.contains(hit) || hit.contains(e)) && !root.contains(hit)) out.push('按鈕「' + name + '」被面板外的東西蓋住(' + (hit.id || hit.className || hit.tagName) + ')');
+    if (r.height < 32 || r.width < 32) out.push('~按鈕「' + name + '」偏小(' + Math.round(r.width) + '×' + Math.round(r.height) + ')');   // ~ 開頭=提醒,不算失敗
+  }
+  return { n: els.length, out };
+};
+
+// 要檢查的畫面:[名字, 在頁面裡執行把它打開]
+const reset = () => {
+  Object.keys(localStorage).forEach(k => { if (/quota|tq_|tool/i.test(k)) localStorage.removeItem(k); });   // 免費額度視窗會擋住
+  try { if (window.VocabListen) VocabListen.close(); } catch (e) {}
+  const b = document.getElementById('quizBg'); if (b) b.classList.remove('show');
+  document.querySelectorAll('#shadowMask').forEach(e => e.remove());
+};
+const longWords = () => ((typeof getVocabData === 'function' ? getVocabData('n3') : []) || []).slice().sort((a, b) => ((b.ex && b.ex.j) || '').length - ((a.ex && a.ex.j) || '').length).slice(0, 3);
+const quizQ = (ty) => { Quiz.start(); document.querySelector('#qType [data-v="' + ty + '"]').click(); document.querySelector('#qCount [data-v="10"]').click(); Quiz.begin(); };
+const quizA = () => { const i = document.getElementById('tyInput'); if (i) { i.value = 'あ'; Quiz.submitTyping(); } else { Quiz.pick(0); Quiz.submit(); } };
+const SCREENS = [
+  ['闖關小劇場', () => Path.startUnit(0)],
+  ['複習卡正面(長例句)', `(${longWords})().length && (SRS.start('n3', { words: (${longWords})() }), Path.fullOn())`],
+  ['複習卡背面', () => { const c = document.querySelector('.srs-card'); if (c) c.click(); }, true],
+  ['複習卡打字', () => SRS.setTypeMode && SRS.setTypeMode(true), true],
+  ['單字測驗設定', () => Quiz.start()],
+  ...['word2meaning', 'meaning2word', 'reading', 'typing', 'listen', 'cloze'].flatMap(ty => [
+    ['單字測驗 ' + ty + ' 題目', `(${quizQ})('${ty}')`], ['單字測驗 ' + ty + ' 詳解', quizA, true]]),
+  ['文法測驗題目', () => { GrammarDrill.start(); const m = document.querySelector('#gdMode [data-v="quiz"]'); if (m) m.click(); GrammarDrill.begin(); }],
+  ['文法測驗詳解', () => { const o = document.querySelector('#quizBox .qopt'); if (o) o.click(); const s = document.querySelector('#quizBox .qstart'); if (s) s.click(); }, true],
+  ['用聽的背單字 設定', () => VocabListen.open()],
+  ['用聽的背單字 播放', () => VocabListen.start(), true],
+  ['跟讀面板(模擬)', () => { const m = document.createElement('div'); m.id = 'shadowMask'; m.className = 'cc-mask shadow-mask on'; m.innerHTML = '<div class="shadow-box"><div class="sh-hd"><button class="qstart">關閉</button></div><div style="flex:1"></div><button class="qstart">底部按鈕</button></div>'; document.body.appendChild(m); }]
+];
+
+console.log('② 動態:' + SIZES.length + ' 種尺寸 × ' + FONT.length + ' 種字級 × ' + SCREENS.length + ' 個畫面');
+if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
+const browser = await webkit.launch();
+for (const [size, label] of SIZES) {
+  const [w, h] = size.split('x').map(Number);
+  for (const fs_ of FONT) {
+    const tag = size + (fs_ ? ' 特大字' : '');
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: w < 700, hasTouch: w < 1000, locale: 'zh-TW', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36' });
+    await ctx.route('https://stayjp.study/**', r => {
+      const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
+      if (fs.existsSync(f) && fs.statSync(f).isFile()) r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'application/octet-stream' });
+      else r.fulfill({ status: 404, body: '' });
+    });
+    await ctx.route(/^https?:\/\/(?!stayjp\.study)/, r => r.abort());   // 不連外(Firebase、GA、字型)
+    const p = await ctx.newPage();
+    const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 120)));
+    await p.goto('https://stayjp.study/app.html?open=x', { waitUntil: 'load' });
+    await p.waitForTimeout(2200);
+    for (const tx of ['知道了，開始今天的三步', '先逛逛,跳過']) { try { await p.getByText(tx).click({ timeout: 1500 }); await p.waitForTimeout(300); } catch (e) {} }
+    if (fs_) await p.evaluate(v => { document.documentElement.setAttribute('data-fs', v); dispatchEvent(new Event('resize')); }, fs_);
+    let problems = 0, n = 0;
+    for (const [name, open, keep] of SCREENS) {
+      try {
+        if (!keep) await p.evaluate(reset);
+        await p.evaluate(typeof open === 'string' ? open : `(${open})()`);
+        await p.waitForTimeout(750);
+        try { await p.getByText('先逛逛,跳過').click({ timeout: 300 }); await p.waitForTimeout(300); } catch (e) {}
+        const r = await p.evaluate(MEASURE);
+        if (SHOTS) await p.screenshot({ path: `${OUT}/${tag.replace(/\s/g, '_')}-${name.replace(/[\s()/]/g, '_')}.png` });
+        if (r.err) { bad(`[${tag}] ${name}:${r.err}`); problems++; continue; }
+        n += r.n;
+        for (const o of r.out) { if (o[0] === '~') { warn.add(name + ':' + o.slice(1)); continue; } bad(`[${tag}] ${name}:${o}`); problems++; }
+      } catch (e) { bad(`[${tag}] ${name}:開不起來(${String(e.message).split('\n')[0].slice(0, 100)})`); problems++; }
+    }
+    for (const e of [...new Set(errs)]) { bad(`[${tag}] 頁面 JS 錯誤:${e}`); problems++; }
+    console.log(`  ${problems ? '✗' : '✓'} ${tag.padEnd(16)} ${label}  量了 ${n} 顆按鈕${problems ? ',' + problems + ' 個問題' : ''}`);
+    await ctx.close();
+  }
+}
+await browser.close();
+if (warn.size) { console.log('\n提醒(不擋上線):按鈕偏小,手指不好按'); for (const w of warn) console.log('  · ' + w); }
+console.log(fail ? `\n✗ 共 ${fail} 個問題,修完再上線` : '\n✓ 全部通過' + (SHOTS ? '(截圖在 ' + OUT + ')' : ''));
+process.exit(fail ? 1 : 0);

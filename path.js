@@ -810,6 +810,8 @@
       + '.quiz-bg.pt-full .qhd .srs-seg button.on{background:var(--bg2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}'
       + '.quiz-bg.pt-full .qhd .srs-seg button i{width:15px;height:15px}'
       + '.quiz-bg.pt-full .qhd .qclose{margin-left:auto !important}'
+      // 2026-11-30:關閉鈕原本 38×24,手指不好按 → 40px 圓鈕(layout-check.mjs 抓到的)
+      + '.quiz-bg.pt-full .qhd .qclose{flex:none;width:40px !important;height:40px;padding:0 !important;border-radius:50%;display:grid;place-items:center}.quiz-bg.pt-full #qDunno{min-height:38px;padding:0 16px !important;font-size:13px !important}'
       + '@media (max-width:600px){.quiz-bg.pt-full{align-items:stretch;background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none}'
       + '.quiz-bg.pt-full .quiz-box{max-width:none;height:100%;border-radius:0;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));animation:ptSheetIn .38s cubic-bezier(.2,.9,.25,1) !important}}'
       // 快速背單字／單字測驗也用整頁面板(2026-11-29):設定畫面的「開始」貼底;翻卡撐滿、三顆按鈕貼卡片底;測驗題目置中、選項貼底

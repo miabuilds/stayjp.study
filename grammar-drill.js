@@ -486,7 +486,7 @@ const GrammarDrill = (() => {
     try {
       if (window.stayjpReportHref) {
         const rep = window.stayjpReportHref('文法測驗 ' + (g.id || ''), g.id || '', '文法：' + g.t + '\n題目句：' + (eg ? String(eg.j).replace(/<[^>]+>/g, '') : '') + '\n正解：' + (correctAns || '') + (myAnswer != null ? '\n我選的：' + myAnswer : ''));
-        h += '<a href="' + rep + '" target="_blank" rel="noopener" style="display:block;text-align:right;margin-top:10px;font-size:12px;color:var(--tx3);text-decoration:none"><i data-ic=flag></i> ' + _E('這題有誤?回報', 'Report this question') + '</a>';
+        h += '<a href="' + rep + '" target="_blank" rel="noopener" style="display:block;text-align:right;margin-top:6px;padding:8px 0;font-size:12px;color:var(--tx3);text-decoration:none"><i data-ic=flag></i> ' + _E('這題有誤?回報', 'Report this question') + '</a>';
       }
     } catch (e) {}
     h += '</div>';
