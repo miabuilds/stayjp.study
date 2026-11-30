@@ -243,7 +243,7 @@ const GrammarDrill = (() => {
     document.getElementById('quizBox').innerHTML = `
       <div class="qhd"><span>${t('gd_quiz_mode')} ${cur+1} / ${queue.length}</span><span>${t('quiz_score', { n: gqScore })}</span><button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="GrammarDrill.close()"><i data-ic=x></i></button></div>
       <div class="qprompt"><div style="font-size:16px;line-height:1.8;color:var(--tx)">${blanked}${spk}</div><div style="font-size:12px;color:var(--tx2);margin-top:4px">${typeof cvt==='function'?cvt(eg.z):eg.z}</div></div>
-      <div class="qopts">${options.map((o, i) => '<button class="qopt" data-a="'+String(o).replace(/"/g,'&quot;')+'" onclick="GrammarDrill.answerQuiz('+i+','+correctIdx+')">'+FR(o)+'</button>').join('')}</div>`;
+      <div class="qopts">${options.map((o, i) => '<button class="qopt" data-a="'+String(o).replace(/"/g,'&quot;')+'" onclick="PickSubmit.pick(this,function(){GrammarDrill.answerQuiz('+i+','+correctIdx+')})">'+FR(o)+'</button>').join('')}</div>${PickSubmit.btnHtml()}`;
   }
   // 備援題型:例句沒有 <em> 可挖空時,改問「這句用了哪個文法」,選項是同級其他文法名
   function renderTitleQ(g, eg) {
@@ -260,7 +260,7 @@ const GrammarDrill = (() => {
         ${sent ? '<div style="font-size:16px;line-height:1.8;color:var(--tx)">' + (window.furiganaHTMLRich ? window.furiganaHTMLRich(sent) : sent) + '</div>' : ''}
         ${eg && eg.z ? '<div style="font-size:12px;color:var(--tx2);margin-top:4px">' + C(eg.z) + '</div>' : ''}
         ${!sent && g.ex ? '<div style="font-size:14px;color:var(--tx)">' + C(g.ex) + '</div>' : ''}</div>
-      <div class="qopts">${options.map((o, i) => '<button class="qopt" data-a="'+String(o).replace(/"/g,'&quot;')+'" onclick="GrammarDrill.answerQuiz('+i+','+correctIdx+')">'+o+'</button>').join('')}</div>`;
+      <div class="qopts">${options.map((o, i) => '<button class="qopt" data-a="'+String(o).replace(/"/g,'&quot;')+'" onclick="PickSubmit.pick(this,function(){GrammarDrill.answerQuiz('+i+','+correctIdx+')})">'+o+'</button>').join('')}</div>${PickSubmit.btnHtml()}`;
   }
   // 詳解卡:答完顯示「為什麼是這個答案」(文法名+接續+語感+完整例句),不自動跳題——
   // 使用者回饋:測驗只變色就跳掉,看不到解說。

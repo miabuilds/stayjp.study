@@ -631,11 +631,11 @@
   function shuffledOrder(q, seed) { return seededPick(q.o.map((_, i) => i), q.o.length, seed + 17); }
   function renderQ() {
     const q = qs[qi]; const order = shuffledOrder(q, run.k * 31 + qi);
-    const opts = order.map((i, pos) => '<button type="button" class="pt-opt" data-i="' + i + '" onclick="Path._ans(this,' + i + ')"><span class="no">' + (pos + 1) + '</span><span>' + esc(q.o[i]) + '</span></button>').join('');
+    const opts = order.map((i, pos) => '<button type="button" class="pt-opt" data-i="' + i + '" onclick="PickSubmit.pick(this,function(b){Path._ans(b,' + i + ')})"><span class="no">' + (pos + 1) + '</span><span>' + esc(q.o[i]) + '</span></button>').join('');
     box().innerHTML = '<div class="pt-step">'
       + stepHead(L('小測', 'Quiz') + ' ' + (qi + 1) + '/' + qs.length, 3)
       + '<div class="pt-q">' + esc(q.q) + '</div>'
-      + '<div class="pt-opts">' + opts + '</div>'
+      + '<div class="pt-opts">' + opts + '</div>' + PickSubmit.btnHtml()
       + '<div class="pt-explain" id="ptExplain"></div>'
       + '</div>';
     show(); hydrate();

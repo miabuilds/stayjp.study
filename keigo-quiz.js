@@ -100,7 +100,7 @@ const KeigoQuiz = (() => {
     box.innerHTML = `
       <div class="qhd"><span>${current + 1} / ${questions.length}</span><span>${eo("得分", "Score")} ${score}</span><button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="KeigoQuiz.close()"><i data-ic=x></i></button></div>
       <div class="qprompt"><div class="qmain">${q.jp}</div><div class="qsub">${sub}</div></div>
-      <div class="qopts">${q.options.map((o, i) => '<button class="qopt" onclick="KeigoQuiz.answer(' + i + ')">' + disp(o) + "</button>").join("")}</div>`;
+      <div class="qopts">${q.options.map((o, i) => '<button class="qopt" onclick="PickSubmit.pick(this,function(){KeigoQuiz.answer(' + i + ')})">' + disp(o) + "</button>").join("")}</div>${PickSubmit.btnHtml()}`;
     // 只轉 .qsub / 標頭那些中文框架(帶假名跳過,日文選項與大字不受影響)
     if (typeof cvtStaticUI === "function") cvtStaticUI(box);
   }

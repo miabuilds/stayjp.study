@@ -247,6 +247,7 @@ try{(function(){var m=new URLSearchParams(location.search).get('ui');if(m==='1'|
 <script src="day-key.js"></script>
 <script src="daily-log.js"></script>
 <script src="focus-time.js"></script>
+<script src="pick-submit.js?v=1"></script>
 <script src="icons.js"></script>
 <script src="jlpt-questions.js"></script>
 <script src="jlpt-q-trans.js"></script>
@@ -676,7 +677,8 @@ function renderQ(){
   // 選項固定亂序,但記住正確答案文字
   const opts = shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
   document.getElementById('opts').innerHTML = opts.map((o,i)=>
-    `<button class="opt" data-ok="${o.ok?1:0}" onclick="answer(this,${o.ok?1:0})"><span class="no">${i+1}</span><span>${esc(o.t)}</span></button>`).join('');
+    `<button class="opt" data-ok="${o.ok?1:0}" onclick="PickSubmit.pick(this,function(b){answer(b,${o.ok?1:0})})"><span class="no">${i+1}</span><span>${esc(o.t)}</span></button>`).join('');
+  { const ob=document.getElementById('opts'), old=ob.nextElementSibling; if(old&&old.classList&&old.classList.contains('ps-submit')) old.remove(); ob.insertAdjacentHTML('afterend', PickSubmit.btnHtml()); }
   document.getElementById('explain').style.display='none';
   document.getElementById('nextBtn').style.display='none';
   if(q.t==='listening') playAu();   // 進題自動播一次

@@ -253,8 +253,8 @@ const Listening = (() => {
 
       <div style="font-size:15px;font-weight:600;margin-bottom:10px;color:var(--tx);display:flex;gap:8px;align-items:flex-start"><span style="flex:1">${_qText(currentItem)}</span>${(_useJp(currentItem) && _hasAudio(currentItem.qj)) ? '<button onclick="Listening.sayQuestion()" title="播放題目" style="flex:0 0 auto;background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:2px 8px;cursor:pointer;color:var(--ac2)"><i data-ic=volume></i></button>' : ''}</div>
       <div class="qopts" id="lsOpts">
-        ${_optList(currentItem).map((o, i) => '<button class="qopt" onclick="Listening.answer(' + idx + ',' + i + ')">' + o + '</button>').join('')}
-      </div>
+        ${_optList(currentItem).map((o, i) => '<button class="qopt" onclick="PickSubmit.pick(this,function(){Listening.answer(' + idx + ',' + i + ')})">' + o + '</button>').join('')}
+      </div>${PickSubmit.btnHtml()}
       <div id="lsZh" style="display:none;margin-top:10px;font-size:13px;color:var(--tx2);line-height:1.7"></div>
       <div id="lsScript" style="display:none;margin-top:12px;padding:12px;background:var(--bg3);border-radius:8px;border:1px solid var(--bd)">
         <div style="font-size:11px;color:var(--tx2);margin-bottom:4px;font-weight:600">${t('ls_script')}</div>

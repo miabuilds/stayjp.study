@@ -213,7 +213,7 @@ const Reading = (() => {
     qDiv.innerHTML = `
       <div style="font-size:13px;color:var(--tx2);margin-bottom:6px">問題 ${currentQ + 1} / ${p.questions.length}</div>
       <div style="font-size:15px;font-weight:600;margin-bottom:10px;color:var(--tx)">${q.q}</div>
-      <div class="qopts">${q.options.map((o, i) => '<button class="qopt" onclick="Reading.answer(' + i + ')">' + o + '</button>').join('')}</div>`;
+      <div class="qopts">${q.options.map((o, i) => '<button class="qopt" onclick="PickSubmit.pick(this,function(){Reading.answer(' + i + ')})">' + o + '</button>').join('')}</div>${PickSubmit.btnHtml()}`;
   }
 
   function answer(idx) {
