@@ -615,30 +615,75 @@ const Stats = (() => {
     _renderWQ();
   }
 
+  // 做題規則(Mia):點選項只是選取 → 按「送出」才判 → 顯示詳解(含你選的那個是什麼)→ 自己按「下一題」。
+  // 2026-11-30 以前這裡答完 0.5～1 秒就自動跳下一題,答錯根本來不及看(Mia:錯了要停在原本畫面)。
+  // 錯題重考、生詞本測驗、弱點測驗共用這一組。
+  function _selCss() {
+    if (document.getElementById('qSelCss')) return;
+    const st = document.createElement('style'); st.id = 'qSelCss';
+    st.textContent = '.qopt.qsel{border-color:var(--ac);background:var(--soft,var(--bg3));box-shadow:0 0 0 2px var(--ac) inset;font-weight:700}'
+      + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4;cursor:default}'
+      + '.q-why{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--wrong-bd);background:var(--wrong-bg);color:var(--wrong-tx);font-size:13.5px;line-height:1.7;text-align:left}';
+    document.head.appendChild(st);
+  }
   function _renderWQ() {
     // 我的頁是 inline 渲染(會隱藏 quizBg),這裡務必把測驗 overlay 打開,否則寫進 quizBox 卻看不到 = 沒反應
     document.getElementById('quizBg').classList.add('show');
+    _selCss();
     const s = Stats._wqState;
+    s.pick = null; s.judged = false;
     const q = s.questions[s.cur];
     document.getElementById('quizBox').innerHTML = `
       <div class="qhd"><span>${t('weak_progress', { cur: s.cur+1, total: s.questions.length })}</span><span>${t('quiz_score', { n: s.score })}</span><button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="document.getElementById('quizBg').classList.remove('show')"><i data-ic=x></i></button></div>
       <div class="qprompt"><div class="qmain">${q.word.r || q.word.w}</div></div>
-      <div class="qopts">${q.options.map((o, i) => '<button class="qopt" onclick="Stats._answerWeak(' + i + ')">' + (typeof cvt==='function'?cvt(o.m):o.m) + '</button>').join('')}</div>`;
+      <div id="qDunno" hidden></div>
+      <div class="qopts">${q.options.map((o, i) => '<button class="qopt" onclick="Stats._pickWeak(' + i + ')">' + (typeof cvt==='function'?cvt(o.m):o.m) + '</button>').join('')}</div>
+      <button class="qstart" id="qSubmit" disabled onclick="Stats._answerWeak()">${t('ty_submit')}</button>
+      <div id="wkAfter"></div>`;
+    try { if (window.Path && Path.fullOn) Path.fullOn(); } catch (e) {}
+  }
+  function _pickWeak(i) {
+    const s = Stats._wqState; if (!s || s.judged) return;
+    s.pick = i;
+    document.querySelectorAll('#quizBox .qopt').forEach((b, k) => b.classList.toggle('qsel', k === i));
+    const sb = document.getElementById('qSubmit'); if (sb) sb.disabled = false;
   }
 
-  function _answerWeak(idx) {
+  function _answerWeak() {
     const s = Stats._wqState;
+    if (!s || s.judged || s.pick == null) return;
+    const idx = s.pick; s.judged = true;
     const q = s.questions[s.cur];
     try { if (q.word && typeof speak === 'function') speak(q.word.w); } catch (e) {}   // 答題即唸,字+聲同時加深
     const correct = idx === q.correctIdx;
     if (correct) s.score++;
     s.results.push({ word: q.word, correct, chosenIdx: idx, correctIdx: q.correctIdx, options: q.options });
     if (typeof SRS !== 'undefined' && SRS.record) SRS.record(q.level, q.word.w, correct);
+    if (!correct) { try { addToNotebook(q.word.w, q.word.r, q.word.m, q.level, true); } catch (e) {} }   // 答錯進生詞本(不跳視窗)
 
-    const opts = document.querySelectorAll('.qopt');
-    opts.forEach((b, i) => { b.disabled = true; if (i === q.correctIdx) b.classList.add('qcorrect'); if (i === idx && !correct) b.classList.add('qwrong'); });
+    const opts = document.querySelectorAll('#quizBox .qopt');
+    opts.forEach((b, i) => { b.disabled = true; b.classList.remove('qsel'); if (i === q.correctIdx) b.classList.add('qcorrect'); if (i === idx && !correct) b.classList.add('qwrong'); });
+    const sb = document.getElementById('qSubmit'); if (sb) sb.remove();
 
-    setTimeout(() => {
+    const cv = x => (typeof cvt === 'function' ? cvt(x || '') : (x || ''));
+    const full = w => w.w + (w.r && w.r !== w.w ? '（' + w.r + '）' : '');
+    const ch = q.options[idx] || {};
+    const why = correct ? '' : `<div class="q-why"><i data-ic=x></i> ${_en2('你選的「' + cv(ch.m) + '」是「' + full(ch) + '」的意思。', 'You chose the meaning of ' + full(ch) + '.')}</div>`;
+    const ex = q.word.ex && q.word.ex.j ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd);font-size:14px;line-height:1.7">${q.word.ex.j}${q.word.ex.z ? `<div style="font-size:12px;color:var(--tx2);margin-top:3px">${cv(q.word.ex.z)}</div>` : ''}</div>` : '';
+    const last = s.cur + 1 >= s.questions.length;
+    const after = document.getElementById('wkAfter');
+    after.innerHTML = why
+      + `<div style="margin-top:12px;padding:12px 14px;background:var(--bg3);border-radius:10px;border:1px solid var(--bd);text-align:left">
+          <div style="font-size:15px;font-weight:700;color:var(--tx)">${full(q.word)}</div>
+          <div style="font-size:13px;color:var(--tx2);margin-top:3px">${cv(q.word.m)}</div>${ex}</div>`
+      + `<button class="qstart" id="wkNext" style="margin-top:12px">${last ? _en2('看結果 →', 'Results →') : _en2('下一題 →', 'Next →')}</button>`;
+    // 送出那一下別順勢按到剛出現的「下一題」
+    const nb = document.getElementById('wkNext');
+    setTimeout(() => { if (nb) nb.onclick = _nextWeak; }, 350);
+    try { after.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
+  function _nextWeak() {
+    const s = Stats._wqState; if (!s) return;
       s.cur++;
       if (s.cur >= s.questions.length) {
         const pct = Math.round(s.score / s.questions.length * 100);
@@ -653,7 +698,6 @@ const Stats = (() => {
       } else {
         _renderWQ();
       }
-    }, correct ? 500 : 1000);
   }
 
   // ── 設定 tab（統一設定中心：字級/主題/語速/程度目標/提醒 全集中此處，原位置也保留）──
@@ -962,16 +1006,25 @@ const Stats = (() => {
       </div>
       ${w.text?`<div style="font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:10px;white-space:pre-wrap;max-height:180px;overflow:auto;background:var(--bg2);padding:10px;border-radius:8px">${w.text}</div>`:''}
       <div style="font-size:15px;font-weight:600;margin:10px 0">${w.q||''}</div>
-      <div class="qopts" id="wqOpts">${(w.options||[]).map((o,i)=>`<button class="qopt" onclick="Stats._wqAnswer(${i})">${o}</button>`).join('')}</div>
-      <div id="wqNav" style="margin-top:12px"></div>`;
+      <div class="qopts" id="wqOpts">${(w.options||[]).map((o,i)=>`<button class="qopt" onclick="Stats._wqPick(${i})">${o}</button>`).join('')}</div>
+      <div id="wqNav" style="margin-top:12px"><button class="qstart" id="qSubmit" disabled onclick="Stats._wqAnswer()">${t('ty_submit')}</button></div>`;
+    _selCss(); _wq.pick = null; _wq.judged = false;
   }
-  function _wqAnswer(i) {
+  function _wqPick(i) {
+    if (!_wq || _wq.judged) return;
+    _wq.pick = i;
+    document.querySelectorAll('#wqOpts .qopt').forEach((b, k) => b.classList.toggle('qsel', k === i));
+    const sb = document.getElementById('qSubmit'); if (sb) sb.disabled = false;
+  }
+  function _wqAnswer() {
+    if (!_wq || _wq.judged || _wq.pick == null) return;
+    const i = _wq.pick; _wq.judged = true;
     const w = _wq.arr[_wq.cur];
     try { if (typeof speak === 'function') speak(w.w || w.word); } catch (e) {}   // 答題即唸
     const ok = i === w.correctIdx;
     if (ok) _wq.correct++;
     document.querySelectorAll('#wqOpts .qopt').forEach((b, idx) => {
-      b.disabled = true;
+      b.disabled = true; b.classList.remove('qsel');
       if (idx === w.correctIdx) b.classList.add('qcorrect');
       if (idx === i && !ok) b.classList.add('qwrong');
     });
@@ -1087,6 +1140,6 @@ const Stats = (() => {
     _renderFL();
   }
 
-  return { toggleCol, open, openProfile, openExam, _wtHow, _wtClose, close, switchTab, _setFont, _setFab, _setTheme, _setLevel, _setExam, _setReminder, _clearReminder, _toggleQh, quizWeak, retryWrong, _answerWeak, addToNotebook, removeFromNotebook, quizNotebook, reviewNotebook, addWrongQuestion, getWrongQuestions, removeWrongQuestion, setWrongFilter, quizWrongQuestions, _wqAnswer, _wqNext, _wqRemoveAndNext, quizFavListening, _flReplay, _flAnswer, _flNext };
+  return { toggleCol, open, openProfile, openExam, _wtHow, _wtClose, close, switchTab, _setFont, _setFab, _setTheme, _setLevel, _setExam, _setReminder, _clearReminder, _toggleQh, quizWeak, retryWrong, _answerWeak, _pickWeak, addToNotebook, removeFromNotebook, quizNotebook, reviewNotebook, addWrongQuestion, getWrongQuestions, removeWrongQuestion, setWrongFilter, quizWrongQuestions, _wqAnswer, _wqPick, _wqNext, _wqRemoveAndNext, quizFavListening, _flReplay, _flAnswer, _flNext };
 })();
 try { window.Stats = Stats; } catch (e) {}
