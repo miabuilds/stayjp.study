@@ -714,7 +714,14 @@ const Stats = (() => {
     const fab = _lsGet('fab_mode','all');   // 右下角浮動按鈕:all / top(只留回頂端)/ none
     const box = 'background:var(--bg2);border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd);border-radius:18px;padding:16px;margin-bottom:14px';
     const seg = 'display:flex;gap:6px;flex-wrap:wrap';
-    const chip = (on)=>'flex:1;min-width:72px;text-align:center;padding:9px 6px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'var(--ac)':'transparent')+';color:'+(on?'#fff':'var(--tx)');
+    // 2026-11-30 Mia 截圖「破版了」:五顆級數在手機上排成 4+1(最後一顆自己佔一整排),日期四顆擠一排字頂到邊框。
+    // 固定欄數的格子:五顆級數一排五等分;日期兩欄(2×2),字不換行。
+    const seg5 = 'display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px';
+    const seg3 = 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px';   // 三顆固定一排三等分,字長就在格子裡換行(不會 2+1 落單)
+    const chip3 = (on)=>chip(on).replace('flex:1 1 auto;min-width:72px;','min-width:0;min-height:40px;').replace('padding:9px 10px','padding:8px 4px');
+    const seg2 = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
+    const chipG = (on)=>chip(on).replace('flex:1 1 auto;min-width:72px;max-width:100%;overflow-wrap:anywhere;line-height:1.3;','min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;').replace('padding:9px 10px','padding:9px 4px');
+    const chip = (on)=>'flex:1 1 auto;min-width:72px;max-width:100%;overflow-wrap:anywhere;line-height:1.3;text-align:center;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'var(--ac)':'transparent')+';color:'+(on?'#fff':'var(--tx)');
     const LVN=['none','n5','n4','n3','n2'], LVL={none:'零基礎',n5:'N5',n4:'N4',n3:'N3',n2:'N2'};
     const GLN=['n5','n4','n3','n2','n1'];
     return `
@@ -734,10 +741,10 @@ const Stats = (() => {
       <div style="${box}">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:16px"><i data-ic=chat></i></span><span style="font-weight:600;color:var(--tx)">右下角浮動按鈕</span></div>
         <div style="font-size:12px;color:var(--tx2);margin-bottom:10px">擋到畫面的話可以收起來。收起後，點單字或例句旁的「問小狸」、「更多」選單一樣能找到小狸助教。</div>
-        <div style="${seg}">
-          <button style="${chip(fab==='all')}" onclick="Stats._setFab('all',this)">全部顯示</button>
-          <button style="${chip(fab==='top')}" onclick="Stats._setFab('top',this)">只留回頂端</button>
-          <button style="${chip(fab==='none')}" onclick="Stats._setFab('none',this)">全部收起</button>
+        <div style="${seg3}">
+          <button style="${chip3(fab==='all')}" onclick="Stats._setFab('all',this)">全部顯示</button>
+          <button style="${chip3(fab==='top')}" onclick="Stats._setFab('top',this)">只留回頂端</button>
+          <button style="${chip3(fab==='none')}" onclick="Stats._setFab('none',this)">全部收起</button>
         </div>
       </div>
       ${(window.StudyPlan && StudyPlan.voiceRows) ? `<div style="${box}">
@@ -756,12 +763,12 @@ const Stats = (() => {
       <div style="${box}">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:16px"><i data-ic=target></i></span><span style="font-weight:600;color:var(--tx)">我的程度</span></div>
         <div style="font-size:12px;color:var(--tx2);margin-bottom:10px">背單字會跳過你已學完的級數 · <button type="button" style="font:inherit;font-size:12px;font-weight:700;color:var(--ac);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline" onclick="if(window.Placement)Placement.start()">不確定?3 分鐘測一下</button></div>
-        <div style="${seg}">${LVN.map(k=>`<button style="${chip(base===k)}" onclick="Stats._setLevel('base','${k}',this)">${LVL[k]}</button>`).join('')}</div>
-        <div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px"><span style="font-size:16px">🏁</span><span style="font-weight:600;color:var(--tx)">目標考級</span></div>
-        <div style="${seg}">${GLN.map(k=>`<button style="${chip(goal===k)}" onclick="Stats._setLevel('goal','${k}',this)">${k.toUpperCase()}</button>`).join('')}</div>
+        <div style="${seg5.replace('repeat(5,','repeat(4,')}">${LVN.map(k=>`<button style="${chipG(base===k)}${k==='none'?';grid-column:1/-1':''}" onclick="Stats._setLevel('base','${k}',this)">${LVL[k]}</button>`).join('')}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px"><span style="font-size:16px"><i data-ic=flag></i></span><span style="font-weight:600;color:var(--tx)">目標考級</span></div>
+        <div style="${seg5}">${GLN.map(k=>`<button style="${chipG(goal===k)}" onclick="Stats._setLevel('goal','${k}',this)">${k.toUpperCase()}</button>`).join('')}</div>
         <div style="display:flex;align-items:center;gap:8px;margin:16px 0 6px"><span style="font-size:16px"><i data-ic=calendar></i></span><span style="font-weight:600;color:var(--tx)">JLPT 考試日</span></div>
         <div id="setExamInfo" style="font-size:13px;color:var(--tx2);margin-bottom:10px">${_examInfoHtml()}</div>
-        <div style="${seg}">${_examOpts().map(o=>`<button style="${chip(exam===o.iso)}" onclick="Stats._setExam('${o.iso}',this)">${o.label}</button>`).join('')}<button style="${chip(!exam)}" onclick="Stats._setExam('',this)">不設定</button></div>
+        <div style="${seg2}">${_examOpts().map(o=>`<button style="${chipG(exam===o.iso)}" onclick="Stats._setExam('${o.iso}',this)">${o.label}</button>`).join('')}<button style="${chipG(!exam)}" onclick="Stats._setExam('',this)">不設定</button></div>
         <div style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--tx2)"><span>自訂日期</span><input type="date" id="setExamCustom" value="${exam}" onchange="Stats._setExam(this.value,null)" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit"></div>
         ${_wtOK() ? `<button type="button" data-nolang onclick="Stats._wtHow()" style="display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:11px 13px;border-radius:10px;border:1px dashed var(--ac);background:transparent;color:var(--ac);font:inherit;font-size:13px;font-weight:700;text-align:left;cursor:pointer"><i data-ic=calendar></i><span style="flex:1">${_esc(_wt('examCta'))}</span><span>›</span></button>` : ''}
       </div>

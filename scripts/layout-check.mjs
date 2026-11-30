@@ -58,29 +58,45 @@ const FONT = ['', 'xlarge'];   // 文字大小:標準 / 特大
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 
 // 在頁面裡量:最上層面板裡每顆看得到的按鈕
-const MEASURE = () => {
-  const roots = [...document.querySelectorAll('.vl-mask, #shadowMask.on, #quizBg.show')].filter(e => getComputedStyle(e).display !== 'none');
-  const root = roots[0]; if (!root) return { err: '沒有面板開著' };
+const MEASURE = (pageSel) => {
+  const roots = pageSel ? [document.querySelector(pageSel)].filter(Boolean) : [...document.querySelectorAll('.vl-mask, #shadowMask.on, #quizBg.show')].filter(e => getComputedStyle(e).display !== 'none');
+  const root = roots[0]; if (!root) return { err: pageSel ? '找不到 ' + pageSel : '沒有面板開著' };
   const out = [];
   const W = innerWidth, H = innerHeight;
   if (document.documentElement.scrollWidth > W + 1) out.push('整頁可以左右捲(' + document.documentElement.scrollWidth + ' > ' + W + ')');
   const box = root.querySelector('.quiz-box, .shadow-box') || root;
   const br = box.getBoundingClientRect();
-  if (br.top < -1 || br.bottom > H + 1) out.push('面板超出畫面:top ' + Math.round(br.top) + ' bottom ' + Math.round(br.bottom) + ' / 可視高 ' + H);
+  if (!pageSel && (br.top < -1 || br.bottom > H + 1)) out.push('面板超出畫面:top ' + Math.round(br.top) + ' bottom ' + Math.round(br.bottom) + ' / 可視高 ' + H);
   if (br.left < -1 || br.right > W + 1) out.push('面板左右超出畫面');
   const els = [...root.querySelectorAll('button, a[href], input, select, textarea')].filter(e => {
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.disabled;
   });
   for (const e of els) {
-    e.scrollIntoView({ block: 'center', inline: 'center' });
+    e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });   // instant:頁面有 scroll-behavior:smooth 時不等動畫,不然量到的是還沒捲到的位置
     const r = e.getBoundingClientRect();
     const name = (e.getAttribute('aria-label') || e.textContent || e.placeholder || e.className || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 16);
     if (r.top < -1 || r.bottom > H + 1) { out.push('按鈕「' + name + '」捲不進畫面(top ' + Math.round(r.top) + ' bottom ' + Math.round(r.bottom) + ' / ' + H + ')'); continue; }
     if (r.left < -1 || r.right > W + 1) { out.push('按鈕「' + name + '」左右超出畫面'); continue; }
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    if (hit && !(e.contains(hit) || hit.contains(e)) && !root.contains(hit)) out.push('按鈕「' + name + '」被面板外的東西蓋住(' + (hit.id || hit.className || hit.tagName) + ')');
+    if (!pageSel && hit && !(e.contains(hit) || hit.contains(e)) && !root.contains(hit)) out.push('按鈕「' + name + '」被面板外的東西蓋住(' + (hit.id || hit.className || hit.tagName) + ')');
+    // 字塞不下(被切掉或頂到邊框):內容比按鈕本身寬
+    if (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 1) out.push('按鈕「' + name + '」字塞不下(字寬 ' + e.scrollWidth + ' > 按鈕 ' + e.clientWidth + ')');
+    else if (e.tagName === 'BUTTON' && e.children.length === 0 && e.textContent.trim() && r.width >= 40 && r.height >= 24 && getComputedStyle(e).borderLeftWidth !== '0px') {   // 純文字按鈕:字離左右邊框不到 4px 也算擠
+      const rg = document.createRange(); rg.selectNodeContents(e); const tr = rg.getBoundingClientRect();
+      if (tr.width && (tr.left - r.left < 4 || r.right - tr.right < 4)) out.push('按鈕「' + name + '」字頂到邊框');
+    }
     if (r.height < 32 || r.width < 32) out.push('~按鈕「' + name + '」偏小(' + Math.round(r.width) + '×' + Math.round(r.height) + ')');   // ~ 開頭=提醒,不算失敗
+  }
+  // 一排選項換行後剩一顆自己佔一整排(4+1 那種):同一個容器 ≥3 顆按鈕、最後一排只有一顆而且比別人寬很多
+  const seen = new Set();
+  for (const e of els) {
+    const par = e.parentNode; if (!par || seen.has(par) || e.tagName !== 'BUTTON') continue; seen.add(par);
+    const kids = [...par.children].filter(k => k.tagName === 'BUTTON' && k.getBoundingClientRect().width > 0); if (kids.length < 3) continue;
+    const rows = {}; kids.forEach(k => { const rr = k.getBoundingClientRect(); (rows[Math.round(rr.top)] = rows[Math.round(rr.top)] || []).push(rr.width); });
+    const tops = Object.keys(rows).map(Number).sort((a, b) => a - b); if (tops.length < 2) continue;
+    const last = rows[tops[tops.length - 1]], first = rows[tops[0]];
+    if (last.length === 1 && first.length >= 2 && last[0] > Math.max(...first) * 1.6) out.push('一排選項換行後最後一顆自己佔一整排(「' + kids[kids.length - 1].textContent.trim().slice(0, 12) + '」)');
   }
   return { n: els.length, out };
 };
@@ -107,6 +123,9 @@ const SCREENS = [
   ['文法測驗詳解', () => { const o = document.querySelector('#quizBox .qopt'); if (o) o.click(); const s = document.querySelector('#quizBox .qstart'); if (s) s.click(); }, true],
   ['用聽的背單字 設定', () => VocabListen.open()],
   ['用聽的背單字 播放', () => VocabListen.start(), true],
+  ['我的・統計', () => { Stats.openProfile(); Stats.switchTab('stats'); }, false, '#statContent'],
+  ['我的・收藏', () => Stats.switchTab('collection'), true, '#statContent'],
+  ['我的・設定', () => Stats.switchTab('settings'), true, '#statContent'],
   ['跟讀面板(模擬)', () => { const m = document.createElement('div'); m.id = 'shadowMask'; m.className = 'cc-mask shadow-mask on'; m.innerHTML = '<div class="shadow-box"><div class="sh-hd"><button class="qstart">關閉</button></div><div style="flex:1"></div><button class="qstart">底部按鈕</button></div>'; document.body.appendChild(m); }]
 ];
 
@@ -133,14 +152,14 @@ for (const [size, label] of SIZES) {
     for (const tx of ['知道了，開始今天的三步', '先逛逛,跳過']) { try { await p.getByText(tx).click({ timeout: 1500 }); await p.waitForTimeout(300); } catch (e) {} }
     if (fs_) await p.evaluate(v => { document.documentElement.setAttribute('data-fs', v); dispatchEvent(new Event('resize')); }, fs_);
     let problems = 0, n = 0;
-    for (const [name, open, keep] of SCREENS) {
+    for (const [name, open, keep, pageSel] of SCREENS) {
       try {
         if (!keep) await p.evaluate(reset);
         await p.evaluate(typeof open === 'string' ? open : `(${open})()`);
         await p.waitForTimeout(750);
         try { await p.getByText('先逛逛,跳過').click({ timeout: 300 }); await p.waitForTimeout(300); } catch (e) {}
         await p.evaluate(() => document.querySelectorAll('#onbMask, #hgIntro, .hg-intro').forEach(e => e.remove()));   // 新手歡迎/改版說明視窗(外語按鈕字不同,直接拿掉)
-        const r = await p.evaluate(MEASURE);
+        const r = await p.evaluate(MEASURE, pageSel || '');
         if (SHOTS) await p.screenshot({ path: `${OUT}/${tag.replace(/\s/g, '_')}-${name.replace(/[\s()/]/g, '_')}.png` });
         if (r.err) { bad(`[${tag}] ${name}:${r.err}`); problems++; continue; }
         n += r.n;

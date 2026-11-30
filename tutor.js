@@ -133,7 +133,7 @@
     // 首次提示氣泡(只出現一次)
     try {
       if (!localStorage.getItem('tutor_hint_seen')) {
-        var h = document.createElement('div'); h.id = 'tutorHint'; h.textContent = L('文法看不懂?點我問小狸 🦝', 'Stuck on grammar? Ask the tanuki 🦝');
+        var h = document.createElement('div'); h.id = 'tutorHint'; h.textContent = L('文法看不懂?點我問小狸', 'Stuck on grammar? Ask the tanuki');
         h.onclick = function () { open(); };
         document.body.appendChild(h);
         setTimeout(function () { if (h.parentNode) h.remove(); }, 7000);
