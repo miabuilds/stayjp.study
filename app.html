@@ -3574,6 +3574,9 @@ function _hubNextHtml(cls, fallback) {
 function renderHub() {
   const mn = document.getElementById('mn');
   if (!mn) return;
+  // 正在看「我的」頁時不准重畫首頁:背景事件(資料載完、登入同步、引導版等資料的重試)都會叫到這裡,
+  // 以前會把「我的」蓋掉跳回首頁(Mia 2026-11-30:一打開 App 點「我的」又突然跳回首頁)。goHub() 會先拿掉 profile-view 再進來。
+  if (document.body.classList.contains('profile-view')) return;
   const L = (zh, en) => (typeof enOr === 'function' ? enOr(cvt(zh), en) : zh);
   const h = new Date().getHours();
   const _gr = (window.StudyPlan && StudyPlan.greeting) ? StudyPlan.greeting() : null;   // 時段問候 + 一句話輪播(study-plan.js)
