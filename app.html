@@ -810,28 +810,74 @@ body.hub-view .mn { margin-left: 0; max-width: none; }
   .intro::after { width: 80px; height: 100px; right: 8px; }
 }
 /* Shadowing 跟讀模式 — full-screen overlay with auto-cycle. */
-.shadow-mask { display: flex; align-items: center; justify-content: center; padding: 20px; }
+/* 跟讀視窗(2026-11-29 改成跟單字卡同一套整頁面板:手機滿版、電腦固定面板;標題列 → 句子 → 底部固定操作區) */
+.shadow-mask { display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20,16,12,.55); }
 @media (pointer: coarse) { .shadow-hint.kb-only { display: none; } }
-.shadow-box { background: var(--bg2); border: 1px solid var(--bd); border-radius: 20px; padding: 36px 32px; max-width: 600px; width: 100%; text-align: center; position: relative; }
-.shadow-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: none; background: transparent; color: var(--tx2); font-size: 18px; cursor: pointer; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
-.shadow-close:hover { background: var(--bg3); color: var(--tx); }
-.shadow-fav { position: absolute; top: 12px; left: 12px; width: 36px; height: 36px; border: none; background: transparent; color: var(--tx2); cursor: pointer; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: color .15s, background .15s; }
-.shadow-fav:hover { background: var(--bg3); }
+.shadow-box { background: var(--bg2); border: 1px solid var(--bd); border-radius: 26px; padding: 20px 20px 18px; width: 100%; max-width: 460px; height: min(760px, calc(100dvh - 40px)); box-sizing: border-box; display: flex; flex-direction: column; text-align: center; position: relative; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.sh-hd { flex: none; display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.sh-title { display: inline-flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; color: var(--tx); }
+.shadow-progress { font-size: 13.5px; color: var(--tx2); font-weight: 700; letter-spacing: .04em; margin-left: 4px; padding: 4px 10px; border-radius: 99px; background: var(--bg3); }
+.shadow-fav, .shadow-close { flex: none; width: 40px; height: 40px; border: none; background: transparent; color: var(--tx2); cursor: pointer; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; transition: background .15s, color .15s; }
+.shadow-fav { margin-left: auto; }
+.shadow-fav:hover, .shadow-close:hover { background: var(--bg3); color: var(--tx); }
 .shadow-fav.on { color: #F5B400; }
 .shadow-fav.on svg { fill: #F5B400; stroke: #F5B400; }
-.shadow-progress { font-size:14px; color: var(--tx2); font-weight: 600; letter-spacing: .05em; }
-.shadow-status { font-size:15px; color: var(--ac); font-weight: 600; margin-top: 8px; }
-.shadow-j { font-size: clamp(22px, 4vw, 32px); font-weight: 700; line-height: 1.6; color: var(--tx); margin: 24px 0 12px; min-height: 1.6em; }
-.shadow-z { font-size:15px; color: var(--tx2); margin-bottom: 28px; min-height: 1.4em; }
-.shadow-controls { display: flex; gap: 12px; justify-content: center; margin-bottom: 18px; }
-.shadow-btn { width: 44px; height: 44px; border: 1px solid var(--bd); border-radius: 50%; background: var(--bg2); color: var(--tx); font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s; }
+.sh-bar { flex: none; height: 5px; border-radius: 9px; background: var(--bg3); margin-top: 12px; overflow: hidden; }
+.sh-bar i { display: block; height: 100%; width: 0; border-radius: 9px; background: var(--ac); transition: width .3s var(--ease); }
+.sh-stage > * { flex: none; }
+.sh-stage { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 18px 2px; }
+.shadow-status { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ac); font-weight: 700; padding: 7px 14px; border-radius: 99px; background: rgba(var(--ac-rgb),.10); }
+.shadow-j { font-size: clamp(24px, 6.6vw, 34px); font-weight: 700; line-height: 1.75; color: var(--tx); min-height: 1.6em; max-width: 100%; overflow-wrap: anywhere; }
+.shadow-j rt { font-size: .42em; font-weight: 500; color: var(--tx2); }
+.shadow-z { font-size: 16px; color: var(--tx2); line-height: 1.6; min-height: 1.4em; }
+.sh-word { font-size: 13px; color: var(--tx2); padding: 6px 12px; border-radius: 99px; border: 1px solid var(--bd); }
+.sh-spk-st { font-size: 13px; color: var(--tx2); min-height: 0; }
+.sh-spk-st:empty, #spkResult:empty { display: none; }
+#spkResult { width: 100%; }
+.sh-res { display: flex; flex-direction: column; gap: 5px; padding: 15px 16px; border-radius: 16px; background: var(--bg3); }
+.sh-res b { font-size: 30px; font-weight: 900; line-height: 1.1; color: var(--ac); }
+.sh-res.ok b { color: var(--ok, #16A34A); }
+.sh-res span { font-size: 14.5px; color: var(--tx); }
+.sh-res small { font-size: 12.5px; color: var(--tx3); line-height: 1.5; }
+.sh-foot { flex: none; display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid var(--bd); }
+.shadow-controls { display: flex; gap: 14px; justify-content: center; align-items: center; }
+.shadow-btn { width: 48px; height: 48px; border: 1px solid var(--bd); border-radius: 50%; background: var(--bg2); color: var(--tx); font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s; }
 .shadow-btn:hover { background: var(--bg3); border-color: var(--ac); }
-.shadow-btn-main { width: 56px; height: 56px; background: var(--ac); color: #fff; border-color: var(--ac); font-size: 20px; }
+.shadow-btn-main { width: 64px; height: 64px; background: var(--ac); color: #fff; border-color: var(--ac); font-size: 21px; box-shadow: 0 6px 16px rgba(var(--ac-rgb),.35); }
 .shadow-btn-main:hover { background: var(--ac); opacity: .9; }
-.shadow-options { display: flex; gap: 16px; justify-content: center; align-items: center; flex-wrap: wrap; font-size:14px; color: var(--tx2); margin-bottom: 10px; }
-.shadow-options select { padding: 4px 8px; border: 1px solid var(--bd); border-radius: 6px; background: var(--bg2); color: var(--tx); font-size:13px; }
-.shadow-options input[type=checkbox] { vertical-align: middle; }
-.shadow-hint { font-size:12px; color: var(--tx3); letter-spacing: .03em; }
+.shadow-box [hidden] { display: none !important; }
+.sh-cta { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; background: var(--ac); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.sh-cta.on { background: var(--tx2); }
+.sh-rec { display: flex; flex-direction: column; gap: 8px; padding: 13px 14px; border-radius: 16px; background: var(--bg3); }
+.sh-rec-btns { display: flex; gap: 10px; }
+.sh-rec-btns button { flex: 1; min-height: 44px; border-radius: 12px; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.sh-rec-go { border: 0; background: #B8362A; color: #fff; }
+.sh-rec-go.on { background: var(--tx2); }
+.sh-rec-play { border: 1px solid var(--bd); background: var(--bg2); color: var(--tx); }
+.sh-rec-play:disabled { opacity: .45; cursor: default; }
+.sh-rec-hint { font-size: 12.5px; color: var(--tx2); line-height: 1.5; }
+.shadow-options { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; font-size: 13.5px; color: var(--tx2); }
+.sh-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--bd); background: var(--bg2); cursor: pointer; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+.sh-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.sh-opt:has(input:checked) { border-color: var(--ac); background: rgba(var(--ac-rgb),.10); color: var(--ac); font-weight: 700; }
+.sh-opt:has(input:focus-visible) { outline: 2px solid var(--ac); outline-offset: 2px; }
+.sh-opt-sel { padding-right: 6px; }
+.shadow-options select { padding: 4px 6px; border: 0; border-radius: 8px; background: var(--bg3); color: var(--tx); font: inherit; font-size: 13.5px; }
+.sh-done { display: none; width: 100%; min-height: 46px; border: 1.5px solid var(--ac); border-radius: 16px; background: transparent; color: var(--ac); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.shadow-mask.sh-end .sh-done { display: block; }
+.shadow-mask.sh-end .shadow-status { color: var(--ok, #16A34A); background: rgba(22,163,74,.12); }
+.shadow-hint { font-size: 12px; color: var(--tx3); letter-spacing: .03em; }
+.shadow-mask.on .shadow-box { animation: shPanelIn .34s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes shPanelIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (max-width: 600px) {
+  .shadow-mask { padding: 0; align-items: stretch; background: var(--bg2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .shadow-box { max-width: none; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 600px) { .shadow-hint.kb-only { display: none; } }
+/* 螢幕矮(小手機、橫放、開了錄音對比):不硬把操作區釘在底部,整片一起捲,句子才不會被擠到看不見 */
+@media (max-height: 720px) { .shadow-box { overflow-y: auto; -webkit-overflow-scrolling: touch; } .sh-stage { flex: 1 0 auto; overflow: visible; padding: 14px 2px; } .sh-foot { gap: 12px; padding-top: 14px; } }
+@media (prefers-reduced-motion: reduce) { .shadow-mask.on .shadow-box { animation: none; } }
+body:has(.shadow-mask.on) #quotaBadge { display: none !important; }
 .shadow-trigger { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--ac); border-radius: 999px; background: rgba(var(--ac-rgb),.06); color: var(--ac); font-size:14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .shadow-trigger:hover { background: var(--ac); color: #fff; }
 
@@ -1040,6 +1086,9 @@ ruby { ruby-align: center; }
 /* 2026-10-30 Mia:設定頁已有一份,頁尾再一份=同頁出現兩次 → 設定頁開著時藏頁尾那份 */
 body:has(#mn #sisterSet:not([hidden])) #sisterFt { display: none !important; }
 .ft .sis-a, .sis-set .sis-a { color: inherit; }
+.sis-fam { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: rgba(var(--ac-rgb),.08); border: 1px solid rgba(var(--ac-rgb),.25); font-size: 13px; line-height: 1.6; color: var(--tx); }
+.sis-fam > i { flex: none; color: var(--ac); font-size: 17px; margin-top: 2px; }
+.sis-fam b { display: block; font-size: 13.5px; margin-bottom: 2px; }
 .sis-set { background: var(--bg2); border-radius: 12px; padding: 14px 16px 6px; margin-bottom: 12px; color: var(--tx); }
 .ft a:hover { text-decoration: underline; }
 
@@ -1996,7 +2045,7 @@ try {
 </header>
 <!-- Bottom nav -->
 <nav class="ftb" id="ftb">
-  <button class="ftb-btn on" onclick="switchBottomTab(this);goHub()"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="learn_home">面板</span></button>
+  <button class="ftb-btn on" onclick="switchBottomTab(this);if(window.HubGuide)HubGuide.home();goHub()"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="learn_home">面板</span></button>
   <button class="ftb-btn" onclick="Quiz.start()"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg><span data-i18n="quiz">測驗</span></button>
   <button class="ftb-btn" id="reviewBtn" onclick="SRS.start()"><svg viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg><span data-i18n="review">複習</span></button>
   <button class="ftb-btn" onclick="Stats.openProfile()"><svg viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span data-i18n="tab_mine">我的</span></button>
@@ -2157,7 +2206,7 @@ try {
 <script src="path-merge.js"></script>
 <script src="grammar-kanji-readings.js"></script>
 <script src="report-form.js" defer></script>
-<script src="ux-extras.js"></script>
+<script src="ux-extras.js?v=2"></script>
 <script src="ex-furigana.js" defer></script><!-- 例句補讀音表(scripts/gen-ex-furigana.mjs 產生),furiganaHTML 留白處查這張 -->
 <script src="conjugate.js"></script>
 
@@ -3243,6 +3292,7 @@ function hubYtStripHtml(L) {
 function _hubMode() {
   try {
     const v = localStorage.getItem('ui_hub');
+    if (v === 'guide' && window.HubGuide) return v;   // 引導版「今天的三步」(hub-guide.js,2026-11-29 demo:只有 ?ui=2 進得來)
     if (v === 'simple' || v === 'full' || v === 'custom') return v;
     if (localStorage.getItem('ui_simple') === '1') return 'simple';   // 相容 10/21 版的開關
     // 2026-11-24 Mia 翻案:沒選過的「新用戶」預設簡易版(數據:活躍者九成只用闖關/單字/測驗/文法/刷題);舊用戶照舊完整版。
@@ -3323,6 +3373,7 @@ function _hubCustomDefault(zero) {
   return out;
 }
 function hubSetMode(m) {
+  try { if (m === 'guide') { const pm = _hubMode(); if (pm !== 'guide') localStorage.setItem('hg_prev_mode', pm); } } catch (e) {}
   try { localStorage.setItem('ui_hub', m); localStorage.removeItem('ui_simple'); } catch (e) {}
   try { track('hub_mode', { mode: m }); } catch (e) {}
   const first = m === 'custom' && !_hubCustom();
@@ -3342,7 +3393,7 @@ function _hubModeBar(L) {
   const m = _hubMode();
   const b = (k, t) => '<button class="' + (m === k ? 'on' : '') + '"' + (m === k ? ' aria-pressed="true"' : ' onclick="hubSetMode(\'' + k + '\')"') + '>' + t + '</button>';
   return '<div class="hub-modebar"><span>' + L('面板顯示', 'Home view') + '</span><div class="hm-seg">'
-    + b('simple', L('簡易', 'Simple')) + b('full', L('完整', 'Full')) + b('custom', L('自訂', 'Custom')) + '</div></div>';
+    + (window.HubGuide ? b('guide', L('引導', 'Guided')) : '') + b('simple', L('簡易', 'Simple')) + b('full', L('完整', 'Full')) + b('custom', L('自訂', 'Custom')) + '</div></div>';
 }
 function _hubSimpleHtml(L, greet, streak, done, GOAL, zero) {
   const mode = _hubMode();
@@ -3531,6 +3582,7 @@ function renderHub() {
   const GOAL = (window.StudyPlan && StudyPlan.goal) ? StudyPlan.goal() : 30;   // 今日目標隨學習模式(輕鬆 10 / 標準 30 / 情勒 60)
   const pct = Math.min(100, Math.round(done / GOAL * 100));
   const firstHub = !_hubAnimated;   // 只有本頁第一次渲染面板才播進場動畫/長條;之後 re-render 直接定位,不閃
+  if (window.HubGuide) { if (_hubMode() === 'guide') { HubGuide.render(mn, { greet: greet, streak: streak, done: done, GOAL: GOAL }); return; } HubGuide.syncNav(); }   // 引導版首頁整個交給 hub-guide.js
   let motto;
   if (done >= GOAL) motto = L('今天達成了，太棒了！', 'Goal smashed today!');
   else if (done > 0) motto = L('再 ' + (GOAL - done) + ' 個就達標，衝！', 'Just ' + (GOAL - done) + ' to go — push!');
@@ -3915,7 +3967,7 @@ window.shadowEx = function (j, z, w) {
   j = String(j || '').trim(); if (!j) return;
   try { track('shadow_ex', { w: w || '' }); } catch (e) {}
   let S = null; try { S = window.Shadow || (typeof Shadow !== 'undefined' ? Shadow : null); } catch (e) {}
-  if (S && S.start) { S.start([{ j: j, z: z || '', w: w || '' }]); return; }
+  if (S && S.start) { S.start([{ j: j, z: z || '', w: w || '', ex: 1 }]); return; }
   location.href = 'speak.html?say=' + encodeURIComponent(j) + (z ? '&zh=' + encodeURIComponent(z) : '');
 };
 function speak(text) {
@@ -4003,36 +4055,49 @@ const Shadow = (() => {
     const mask = document.createElement('div');
     mask.id = 'shadowMask';
     mask.className = 'cc-mask shadow-mask';
-    mask.innerHTML = `<div class="shadow-box">
-      <button class="shadow-close" data-act="exit" title="退出 (Esc)" aria-label="關閉">✕</button>
-      <button class="shadow-fav" id="shadowFav" data-act="fav" title="收藏這句（F）" aria-label="收藏"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
-      <div class="shadow-progress"><span id="shadowIdx">1</span> / <span id="shadowTotal">${queue.length}</span></div>
-      <div class="shadow-status" id="shadowStatus"><i data-ic=volume></i> 播放中</div>
-      <div class="shadow-j" id="shadowJ"></div>
-      <div class="shadow-z" id="shadowZ"></div>
-      <div class="shadow-controls">
-        <button class="shadow-btn" data-act="prev" title="上一句 (←)">◀</button>
-        <button class="shadow-btn" data-act="replay" title="重播 (R)">↻</button>
-        <button class="shadow-btn shadow-btn-main" data-act="toggle" title="暫停/繼續 (Space)"></button>
-        <button class="shadow-btn" data-act="next" title="下一句 (→)">▶</button>
+    // 2026-11-29 版面改成跟單字卡同一套整頁面板(手機滿版、電腦固定面板):上方標題列 → 中間句子 → 底部固定操作區
+    mask.innerHTML = `<div class="shadow-box" role="dialog" aria-modal="true">
+      <div class="sh-hd">
+        <span class="sh-title"><i data-ic=mic></i> ${enOr('跟讀', 'Shadowing')}</span>
+        <span class="shadow-progress"${queue.length > 1 ? '' : ' hidden'}><span id="shadowIdx">1</span> / <span id="shadowTotal">${queue.length}</span></span>
+        <button class="shadow-fav" id="shadowFav" data-act="fav" title="收藏這句（F）" aria-label="收藏"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+        <button class="shadow-close" data-act="exit" title="退出 (Esc)" aria-label="關閉">✕</button>
       </div>
-      <div id="shadowSpkBar" style="display:none;margin-top:14px;text-align:center">
-        <button id="spkMicBtn" data-act="speak" title="念念看,我聽聽對不對" style="border:none;background:#2563eb;color:#fff;border-radius:22px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer">發音檢查</button>
-        <div id="spkStatus" style="font-size:12px;color:var(--tx2,#888);margin-top:7px"></div>
-        <div id="spkResult" style="margin-top:8px"></div>
+      <div class="sh-bar"${queue.length > 1 ? '' : ' hidden'}><i id="shadowBar"></i></div>
+      <div class="sh-stage">
+        <div class="shadow-status" id="shadowStatus"><i data-ic=volume></i> 播放中</div>
+        <div class="shadow-j" id="shadowJ" lang="ja"></div>
+        <div class="shadow-z" id="shadowZ"></div>
+        <div class="sh-word" id="shadowW" hidden></div>
+        <div id="spkStatus" class="sh-spk-st"></div>
+        <div id="spkResult"></div>
       </div>
-      <div id="shadowRecBar" style="display:none;margin-top:12px;text-align:center">
-        <button id="recToggleBtn" data-act="rec" style="border:none;background:#B8362A;color:#fff;border-radius:22px;padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer;margin:0 4px"><i data-ic=stop></i> 開始錄音</button>
-        <button id="recPlayBtn" data-act="playrec" disabled style="border:1px solid var(--bd,#ccc);background:transparent;color:var(--tx,#333);border-radius:22px;padding:9px 18px;font-size:14px;cursor:pointer;margin:0 4px;opacity:.45">▶ 聽我的</button>
-        <div id="recHint" style="font-size:12px;color:var(--tx2,#888);margin-top:7px">錄下自己念的,再按 <i data-ic=refresh></i> 聽原音對比(只存在你手機、不會上傳)</div>
+      <div class="sh-foot">
+        <div class="shadow-controls">
+          <button class="shadow-btn" data-act="prev" title="上一句 (←)" aria-label="上一句"${queue.length > 1 ? '' : ' hidden'}>◀</button>
+          <button class="shadow-btn" data-act="replay" title="重播 (R)" aria-label="重播">↻</button>
+          <button class="shadow-btn shadow-btn-main" data-act="toggle" title="暫停/繼續 (Space)" aria-label="暫停／繼續"></button>
+          <button class="shadow-btn" data-act="next" title="下一句 (→)" aria-label="下一句"${queue.length > 1 ? '' : ' hidden'}>▶</button>
+        </div>
+        <div id="shadowSpkBar" style="display:none">
+          <button id="spkMicBtn" class="sh-cta" data-act="speak" title="念念看,我聽聽對不對"><i data-ic=mic></i> <span>發音檢查</span></button>
+        </div>
+        <div id="shadowRecBar" class="sh-rec" style="display:none">
+          <div class="sh-rec-btns">
+            <button id="recToggleBtn" class="sh-rec-go" data-act="rec">開始錄音</button>
+            <button id="recPlayBtn" class="sh-rec-play" data-act="playrec" disabled>▶ 聽我的</button>
+          </div>
+          <div id="recHint" class="sh-rec-hint">錄下自己念的,再按 ↻ 聽原音對比(只存在你手機、不會上傳)</div>
+        </div>
+        <div class="shadow-options">
+          <label class="sh-opt sh-opt-sel">速度 <select id="shadowSpeed"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label>
+          <label class="sh-opt"><input type="checkbox" id="shadowRepeat" checked><span>跟讀停頓</span></label>
+          <label class="sh-opt" title="念完自己按 ▶ 才換句,不會念到一半被切走"${queue.length > 1 ? '' : ' hidden'}><input type="checkbox" id="shadowManual"><span>手動換句</span></label>
+          <label class="sh-opt" title="錄下自己念的,和原音對比(只存本機,不上傳)"><input type="checkbox" id="shadowRec"><span>錄音對比</span></label>
+        </div>
+        <button class="sh-done" data-act="exit">${enOr('完成', 'Done')}</button>
+        <div class="shadow-hint kb-only">Space 暫停 · ← → 切換 · R 重播 · Esc 退出</div>
       </div>
-      <div class="shadow-options">
-        <label>速度 <select id="shadowSpeed"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label>
-        <label><input type="checkbox" id="shadowRepeat" checked> 跟讀停頓</label>
-        <label title="念完自己按 ▶ 才換句,不會念到一半被切走"><input type="checkbox" id="shadowManual"> 手動換句</label>
-        <label title="錄下自己念的,和原音對比(只存本機,不上傳)"><input type="checkbox" id="shadowRec"> 錄音對比</label>
-      </div>
-      <div class="shadow-hint kb-only">Space 暫停 · ← → 切換 · R 重播 · Esc 退出</div>
     </div>`;
     document.body.appendChild(mask);
     // 發音檢查:只在「App 且有原生語音辨識(canSpeech)」時才顯示。
@@ -4042,6 +4107,7 @@ const Shadow = (() => {
     // 網頁版一律不做 → 完全隱藏,只有含原生模組的 App build 才亮。
     const _spkBar = document.getElementById('shadowSpkBar');
     if (_spkBar) _spkBar.style.display = (spkIsNative() && window.STAYJP_NATIVE && window.STAYJP_NATIVE.canSpeech) ? 'block' : 'none';
+    try { if (window.Icons && Icons.hydrate) Icons.hydrate(); } catch (e) {}
     requestAnimationFrame(() => mask.classList.add('on'));
     mask.addEventListener('click', e => {
       // 點按鈕本體或內部 svg / path 都算
@@ -4066,7 +4132,7 @@ const Shadow = (() => {
     });
     document.getElementById('shadowRec').addEventListener('change', e => {
       const bar = document.getElementById('shadowRecBar');
-      if (e.target.checked) { if (bar) bar.style.display = 'block'; }
+      if (e.target.checked) { if (bar) bar.style.display = ''; }
       else { if (bar) bar.style.display = 'none'; if (recording) stopRec(); }
     });
     document.getElementById('shadowManual').addEventListener('change', e => {
@@ -4105,7 +4171,7 @@ const Shadow = (() => {
   // 單字來源（item.w + item.lv）走 word_notebook，跟單字 ★ 統一
   function isItemFav(item) {
     if (!item) return false;
-    if (item.w && item.lv) {
+    if (item.w && item.lv && !item.ex) {
       try {
         const nb = JSON.parse(localStorage.getItem('word_notebook')) || [];
         if (nb.some(x => x.w === item.w && x.lv === item.lv)) return true;
@@ -4116,7 +4182,7 @@ const Shadow = (() => {
   function toggleFavCurrent() {
     const item = queue[idx]; if (!item) return;
     // 單字來源：寫 word_notebook
-    if (item.w && item.lv) {
+    if (item.w && item.lv && !item.ex) {
       let nb; try { nb = JSON.parse(localStorage.getItem('word_notebook')) || []; } catch(e) { nb = []; }
       const i = nb.findIndex(x => x.w === item.w && x.lv === item.lv);
       const added = i === -1;
@@ -4155,6 +4221,19 @@ const Shadow = (() => {
     const zEl = document.getElementById('shadowZ');
     if (!idxEl) return;
     idxEl.textContent = idx + 1;
+    const barEl = document.getElementById('shadowBar'); if (barEl) barEl.style.width = Math.round((idx + 1) / Math.max(1, queue.length) * 100) + '%';
+    const wEl = document.getElementById('shadowW'); if (wEl) wEl.hidden = true;
+    const sr0 = document.getElementById('spkResult'); if (sr0) sr0.innerHTML = '';
+    const st0 = document.getElementById('spkStatus'); if (st0) st0.textContent = '';
+    // 例句來源(單字卡的「跟讀」,shadowEx):j 是整句、w 只是「這句在練哪個字」。
+    // 以前跟單字來源共用 item.w 判斷,結果把整句當成單字的讀音小字疊在上面(2026-11-29 Mia 截圖)。
+    if (item.ex) {
+      jEl.innerHTML = (typeof window.furiganaHTML === 'function') ? window.furiganaHTML(item.j) : escapeHtml(item.j);
+      zEl.textContent = item.z || '';
+      if (wEl && item.w) { wEl.hidden = false; wEl.textContent = enOr('這句在練：', 'Word: ') + item.w; }
+      updateFavBtn();
+      return;
+    }
     // 自動 furigana：
     //   vocab 來源（item.w 含漢字）→ 漢字大字 + 假名 ruby，z 行只留中譯
     //   grammar 例句來源（沒帶 item.w）→ 對 j 裡的漢字 substring 套 dict 上 ruby
@@ -4326,10 +4405,17 @@ const Shadow = (() => {
       });
     } else if (stage === 4) {
       // 句末短間隔後切下句
-      pendingTimer = setTimeout(() => { pendingTimer = null; idx++; stage = 0; if (idx < queue.length) step(); else exit(true); }, 400);
+      // 最後一句念完不再自己關掉(只有一句的例句跟讀會念到一半視窗消失):停在「念完了」,要再練按 ↻,要走按「完成」
+      pendingTimer = setTimeout(() => { pendingTimer = null; if (idx + 1 < queue.length) { idx++; stage = 0; step(); } else finishAll(); }, 400);
     }
   }
 
+  function finishAll() {
+    paused = true; stage = 0;
+    setStatus('✓ ' + enOr('念完了！想再練按 ↻', 'All done! Tap ↻ to go again'));
+    const m = document.getElementById('shadowMask'); if (m) m.classList.add('sh-end');
+    track('shadow_complete', { count: queue.length, mode: currentMode, level: currentLevel });
+  }
   function start(items) {
     if (!items || !items.length) { AppUI.alert('沒有內容可跟讀'); return; }
     queue = items;
@@ -4347,10 +4433,11 @@ const Shadow = (() => {
 
   function next() { clearTimer(); idx = Math.min(idx + 1, queue.length - 1); stage = 0; step(); }
   function prev() { clearTimer(); idx = Math.max(idx - 1, 0); stage = 0; step(); }
-  function replay() { clearTimer(); stage = 0; step(); }
+  function replay() { clearTimer(); if (paused) paused = false; const m = document.getElementById('shadowMask'); if (m) m.classList.remove('sh-end'); stage = 0; step(); }
   function togglePause() {
     paused = !paused;
     if (paused) { clearTimer(); setStatus('<i data-ic=pause></i> 暫停'); return; }
+    { const m = document.getElementById('shadowMask'); if (m) m.classList.remove('sh-end'); }
     // 恢復播放：一律從當前句子的播放階段（stage 0）重來，避免卡在跟讀停頓 / 間隔等中間狀態
     stage = 0;
     step();
@@ -4391,7 +4478,7 @@ const Shadow = (() => {
       const blob = new Blob(recChunks, { type: (mediaRec && mediaRec.mimeType) || (recChunks[0] && recChunks[0].type) || 'audio/mp4' });
       recUrl = URL.createObjectURL(blob);
       const pb = document.getElementById('recPlayBtn');
-      if (pb) { pb.disabled = false; pb.style.opacity = '1'; }
+      if (pb) { pb.disabled = false; }
       setRecPlayBtn(false);   // 新錄音就緒 → 按鈕回到「▶ 聽我的」
       if (hint) hint.textContent = '已錄音,按「聽我的」和原音()對比';
       if (recStream) { try { recStream.getTracks().forEach(t => t.stop()); } catch (e) {} recStream = null; }  // 用完就關麥克風
@@ -4402,14 +4489,14 @@ const Shadow = (() => {
     try { if (_sharedAudio) _sharedAudio.pause(); } catch (e) {}
     mediaRec.start();
     recording = true;
-    if (btn) { btn.textContent = '停止錄音'; btn.style.background = '#555'; }
+    if (btn) { btn.textContent = '停止錄音'; btn.classList.add('on'); }
     if (hint) hint.textContent = '錄音中… 念完按「停止錄音」';
   }
   function stopRec() {
     if (mediaRec && recording) { try { mediaRec.stop(); } catch (e) {} }
     recording = false;
     const btn = document.getElementById('recToggleBtn');
-    if (btn) { btn.textContent = '開始錄音'; btn.style.background = '#B8362A'; }
+    if (btn) { btn.textContent = '開始錄音'; btn.classList.remove('on'); }
   }
   function setRecPlayBtn(playing) {
     const pb = document.getElementById('recPlayBtn');
@@ -4537,7 +4624,7 @@ const Shadow = (() => {
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
     return Math.round(dp[m][n] / Math.max(m, n) * 100);
   }
-  function setSpkBtn(on) { const b = document.getElementById('spkMicBtn'); if (b) { b.textContent = on ? '停止' : '發音檢查'; b.style.background = on ? '#555' : '#2563eb'; } }
+  function setSpkBtn(on) { const b = document.getElementById('spkMicBtn'); if (b) { const sp = b.querySelector('span') || b; sp.textContent = on ? '停止' : '發音檢查'; b.classList.toggle('on', !!on); } }
   function spkErr(st, err) {
     if (!st) return;
     if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') st.textContent = '需要麥克風權限才能辨識,請允許後再試。';
@@ -4551,10 +4638,10 @@ const Shadow = (() => {
     const verdict = score >= 85 ? '完美!發音很清楚 ' : score >= 60 ? '不錯!再順一點就更好 ' : '再念一次試試 ';
     const color = score >= 60 ? 'var(--ok,#16A34A)' : 'var(--ac,#e0563f)';
     const res = document.getElementById('spkResult'); if (!res) return;
-    res.innerHTML = '<div style="background:var(--bg3,#f4f4f5);border-radius:12px;padding:12px 14px;max-width:340px;margin:0 auto">' +
-      '<div style="font-size:24px;font-weight:800;color:' + color + '">' + score + '%</div>' +
-      '<div style="font-size:13.5px;margin-top:2px">' + verdict + '</div>' +
-      '<div style="font-size:12px;color:var(--tx3,#999);margin-top:6px">我聽到:「' + heard + '」</div></div>';
+    res.innerHTML = '<div class="sh-res ' + (score >= 60 ? 'ok' : 'ng') + '">' +
+      '<b>' + score + '%</b>' +
+      '<span>' + verdict + '</span>' +
+      '<small>我聽到:「' + escapeHtml(heard) + '」</small></div>';
   }
   function stopSpeech() { if (spkIsNative()) spkPost({ type: 'SPEECH_STOP' }); else { try { sr && sr.stop(); } catch (e) {} } }
   function startSpeechNative(st) {
@@ -5035,6 +5122,8 @@ function onbFinish() { localStorage.setItem('onboarding_done_v1', '1'); _onbRemo
     if (/[?&](open|ref)=/.test(location.search)) return;   // 活動/推薦連結進來的人直接看功能,不先導去引導(2026-09-17)
     if (localStorage.getItem('base_level') || localStorage.getItem('goal_level')) return;
     if (Object.keys(JSON.parse(localStorage.getItem('study_log')||'{}')).length) return;
+    // 預覽連結 ?ui=2 第一次開會先被導去新手引導,網址參數就不見了 → 先記起來,回來才是引導版
+    try { if (new URLSearchParams(location.search).get('ui') === '2') localStorage.setItem('ui_hub', 'guide'); } catch (e) {}
     location.replace('onboarding-v2.html');
   }catch(e){}
 })();
@@ -6492,13 +6581,28 @@ function toggleDetail(btn) {
 }
 </script>
 <script src="vocab-distract.js"></script>
-<script src="quiz.js"></script>
-<script src="srs.js?v=2"></script>
+<script src="quiz.js?v=2"></script>
+<script src="srs.js?v=3"></script>
 <script src="study-plan.js"></script>
 <script src="starter5.js?v=1"></script>
+<script src="hub-guide.js?v=1"></script>
+<script>
+// 引導版首頁 demo 開關:?ui=2 開、?ui=1 換回原本的面板(記在 ui_hub,跟簡易/完整/自訂同一個設定)
+try { (function () { var m = new URLSearchParams(location.search).get('ui'); if (m === '2' && _hubMode() !== 'guide') { localStorage.setItem('hg_prev_mode', _hubMode()); localStorage.setItem('ui_hub', 'guide'); } else if (m === '1' && _hubMode() === 'guide') localStorage.setItem('ui_hub', localStorage.getItem('hg_prev_mode') || 'full');
+  // 2026-11-30 正式上線(Mia:預設全部換):中文/英文介面的人換成引導版,每個瀏覽器只換一次;之後自己換回舊版就不再動。
+  // 韓/越/印/泰介面的新字串還沒翻譯,先維持原本的面板。
+  if (!m && window.HubGuide && !localStorage.getItem('hg_def')) {
+    var lg = (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : 'zh-TW';
+    if (/^(zh|en)/i.test(lg)) {
+      if (_hubMode() !== 'guide') { localStorage.setItem('hg_prev_mode', _hubMode()); localStorage.setItem('ui_hub', 'guide'); }
+      localStorage.setItem('hg_def', '1');
+      try { track('guide_default', { from: localStorage.getItem('hg_prev_mode') || '' }); } catch (e) {}
+    }
+  } })(); } catch (e) {}
+</script>
 <script src="focus-time.js"></script>
 <script src="path-skit.js?v=9"></script>
-<script src="path.js?v=6"></script>
+<script src="path.js?v=9"></script>
 <script src="placement.js"></script>
 <script src="vocab-listen.js"></script>
 <script src="staytw-card.js"></script>
@@ -6565,7 +6669,7 @@ function toggleDetail(btn) {
 <script src="essentials-lessons.js"></script>
 <script src="study-guide.js"></script>
 <script src="listening.js"></script>
-<script src="flashcard.js"></script>
+<script src="flashcard.js?v=2"></script>
 <script src="keigo-quiz.js"></script>
 <script src="virtual-list.js"></script>
 <script src="calendar.js"></script>
@@ -6619,7 +6723,7 @@ function toggleDetail(btn) {
 <script src="back-to-top.js"></script>
 <!-- 姊妹 App 互推(頁尾 + 設定頁)。元件正本在 stayhq/shared,不要改 sister-apps.js 本身。
      App 殼內:連商店頁(元件 native 參數),點擊走原生 OPEN_STORE 橋開系統 App Store / Play。 -->
-<script src="sister-apps.js"></script>
+<script src="sister-apps.js?v=2"></script>
 <script>
 (function () {
   function plat() {
@@ -6640,10 +6744,29 @@ function toggleDetail(btn) {
   function one(id) {
     var el = document.getElementById(id);
     if (!el || !window.SisterApps) return;
-    if (window.SisterApps.render(el, { from: 'stayjp', lang: curLang(), native: plat() })) bindNative(el);
+    if (window.SisterApps.render(el, { from: 'stayjp', lang: curLang(), native: plat() })) { bindNative(el); famNote(el); }
+  }
+  // 2026-11-30 Mia:有訂閱的人讓他們知道有家族價(買過 StayJP,其他 App 自動 8 折)。只給已付費的人看;不提任何代碼。
+  function paid() {
+    try {
+      var n = window.STAYJP_NATIVE;
+      return !!((window.ToolQuota && ToolQuota.isPremium && ToolQuota.isPremium()) || (n && n.isNativeApp && n.isPremium));
+    } catch (e) { return false; }
+  }
+  function famNote(el) {
+    if (!paid()) return;
+    var t = el.querySelector('.sis-t'); if (!t || el.querySelector('.sis-fam')) return;
+    var d = document.createElement('div'); d.className = 'sis-fam';
+    var zh = '<b>你是 StayJP 會員</b>用同一個信箱登入下面任何一個 App，會自動顯示家族價（8 折）。';
+    var en = '<b>You’re a StayJP member</b>Sign in to any app below with the same email and the family price (20% off) appears automatically.';
+    d.innerHTML = '<i data-ic=sparkle></i><span>' + (typeof enOr === 'function' ? enOr(typeof cvt === 'function' ? cvt(zh) : zh, en) : zh) + '</span>';
+    t.insertAdjacentElement('afterend', d);
+    try { if (window.Icons && Icons.hydrate) Icons.hydrate(); } catch (e) {}
   }
   window.renderSisterApps = function () { one('sisterFt'); one('sisterSet'); };
   window.renderSisterApps();
+  // 訂閱狀態是登入後才讀到 → 晚一點再畫一次,會員才看得到家族價那行
+  setTimeout(window.renderSisterApps, 3000); setTimeout(window.renderSisterApps, 8000);
   // Android 的 STAYJP_NATIVE 注入較晚 → 等到它出現再重畫一次(改成商店連結),最多等 5 秒
   if (!plat()) { var t = 0, i = setInterval(function () { if (plat()) { clearInterval(i); window.renderSisterApps(); } else if (++t > 20) clearInterval(i); }, 250); }
 })();

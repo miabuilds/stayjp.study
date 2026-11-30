@@ -20,9 +20,11 @@
   //   手機滿版(吃 safe-area)、電腦固定大小的面板;內容是直向 flex,主按鈕固定在最下面,中間自己捲。
   //   只在闖關進行中掛 pt-full,遮罩一關掉就拿掉(別的彈窗不受影響)。
   function fullOn() {
-    const b = bg(); if (!b) return; ensureCss(); b.classList.add('pt-full');
+    const b = bg(); if (!b) return; ensureCss(); b._ptArmed = b.classList.contains('show'); b.classList.add('pt-full');
+    // _ptArmed:遮罩「開過」之後關掉才收滿版樣式。以前只看有沒有 show,結果先做過一輪複習(observer 已存在)再進關卡時,
+    // 小劇場是非同步才開遮罩,pt-full 一掛上去就被 observer 當成「已關」拔掉 → 小劇場變成小視窗(2026-11-29 做引導版首頁時抓到)
     // ⚠️ observer 裡一定要先判斷有沒有 pt-full:classList.remove 就算沒這個 class 也會重寫屬性 → 再觸發 observer → 無限迴圈卡死整頁
-    if (!b._ptObs) { b._ptObs = new MutationObserver(function () { if (!b.classList.contains('show') && b.classList.contains('pt-full')) { b.classList.remove('pt-full'); const qb = b.querySelector('.quiz-box'); if (qb) qb.style.height = ''; } else if (b.classList.contains('show')) fitBox(); }); b._ptObs.observe(b, { attributes: true, attributeFilter: ['class'] }); }
+    if (!b._ptObs) { b._ptObs = new MutationObserver(function () { if (b.classList.contains('show')) b._ptArmed = true; if (!b.classList.contains('show') && b.classList.contains('pt-full') && b._ptArmed) { b._ptArmed = false; b.classList.remove('pt-full'); const qb = b.querySelector('.quiz-box'); if (qb) qb.style.height = ''; } else if (b.classList.contains('show')) fitBox(); }); b._ptObs.observe(b, { attributes: true, attributeFilter: ['class'] }); }
     fitBox();
     if (!root._ptFitBound) { root._ptFitBound = 1; root.addEventListener('resize', fitBox); }
   }
@@ -418,42 +420,60 @@
     document.body.classList.remove('pt-open');
   }
 
+  var mapOpen = { lv: null, ch: {} };   // 哪幾章展開(只記在記憶體,換級數就重來)
+  function togCh(c) {
+    mapOpen.ch[c] = !mapOpen.ch[c];
+    var b = document.querySelector('#pathMask .pt-mapbody'), y = b ? b.scrollTop : 0;
+    openMap();
+    b = document.querySelector('#pathMask .pt-mapbody'); if (b) b.scrollTop = y;
+  }
   function openMap() {
     ensureCss();
     var lv = level(); autoPlace(lv);
     var us = units(lv), d = lvProg(lv).done, cur = currentIndex(lv);
     var chips = LEVELS.map(function (l) { return '<button type="button" class="pt-chip' + (l === lv ? ' on' : '') + '" onclick="Path.setLevel(\'' + l + '\');Path.openMap()">' + l.toUpperCase() + '</button>'; }).join('');
     var doneN = Object.keys(d).length;
+    // 2026-11-30 Mia:「闖關地圖可以像 StayTW 一樣可愛點嗎」→ 蛇行圓形關卡 + 彩色章節橫幅 + 狸太郎站在目前關卡。
+    // 88 關不再整條攤開:只開目前這一章,其他章收成一條橫幅(點了展開,只記在記憶體)。
+    var PER = LESSONS_PER_BOSS + 1, curCh = cur >= 0 && cur < us.length ? Math.floor(cur / PER) : -1;
+    if (mapOpen.lv !== lv) { mapOpen = { lv: lv, ch: {} }; if (curCh >= 0) mapOpen.ch[curCh] = true; }
+    var HUES = [12, 36, 150, 198, 262, 330], ZIG = [0, 58, 84, 58, 0, -58, -84, -58];
+    var STK = ['tanuki-run', 'tanuki-cheer', 'tanuki-p05', 'tanuki-p12', 'tanuki-p08', 'tanuki-p06'];
     var body = '';
-    var chapter = 0;
-    us.forEach(function (u, k) {
-      if (k % (LESSONS_PER_BOSS + 1) === 0) {
-        chapter++;
-        // 88 關攤成一條會勸退 —— 每章給自己的進度,填滿一章是看得到的目標
-        var chN = 0, chDone = 0;
-        for (var ci = k; ci < us.length && ci < k + LESSONS_PER_BOSS + 1; ci++) { chN++; if (d[ci] != null) chDone++; }
-        var pct = chN ? Math.round(chDone / chN * 100) : 0;
-        body += '<div class="pt-ch">'
-          + '<span>' + L('第 ' + chapter + ' 章', 'Chapter ' + chapter) + '</span>'
-          + '<span class="pt-ch-n">' + chDone + ' / ' + chN + '</span>'
-          + '<span class="pt-ch-bar"><i style="width:' + pct + '%"></i></span>'
+    for (var c = 0; c * PER < us.length; c++) {
+      var k0 = c * PER, k1 = Math.min(us.length, k0 + PER), chN = k1 - k0, chDone = 0;
+      for (var ci = k0; ci < k1; ci++) if (d[ci] != null) chDone++;
+      var hue = HUES[c % HUES.length], op = !!mapOpen.ch[c], here = c === curCh, clear = chDone === chN;
+      var firstT = us[k0] && !us[k0].boss ? esc(us[k0].title) : '';
+      body += '<button type="button" class="pt-uh' + (op ? ' op' : '') + (here ? ' here' : '') + (clear ? ' clear' : '') + '" style="--h:' + hue + '" onclick="Path.togCh(' + c + ')" aria-expanded="' + op + '">'
+        + '<span class="pt-uno">' + L('第 ' + (c + 1) + ' 章', 'Chapter ' + (c + 1)) + (clear ? ' ✓' : '') + '</span>'
+        + '<span class="pt-uc">' + chDone + ' / ' + chN + ' <em>' + (op ? '▴' : '▾') + '</em></span>'
+        + '<b>' + L('第 ' + (k0 + 1) + '–' + k1 + ' 關', 'Levels ' + (k0 + 1) + '–' + k1) + (firstT ? '<small>' + firstT + L(' 起', ' …') + '</small>' : '') + '</b>'
+        + '<span class="pt-ubar"><i style="width:' + Math.round(chDone / chN * 100) + '%"></i></span>'
+        + '</button>';
+      if (!op) continue;
+      // 路邊的狸太郎:一章一隻,放在離目前關卡 ≥2、而且偏最旁邊的那一關
+      var stkAt = -1;
+      for (var si = k0; si < k1; si++) { if (Math.abs(ZIG[si % ZIG.length]) === 84 && Math.abs(si - cur) >= 2) { stkAt = si; break; } }
+      body += '<div class="pt-snake" style="--h:' + hue + '">';
+      for (var k = k0; k < k1; k++) {
+        var u = us[k], x = ZIG[k % ZIG.length];
+        var st = (d[k] != null) ? 'done' : (k === cur ? 'cur' : (premium() ? 'open' : 'lock'));
+        var face = st === 'done' ? '<i data-ic=check></i>' : (u.boss ? '<i data-ic=target></i>' : (k + 1));
+        var sub = isSkipped(lv, k) ? L('已學過', 'Already known')
+          : (d[k] != null) ? '<span class="pt-stars">' + '★'.repeat(d[k]) + '<span class="dim">' + '★'.repeat(3 - d[k]) + '</span></span>'
+          : u.boss ? L(BOSS_N + ' 題', BOSS_N + ' questions') : '';
+        body += '<div class="pt-st' + (st === 'cur' ? ' cur' : '') + '" style="--x:' + x + 'px">'
+          + (st === 'cur' ? '<span class="pt-tip">' + L('從這裡開始', 'Start here') + '</span>' : '')
+          + '<button type="button" class="pt-nd ' + st + (u.boss ? ' boss' : '') + '" onclick="' + (st === 'lock' ? 'Path.askStartFrom(' + k + ')' : 'Path.startUnit(' + k + ')') + '" aria-label="' + L('第 ' + (k + 1) + ' 關', 'Level ' + (k + 1)) + '"><span>' + face + '</span></button>'
+          + (st === 'cur' ? '<img class="pt-bud ' + (x > 0 ? 'l' : 'r') + '" src="images/mascot/tanuki-p08.png" alt="">' : '')
+          + '<div class="pt-lb"><b>' + (u.boss ? L('小考', 'Checkpoint') : esc(u.title)) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'
+          + (k === stkAt ? '<img class="pt-stk ' + (x > 0 ? 'l' : 'r') + '" src="images/mascot/' + STK[c % STK.length] + '.png" alt="" loading="lazy">' : '')
           + '</div>';
       }
-      var st = (d[k] != null) ? 'done' : (k === cur ? 'cur' : (premium() ? 'open' : 'lock'));
-      // 卡片副標:優先給「這關學完你會講的句子」而不是四個單字。
-      // 文法資料本來就有例句(g.eg),原本沒用到 —— 看到整句比看到文法名稱具體得多。
-      var sub = isSkipped(lv, k) ? L('已學過', 'Already known')
-        : (d[k] != null) ? '★'.repeat(d[k]) + '<span class="dim">' + '★'.repeat(3 - d[k]) + '</span>'
-        : u.boss ? L(BOSS_N + ' 題', BOSS_N + ' questions')
-        : (egOf(u) || (esc(u.words.slice(0, 4).map(function (w) { return w.w; }).join('、')) + '…'));
-      body += '<div class="pt-rw">'
-        + '<button type="button" class="pt-row ' + st + (u.boss ? ' boss' : '') + '" onclick="' + (st === 'lock' ? 'Path.askStartFrom(' + k + ')' : 'Path.startUnit(' + k + ')') + '">'
-        + '<span class="pt-node' + (u.boss ? ' boss' : '') + '">' + (st === 'done' ? '<i data-ic=check></i>' : st === 'lock' ? (k + 1) : (u.boss ? '<i data-ic=target></i>' : (k + 1))) + '</span>'
-        + '<span class="pt-tx"><b>' + L('第 ' + (k + 1) + ' 關', 'Level ' + (k + 1)) + (u.boss ? ' · ' + L('小考', 'Checkpoint') : ' · ' + esc(u.title)) + '</b><small>' + sub + '</small></span>'
-        + (st === 'cur' ? '<span class="pt-go">' + L('開始', 'Start') + '</span>' : '')
-        + '</button>'
-        + '</div>';
-    });
+      body += '<div class="pt-st" style="--x:0px"><div class="pt-goal' + (clear ? ' on' : '') + '">' + (clear ? '<i data-ic=check></i>' : '★') + '</div>'
+        + (clear ? '<div class="pt-lb"><b>' + L('這一章破關！', 'Chapter clear!') + '</b></div>' : '') + '</div></div>';
+    }
     var mask = document.getElementById('pathMask');
     if (!mask) { mask = document.createElement('div'); mask.id = 'pathMask'; mask.className = 'pt-mask'; document.body.appendChild(mask); }
     mask.innerHTML = '<div class="pt-hdr">'
@@ -462,13 +482,13 @@
       + '<button type="button" class="pt-hdr-m" onclick="Path.menu()" aria-label="menu">⋯</button>'
       + '<div class="pt-chips">' + chips + '</div>'
       + '</div>'
-      + '<div class="pt-mapbody">'
+      + '<div class="pt-mapbody"><div class="pt-mapin">'
       + nextCard(lv, us, cur)
       + '<div class="pt-map-sub">' + (premium()
         ? L('每關:10 個單字 → 1 個文法 → 5 題,每 5 關一次小考。Premium <b>全部關卡都解鎖</b>,點任何一關都能直接開始;右上角 ⋯ 可以清空重刷。', 'Each level: 10 words → 1 grammar → 5 questions; checkpoint every 5. Premium: <b>every level is unlocked</b> — tap any to start; ⋯ to reset.')
         : L('每關:10 個單字 → 1 個文法 → 5 題,每 5 關一次小考。<b>點還沒解鎖的關</b>可以直接從那裡開始;右上角 ⋯ 可以清空重刷。', 'Each level: 10 words → 1 grammar → 5 questions; checkpoint every 5. <b>Tap a locked level</b> to start there; ⋯ to reset.')) + '</div>'
       + (doneN < 5 ? plcBtn() : '')
-      + body + '</div>';
+      + body + '</div></div>';
     document.body.classList.add('pt-open');
     hydrate();
     // ⚠️ 不能用 scrollIntoView:它會連外層一起捲,把 position:sticky 的頂列推出畫面(實測頂列被切掉)
@@ -478,7 +498,7 @@
     try {
       var body = mask.querySelector('.pt-mapbody');
       if (body && !mask.querySelector('.pt-next')) {
-        var c = mask.querySelector('.pt-row.cur');
+        var c = mask.querySelector('.pt-st.cur');
         if (c) body.scrollTop = Math.max(0, c.offsetTop - body.clientHeight / 2);
       }
     } catch (e) {}
@@ -652,7 +672,8 @@
       + '<h3>' + L('第 ' + (r.k + 1) + ' 關完成', 'Level ' + (r.k + 1) + ' complete') + '</h3>'
       + (r.total ? '<div class="pt-done-sub">' + L('小測 ' + r.correct + ' / ' + r.total, 'Quiz ' + r.correct + ' / ' + r.total) + '</div>' : '')
       + '<div class="pt-done-sub">' + (tc >= suggest ? L('今天的 ' + suggest + ' 關達標了,明天見!', 'Today\'s ' + suggest + ' levels done — see you tomorrow!') : L('今天 ' + tc + ' / ' + suggest + ' 關,再一關就更穩', tc + ' / ' + suggest + ' today — one more?')) + '</div>'
-      + (hasNext ? '<button type="button" class="pt-cta" onclick="Path.startUnit(' + nextK + ')">' + L('下一關 →', 'Next level →') + '</button>' : '')
+      + ((root.HubGuide && HubGuide.flowOn()) ? HubGuide.afterHtml('path') : '')   // 引導版首頁:從「今天的三步」進來的,主按鈕接下一步
+      + (hasNext ? '<button type="button" class="pt-cta' + ((root.HubGuide && HubGuide.flowOn()) ? ' pt-cta-sub' : '') + '" onclick="Path.startUnit(' + nextK + ')">' + L('下一關 →', 'Next level →') + '</button>' : '')
       + '<button type="button" class="pt-cta pt-cta-sub" onclick="Path.close()">' + L('回面板', 'Back') + '</button>'
       + '</div>';
     show(); hydrate();
@@ -686,6 +707,35 @@
       '.pt-hdr-t{text-align:center;min-width:0}.pt-hdr-t b{display:block;font-size:15px}.pt-hdr-t small{display:block;font-size:11.5px;color:var(--tx2)}',
       '.pt-hdr .pt-chips{grid-column:1/-1;margin:6px 0 0;justify-content:center}',
       '.pt-mapbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(28px + env(safe-area-inset-bottom))}',
+      // ── 蛇行地圖(2026-11-30)──
+      '.pt-mapin{max-width:560px;margin:0 auto}',
+      '.pt-uh{--h:12;display:grid;grid-template-columns:1fr auto;grid-template-areas:"no c" "b b" "bar bar";gap:3px 10px;width:100%;text-align:left;margin:16px 0 0;padding:14px 16px 13px;border-radius:18px;cursor:pointer;font:inherit;color:var(--tx);background:hsl(var(--h) 60% 50%/.1);border:1px solid hsl(var(--h) 50% 50%/.28);box-shadow:0 4px 0 hsl(var(--h) 45% 50%/.22)}',
+      '.pt-uh.op,.pt-uh.here{color:#fff;background:linear-gradient(135deg,hsl(var(--h) 68% 56%),hsl(calc(var(--h) + 14) 66% 50%));border-color:transparent;box-shadow:0 5px 0 hsl(var(--h) 58% 38%)}',
+      '.pt-uh:active{transform:translateY(3px);box-shadow:0 2px 0 hsl(var(--h) 55% 38%/.6)}',
+      '.pt-uno{grid-area:no;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:hsl(var(--h) 55% 45%)}.pt-uh.op .pt-uno,.pt-uh.here .pt-uno{color:#fff;opacity:.9}',
+      '.pt-uc{grid-area:c;font-size:12.5px;font-weight:700;white-space:nowrap;opacity:.9}.pt-uc em{font-style:normal;margin-left:2px}',
+      '.pt-uh b{grid-area:b;font-size:17px;font-weight:800;line-height:1.35}.pt-uh b small{display:inline-block;margin-left:8px;font-size:12.5px;font-weight:600;opacity:.82}',
+      '.pt-ubar{grid-area:bar;display:block;height:6px;border-radius:3px;background:hsl(var(--h) 40% 50%/.2);overflow:hidden;margin-top:8px}.pt-ubar i{display:block;height:100%;border-radius:3px;background:hsl(var(--h) 60% 50%)}',
+      '.pt-uh.op .pt-ubar,.pt-uh.here .pt-ubar{background:rgba(255,255,255,.3)}.pt-uh.op .pt-ubar i,.pt-uh.here .pt-ubar i{background:#fff}',
+      '.pt-snake{position:relative;display:flex;flex-direction:column;align-items:center;margin:12px 0 4px;padding:26px 0 14px;border-radius:26px;overflow:hidden;background:radial-gradient(circle,hsl(var(--h) 60% 50%/.16) 1.6px,transparent 2px) 0 0/20px 20px,hsl(var(--h) 60% 50%/.06)}',
+      '.pt-st{position:relative;transform:translateX(var(--x));display:flex;flex-direction:column;align-items:center;margin-bottom:14px}.pt-st.cur{margin-top:40px}.pt-st:last-child{margin-bottom:0}',
+      '.pt-nd{--c:hsl(var(--h) 62% 52%);--s:hsl(var(--h) 55% 38%);position:relative;width:64px;height:60px;border-radius:50%;border:0;cursor:pointer;font:inherit;font-size:21px;font-weight:900;display:grid;place-items:center;background:var(--c);color:#fff;box-shadow:0 6px 0 var(--s)}',
+      '.pt-nd:active{transform:translateY(4px);box-shadow:0 2px 0 var(--s)}.pt-nd i{width:24px;height:24px}',
+      '.pt-nd.done{--c:#E2A321;--s:#B37D12}.pt-nd.done::after{content:"✦";position:absolute;top:-8px;right:-10px;font-size:13px;color:#F5B74A;animation:ptTw 2.2s ease-in-out infinite}',
+      '.pt-nd.open{--c:var(--bg2);--s:hsl(var(--h) 45% 50%/.35);color:hsl(var(--h) 55% 48%);border:2px solid hsl(var(--h) 50% 50%/.4)}',
+      '.pt-nd.lock{--c:var(--bg2);--s:hsl(var(--h) 35% 50%/.28);color:hsl(var(--h) 30% 55%);border:2px solid hsl(var(--h) 35% 50%/.22)}',
+      '.pt-nd.boss{border-radius:20px}.pt-nd.boss.lock,.pt-nd.boss.open{color:#7C3AED}',
+      '.pt-nd.cur{width:76px;height:72px;font-size:26px;animation:ptPulse 1.8s ease-in-out infinite}',
+      '.pt-lb{margin-top:10px;max-width:150px;text-align:center;line-height:1.35}.pt-lb b{display:block;font-size:12.5px;font-weight:700;color:var(--tx2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.pt-st.cur .pt-lb b{color:var(--tx);font-size:13.5px}',
+      '.pt-lb small{display:block;margin-top:2px;font-size:11.5px;color:var(--tx3)}.pt-stars{color:#F5B301;letter-spacing:1px}.pt-stars .dim{opacity:.28}',
+      '.pt-tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--bg2);color:hsl(var(--h) 60% 45%);border:2px solid hsl(var(--h) 50% 50%/.35);box-shadow:0 3px 0 hsl(var(--h) 50% 50%/.25);font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:14px;animation:ptBob 1.6s ease-in-out infinite;z-index:1}',
+      '.pt-tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:hsl(var(--h) 50% 50%/.35)}',
+      '.pt-bud{position:absolute;top:2px;width:62px;height:62px;object-fit:contain;pointer-events:none;animation:ptBob 1.8s ease-in-out infinite}.pt-bud.r{left:calc(50% + 46px)}.pt-bud.l{right:calc(50% + 46px)}',
+      '.pt-stk{position:absolute;top:-8px;width:78px;height:78px;object-fit:contain;pointer-events:none;transform-origin:50% 100%;animation:ptSway 3.6s ease-in-out infinite}.pt-stk.l{right:calc(50% + 64px)}.pt-stk.r{left:calc(50% + 64px)}',
+      '.pt-goal{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--bg2);color:hsl(var(--h) 50% 50%/.6);font-size:22px;border:2px dashed hsl(var(--h) 50% 50%/.4)}.pt-goal.on{background:#E2A321;color:#fff;border:0;box-shadow:0 5px 0 #B37D12}.pt-goal i{width:22px;height:22px}',
+      '@keyframes ptPulse{0%,100%{box-shadow:0 6px 0 var(--s),0 0 0 0 hsl(var(--h) 62% 52%/.4)}50%{box-shadow:0 6px 0 var(--s),0 0 0 12px hsl(var(--h) 62% 52%/0)}}',
+      '@keyframes ptBob{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes ptSway{0%,100%{rotate:-4deg}50%{rotate:4deg}}@keyframes ptTw{0%,100%{opacity:.4;scale:.8}50%{opacity:1;scale:1.15}}',
+      '@media (prefers-reduced-motion:reduce){.pt-nd.cur,.pt-tip,.pt-bud,.pt-stk,.pt-nd.done::after{animation:none}}',
       '.pt-rw{display:flex;align-items:center;gap:6px}.pt-rw .pt-row{flex:1}',
       '.pt-here{flex:none;font:inherit;background:none;border:0;color:var(--tx3);font-size:15px;cursor:pointer;padding:8px 6px;border-radius:10px}.pt-here:active{background:var(--bg3)}',
       '.pt-menu{position:absolute;right:12px;top:calc(50px + env(safe-area-inset-top));background:var(--bg2);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.16);overflow:hidden;min-width:250px;z-index:2}',
@@ -759,6 +809,18 @@
       + '.quiz-bg.pt-full .qhd .qclose{margin-left:auto !important}'
       + '@media (max-width:600px){.quiz-bg.pt-full{align-items:stretch;background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none}'
       + '.quiz-bg.pt-full .quiz-box{max-width:none;height:100dvh;border-radius:0;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));animation:ptSheetIn .38s cubic-bezier(.2,.9,.25,1) !important}}'
+      // 快速背單字／單字測驗也用整頁面板(2026-11-29):設定畫面的「開始」貼底;翻卡撐滿、三顆按鈕貼卡片底;測驗題目置中、選項貼底
+      + '.quiz-bg.pt-full .quiz-box:has(>.qf)>.qstart{margin-top:auto;min-height:50px;font-size:16px}.quiz-bg.pt-full .quiz-box:has(>.qf)>.qf{margin-bottom:6px}'
+      + '.quiz-bg.pt-full .quiz-box:has(>.qf) .qo button{min-height:40px;padding:8px 14px;font-size:14.5px}'
+      + '.quiz-bg.pt-full .fc-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:14px 0}'
+      + '.quiz-bg.pt-full .fc-card .fc-face{flex:1 0 auto;flex-direction:column;justify-content:center}.quiz-bg.pt-full .fc-card .fc-face:not([style*="none"]){display:flex}'
+      + '.quiz-bg.pt-full .fc-card .fc-word{font-size:clamp(40px,12vw,60px);line-height:1.25}'
+      + '.quiz-bg.pt-full .fc-card .fc-face>.fc-word:first-child{margin-top:auto}.quiz-bg.pt-full .fc-card .fc-btns{margin-top:auto;padding-top:18px}.quiz-bg.pt-full .fc-card #fcFront>:last-child{margin-bottom:auto}'
+      + '.quiz-bg.pt-full .fc-card .fc-btn{min-height:50px}'
+      + '.quiz-bg.pt-full .quiz-box:has(#qDunno)>.qprompt{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}'
+      + '.quiz-bg.pt-full .quiz-box:has(#qDunno) .qmain{font-size:clamp(34px,10vw,52px);line-height:1.3}'
+      + '.quiz-bg.pt-full .quiz-box:has(#qDunno)>*{flex-shrink:0}'
+      + '.quiz-bg.pt-full .quiz-box:has(#qDunno)>.qopts{gap:12px;margin-top:14px}.quiz-bg.pt-full .quiz-box:has(#qDunno) .qopt{min-height:58px;font-size:16.5px}'
       + 'body:has(.quiz-bg.pt-full.show) #quotaBadge{display:none !important}'
       + '@keyframes ptPanelIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}'
       + '@keyframes ptSheetIn{from{opacity:.4;transform:translateY(100%)}to{opacity:1;transform:none}}'
@@ -804,5 +866,5 @@
     document.head.appendChild(st);
   }
 
-  root.Path = { fullOn, hubCardHtml, openMap, close, startUnit, setLevel, level, units, currentIndex, sig, resetLevel, dismissPlaced, startFrom, askStartFrom, menu, confirmReset, testLevel, premium, _quiz: () => quizStep(QUIZ_N), _ans, _next, _qFor: questionsFor };
+  root.Path = { todayCount, fullOn, hubCardHtml, openMap, togCh, close, startUnit, setLevel, level, units, currentIndex, sig, resetLevel, dismissPlaced, startFrom, askStartFrom, menu, confirmReset, testLevel, premium, _quiz: () => quizStep(QUIZ_N), _ans, _next, _qFor: questionsFor };
 })(window);

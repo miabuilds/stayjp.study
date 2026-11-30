@@ -7,6 +7,8 @@ const Quiz = (() => {
   let quizType = 'word2meaning';
   let quizLevel = 'n5';
   let quizRange = 'all';  // 'all' 全部 | 'today' 今日學習
+  let picked = null;     // 選擇題:目前選取的選項(按「送出」才判對錯)
+  let judged = false;
   let showKanji = false; // word2meaning 題型：預設隱藏漢字（較難、測真實能力）
 
   function start() {
@@ -40,6 +42,7 @@ const Quiz = (() => {
     });
     if (typeof cvtStaticUI === 'function') cvtStaticUI(box);   // 簡中:把寫死的 範圍/全部/今日學習 轉簡(設定框無日文,安全)
     document.getElementById('quizBg').classList.add('show');
+    try { if (window.Path && Path.fullOn) Path.fullOn(); } catch (e) {}   // 2026-11-29 跟複習卡同一套整頁面板(之前只有這裡還是小彈窗)
   }
 
   // 站內提示視窗(不用原生 alert);AppUI 沒載到才退 toast
@@ -86,7 +89,7 @@ const Quiz = (() => {
     }
     // 「選讀音」只能考有漢字的字;範圍裡剩下的全是純假名時會出 0 題 → 以前直接壞掉、按鈕看起來沒反應
     // (用戶 2026-11-25:N5 還沒學過的 26 個字全是假名,選讀音按開始沒反應)
-    if (quizType === 'reading' && !source.some(d => d.w !== d.r)) {
+    if (quizType === 'reading' && !source.some(_hasKanji)) {
       _say(quizRange === 'new'
         ? _pk('這一級還沒學過的 ' + source.length + ' 個字都是純假名，沒有讀音可以考。題型改選「看日選中」或「看中選日」就能把它們學完。',
               'The ' + source.length + ' words you have not studied in this level are all kana-only, so there is no reading to test. Switch the type to JP→Meaning or Meaning→JP to finish them.')
@@ -140,13 +143,15 @@ const Quiz = (() => {
     return set;
   }
 
+  // 讀音題只考有漢字的字(片假名字 フォーク 問「讀音」沒意義)
+  function _hasKanji(d) { return d.w !== d.r && /[\u3400-\u9fff々]/.test(d.w); }
   function generate(source, distractorPool, count) {
     // 兼容舊呼叫：如果只傳 1~2 個參數，補成同個 pool
     if (count === undefined) { count = distractorPool; distractorPool = source; }
     // 選讀音題型：排除純假名詞（w === r），否則題目和正解同形沒意義
     // 意思題:優先出「中文意思跟漢字不同字」的字(命題=命題 這種看字就知道答案,只有讀音題才考得到)
     const VD = window.VocabDistract;
-    const filtered = quizType === 'reading' ? source.filter(d => d.w !== d.r)
+    const filtered = quizType === 'reading' ? source.filter(_hasKanji)
       : (VD ? VD.preferOpaque(source, Math.min(count, source.length)) : source);
     // 已經會的字少出:用 SRS 紀錄(每題答完 SRS.record 會寫)把「連續答對、間隔已拉長」的字排到後面,
     // 先出沒考過/答錯過/剛學的字;池子不夠才輪到會的字。(用戶 2026-10-07 回饋:答對的字在之後的測驗一直重複出現)
@@ -223,13 +228,16 @@ const Quiz = (() => {
       <div style="font-size:13px;color:var(--tx2);margin-top:3px">${m}</div>${exHtml}${_repLink(word)}</div>`;
   }
   // 把詳解卡 + 「下一題」注入題目框（不自動跳，讓使用者讀完再前進）
-  function _injectExplainNext(word) {
+  function _injectExplainNext(word, whyHtml) {
     const box = document.getElementById('quizBox');
     if (!box) return;
+    judged = true;
+    const sb = document.getElementById('qSubmit'); if (sb) sb.remove();
+    box.querySelectorAll('.qopt').forEach(b => b.classList.remove('qsel'));
     const d = document.getElementById('qDunno'); if (d) { d.disabled = true; d.style.opacity = '.5'; d.style.cursor = 'default'; }
     const wrap = document.createElement('div');
     const nextLabel = _pk('下一題 →', 'Next →');
-    wrap.innerHTML = explainCardHtml(word) + `<button class="qstart" style="margin-top:10px">${nextLabel}</button>`;
+    wrap.innerHTML = (whyHtml || '') + explainCardHtml(word) + `<button class="qstart" style="margin-top:10px">${nextLabel}</button>`;
     box.appendChild(wrap);
     // 防呆：作答那次 Enter/click 別順勢按到剛出現的按鈕（沿用 typing 的延遲綁定手法）
     const btn = wrap.querySelector('.qstart');
@@ -290,7 +298,7 @@ const Quiz = (() => {
     _sayWord(q.word);
     results.push({ word: q.word, correct: ok, typed, typing: true });
     if (typeof SRS !== 'undefined' && SRS.record) SRS.record(quizLevel, q.word.w, ok);
-    if (!ok && typeof Stats !== 'undefined' && Stats.addToNotebook) Stats.addToNotebook(q.word.w, q.word.r, q.word.m, quizLevel);
+    if (!ok && typeof Stats !== 'undefined' && Stats.addToNotebook) Stats.addToNotebook(q.word.w, q.word.r, q.word.m, quizLevel, true);
     inp.disabled = true;
     const fb = document.getElementById('tyFeedback');
     if (ok) {
@@ -299,7 +307,7 @@ const Quiz = (() => {
       if (fb) fb.insertAdjacentHTML('afterend', explainCardHtml(q.word));   // 答對也給詳解卡
     } else {
       inp.style.borderColor = '#EF4444';
-      if (fb) fb.innerHTML = `<span style="color:#EF4444"><i data-ic=x></i> ${t('ty_correct_is')}：<b>${q.word.r}</b></span>　<span style="color:var(--tx2)">${typingDiffHint(typed, q.word.r)}</span>`;
+      if (fb) fb.innerHTML = `<span style="color:#EF4444"><i data-ic=x></i> ${t('ty_correct_is')}：<b>${q.word.r}</b></span>　<span style="color:var(--tx2)">${typingDiffHint(typed, q.word.r)}</span>${_savedNote()}`;
       if (fb) fb.insertAdjacentHTML('afterend', explainCardHtml(q.word));   // 例句詳解卡
     }
     const advance = () => { current++; current >= questions.length ? showResults() : renderQ(); };
@@ -363,7 +371,47 @@ const Quiz = (() => {
       <div class="qhd"><span>${current+1} / ${questions.length}</span><span>${t('quiz_score', { n: score })}</span><button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="Quiz.close()"><i data-ic=x></i></button></div>
       <div class="qprompt"><div class="qmain">${main}</div>${sub?'<div class="qsub">'+sub+'</div>':''}${kanjiToggle}</div>
       ${dunnoBtnHtml()}
-      <div class="qopts">${q.options.map((o,i) => '<button class="qopt" onclick="Quiz.answer('+i+')">'+disp(o)+'</button>').join('')}</div>`;
+      <div class="qopts">${q.options.map((o,i) => '<button class="qopt" onclick="Quiz.pick('+i+')">'+disp(o)+'</button>').join('')}</div>
+      <button class="qstart" id="qSubmit" disabled onclick="Quiz.submit()">${t('ty_submit')}</button>`;
+    picked = null; judged = false;
+    _css();
+  }
+  function _css() {
+    if (document.getElementById('qSelCss')) return;
+    const st = document.createElement('style'); st.id = 'qSelCss';
+    st.textContent = '.qopt.qsel{border-color:var(--ac);background:var(--soft,var(--bg3));box-shadow:0 0 0 2px var(--ac) inset;font-weight:700}'
+      + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4;cursor:default}'
+      + '.q-why{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--wrong-bd);background:var(--wrong-bg);color:var(--wrong-tx);font-size:13.5px;line-height:1.7;text-align:left}';
+    document.head.appendChild(st);
+  }
+  // 點選項 = 只是選取,可以改;按「送出」才判
+  function pick(idx) {
+    if (judged) return;
+    picked = idx;
+    document.querySelectorAll('#quizBox .qopt').forEach((b, i) => b.classList.toggle('qsel', i === idx));
+    const sb = document.getElementById('qSubmit'); if (sb) sb.disabled = false;
+  }
+  function submit() {
+    if (judged || picked == null) return;
+    answer(picked);
+  }
+  function _savedNote() { return '<div style="margin-top:4px;font-size:12px;opacity:.8"><i data-ic=bookmark></i> ' + _pk('這個字已經幫你收進單字本', 'Saved to your word list') + '</div>'; }
+  // 「你選的為什麼錯」:把選到的那個選項本身是什麼講清楚
+  function _whyWrong(q, idx) {
+    const o = q.options[idx]; if (!o) return '';
+    const cv = x => (typeof cvt === 'function' ? cvt(x || '') : (x || ''));
+    let msg;
+    if (quizType === 'reading') {
+      msg = o.w
+        ? _pk('你選的「' + o.r + '」是「' + o.w + '」（' + cv(o.m) + '）的讀音。', 'You chose "' + o.r + '", which is the reading of ' + o.w + '.')
+        : _pk('你選的「' + o.r + '」跟正確讀音「' + q.word.r + '」' + typingDiffHint(o.r, q.word.r) + '。', 'You chose "' + o.r + '". The correct reading is "' + q.word.r + '".');
+    } else {
+      const wf = o.w + (o.w !== o.r ? '（' + o.r + '）' : '');
+      msg = quizType === 'word2meaning'
+        ? _pk('你選的「' + cv(o.m) + '」是「' + wf + '」的意思。', 'You chose the meaning of ' + wf + '.')
+        : _pk('你選的「' + wf + '」意思是「' + cv(o.m) + '」。', 'You chose ' + wf + ', which has a different meaning.');
+    }
+    return '<div class="q-why"><i data-ic=x></i> ' + msg + _savedNote() + '</div>';
   }
 
   // 答題後自動播單詞讀音(對錯都播):字+聲同時再加深一次印象
@@ -372,17 +420,18 @@ const Quiz = (() => {
   }
   function answer(idx) {
     const q = questions[current];
+    if (judged || !q) return;
     const correct = idx === q.correctIdx;
     if (correct) score++;
     _sayWord(q.word);
     results.push({ word: q.word, correct, chosenIdx: idx, options: q.options, correctIdx: q.correctIdx });
     if (typeof SRS !== 'undefined' && SRS.record) SRS.record(quizLevel, q.word.w, correct);
-    if (!correct && typeof Stats !== 'undefined' && Stats.addToNotebook) Stats.addToNotebook(q.word.w, q.word.r, q.word.m, quizLevel);
+    if (!correct && typeof Stats !== 'undefined' && Stats.addToNotebook) Stats.addToNotebook(q.word.w, q.word.r, q.word.m, quizLevel, true);   // silent:不跳視窗擋住詳解,改在詳解上面寫一行
     const opts = document.querySelectorAll('.qopt');
     opts.forEach((b, i) => { b.disabled = true; if (i === q.correctIdx) b.classList.add('qcorrect'); if (i === idx && !correct) b.classList.add('qwrong'); });
     // 對錯都顯示詳解卡(漢字、讀音、意思、例句),自己按「下一題」才前進,不自動跳
     // (用戶 2026-11-15:有時是碰巧答對,答對也想看讀音、漢字和意思)
-    _injectExplainNext(q.word);
+    _injectExplainNext(q.word, correct ? '' : _whyWrong(q, idx));
   }
 
   function showResults() {
@@ -445,6 +494,6 @@ const Quiz = (() => {
     renderQ();
   }
 
-  return { start, begin, answer, close, toggleKanji, retrySame, submitTyping, genPhoneticConfusables, markUnknown, sayExample };
+  return { start, begin, answer, pick, submit, close, toggleKanji, retrySame, submitTyping, genPhoneticConfusables, markUnknown, sayExample };
 })();
 window.Quiz = Quiz;   // const 不會上 window:path.js 用 root.Quiz.genPhoneticConfusables 拿讀音混淆項,以前一直拿不到

@@ -263,6 +263,7 @@ const FlashCard = (() => {
     renderStartInfo();
     if (typeof cvtStaticUI === 'function') cvtStaticUI(document.getElementById('quizBox'));   // 簡中:轉設定框寫死的繁體字(如「範圍」,無日文,安全)
     document.getElementById('quizBg').classList.add('show');
+    try { if (window.Path && Path.fullOn) Path.fullOn(); } catch (e) {}   // 2026-11-29 跟複習卡同一套整頁面板(之前只有這裡還是小彈窗)
   }
 
   function begin() {
@@ -561,6 +562,7 @@ const FlashCard = (() => {
     score = { known: 0, soso: 0, unknown: 0 };
     reappearCount = {};
     document.getElementById('quizBg').classList.add('show');
+    try { if (window.Path && Path.fullOn) Path.fullOn(); } catch (e) {}   // 2026-11-29 跟複習卡同一套整頁面板(之前只有這裡還是小彈窗)
     renderCard();
   }
 
