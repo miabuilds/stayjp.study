@@ -345,7 +345,8 @@ const HubGuide = (() => {
 .hg-hero-img { position: relative; width: 104px; height: 104px; object-fit: contain; background: rgba(255,255,255,.92); border-radius: 50%; padding: 8px; box-sizing: border-box; }
 .hg-dots { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 8px; }
 .hg-dots i { flex: 1; height: 5px; border-radius: 9px; background: rgba(255,255,255,.3); }
-.hg-dots i.ok { background: #fff; } .hg-dots i.cur { background: rgba(255,255,255,.62); }
+.hg-dots i.ok { background: rgba(255,255,255,.62); } .hg-dots i.cur { background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.28); }
+.hg-sd .hg-dots i.ok { background: #fff; }   /* 現在這步最亮、做完的次亮;全部做完才全白(複習沒到期會先算完成,以前看起來像亮錯格) */
 .hg-go { grid-column: 1 / -1; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 15px 16px; border: 0; border-radius: 16px; background: #fff; color: rgb(var(--c)); font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
 .hg-go:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
 .hg-go small { font-size: 12.5px; font-weight: 700; opacity: .75; margin-left: 4px; }
