@@ -4,6 +4,7 @@
 //   node scripts/layout-check.mjs            全部尺寸 × 全部畫面,有問題結束碼 1
 //   node scripts/layout-check.mjs --shots    另外把每個畫面截圖存到 /tmp/stayjp-layout/(要自己看一眼)
 //   node scripts/layout-check.mjs --only=393x759
+//   node scripts/layout-check.mjs --lang=th    用外語介面跑(改了字或翻譯後跑 ko/vi/id/th 至少各一次)
 //
 // 檢查兩件事:
 //   ① 靜態:CSS 不准用 100vh / 100dvh 定「高度」(max-height 可以)。iPhone App 的 WebView 被原生內縮,
@@ -22,8 +23,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const SHOTS = argv.includes('--shots');
 const ONLY = (argv.find(a => a.startsWith('--only=')) || '').split('=')[1];
+const LANG = (argv.find(a => a.startsWith('--lang=')) || '').split('=')[1];   // --lang=ko|vi|id|th|en:外語字比較長,容易撐破版面
 const OUT = '/tmp/stayjp-layout';
-let fail = 0; const warn = new Set();
+let fail = 0; const warn = new Set(), miss = new Set();
 const bad = (m) => { fail++; console.log('  ✗ ' + m); };
 
 // ── ① 靜態 ──
@@ -122,10 +124,12 @@ for (const [size, label] of SIZES) {
       else r.fulfill({ status: 404, body: '' });
     });
     await ctx.route(/^https?:\/\/(?!stayjp\.study)/, r => r.abort());   // 不連外(Firebase、GA、字型)
+    if (LANG) await ctx.addInitScript(l => { try { localStorage.setItem('ui_lang', l); localStorage.setItem('l10n_debug', '1'); } catch (e) {} }, LANG);
     const p = await ctx.newPage();
     const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 120)));
     await p.goto('https://stayjp.study/app.html?open=x', { waitUntil: 'load' });
     await p.waitForTimeout(2200);
+    await p.evaluate(() => { document.querySelectorAll('.hg-intro-mask, .ob-mask, .cc-mask.on, [id*=intro i], [id*=welcome i]').forEach(e => { const b = [...e.querySelectorAll('button')].pop(); if (b) b.click(); }); }).catch(() => {});
     for (const tx of ['知道了，開始今天的三步', '先逛逛,跳過']) { try { await p.getByText(tx).click({ timeout: 1500 }); await p.waitForTimeout(300); } catch (e) {} }
     if (fs_) await p.evaluate(v => { document.documentElement.setAttribute('data-fs', v); dispatchEvent(new Event('resize')); }, fs_);
     let problems = 0, n = 0;
@@ -135,6 +139,7 @@ for (const [size, label] of SIZES) {
         await p.evaluate(typeof open === 'string' ? open : `(${open})()`);
         await p.waitForTimeout(750);
         try { await p.getByText('先逛逛,跳過').click({ timeout: 300 }); await p.waitForTimeout(300); } catch (e) {}
+        await p.evaluate(() => document.querySelectorAll('#onbMask, #hgIntro, .hg-intro').forEach(e => e.remove()));   // 新手歡迎/改版說明視窗(外語按鈕字不同,直接拿掉)
         const r = await p.evaluate(MEASURE);
         if (SHOTS) await p.screenshot({ path: `${OUT}/${tag.replace(/\s/g, '_')}-${name.replace(/[\s()/]/g, '_')}.png` });
         if (r.err) { bad(`[${tag}] ${name}:${r.err}`); problems++; continue; }
@@ -142,6 +147,7 @@ for (const [size, label] of SIZES) {
         for (const o of r.out) { if (o[0] === '~') { warn.add(name + ':' + o.slice(1)); continue; } bad(`[${tag}] ${name}:${o}`); problems++; }
       } catch (e) { bad(`[${tag}] ${name}:開不起來(${String(e.message).split('\n')[0].slice(0, 100)})`); problems++; }
     }
+    if (LANG) { try { const ms = await p.evaluate(() => { const m = window.__L10N_MISS; return m ? (Array.isArray(m) ? m : (m instanceof Set ? [...m] : Object.keys(m))) : []; }); ms.forEach(x => miss.add(x)); } catch (e) {} }
     for (const e of [...new Set(errs)]) { bad(`[${tag}] 頁面 JS 錯誤:${e}`); problems++; }
     console.log(`  ${problems ? '✗' : '✓'} ${tag.padEnd(16)} ${label}  量了 ${n} 顆按鈕${problems ? ',' + problems + ' 個問題' : ''}`);
     await ctx.close();
@@ -149,5 +155,6 @@ for (const [size, label] of SIZES) {
 }
 await browser.close();
 if (warn.size) { console.log('\n提醒(不擋上線):按鈕偏小,手指不好按'); for (const w of warn) console.log('  · ' + w); }
+if (miss.size) { console.log('\n還是中文、沒翻到的字(' + miss.size + '):丟進 scripts/out/l10n/ui-extra.json 再跑 gen-l10n ui + build'); console.log(JSON.stringify([...miss])); }
 console.log(fail ? `\n✗ 共 ${fail} 個問題,修完再上線` : '\n✓ 全部通過' + (SHOTS ? '(截圖在 ' + OUT + ')' : ''));
 process.exit(fail ? 1 : 0);

@@ -169,6 +169,7 @@ async function runBatches({ lang, part, units, batchSize, par, system, maxTokens
   const stale = k => done[k] && units[k].kind === 'vocab' && done[k].w && done[k].w !== units[k].w;
   const keys = Object.keys(units).filter(k => !done[k] || stale(k));
   const todo = limit ? keys.slice(0, limit) : keys;
+  if (process.env.L10N_DRY_OUT) fs.writeFileSync(process.env.L10N_DRY_OUT + '.' + lang + '.' + part + '.json', JSON.stringify(Object.fromEntries(keys.map(k => [k, units[k].en || '']))));   // 把缺的整包倒出來(手翻用)
   if (process.env.L10N_DRY) { console.log(`[${lang}/${part}] 還沒翻 ${keys.length}：` + keys.slice(0, 12).join(' | ').slice(0, 600)); return done; }   // 只看缺多少,不翻
   console.log(`[${lang}/${part}] 單位 ${Object.keys(units).length},已翻 ${Object.keys(done).length},這次 ${todo.length}`);
   if (!todo.length) return done;
@@ -225,14 +226,14 @@ function unitsI18n() {
 // UI 對照表:ui-map 鍵 + enOr(zh,en) 字串 + 頁面靜態文字 + 分類/主題名
 function extractPairs() {
   const files = fs.readdirSync(ROOT).filter(f => /\.(js|html)$/.test(f) && !/^(ui-map|content-|jlpt-questions-|reading-listening-|jlpt-q-trans-|articles-|misc-|grammar-detail-)/.test(f) && !/^(sw|i18n)\.js$/.test(f));
-  const re = /\b(?:enOr|L|eo|Lc|E|pick|_en|tr|_T)\(\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`$]*`)\s*,\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`$]*`)(?:\s*,\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`$]*`))?\s*\)/g;   // 第三參數 = Campaign.tr / _T 的簡中,忽略
+  const re = /\b(?:enOr|L|eo|Lc|E|_E|_pk|_en2|pick|_en|tr|_T)\(\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`$]*`)\s*,\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`$]*`)(?:\s*,\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`[^`$]*`))?\s*\)/g;   // 第三參數 = Campaign.tr / _T 的簡中,忽略
   // 含 ${…} 的樣板字串:把每個 ${…} 換成 #(執行期 I18n.pick 會把數字正規化成 # 再查,見 i18n.js)
-  const reT = /\b(?:enOr|L|eo|Lc|E|pick|_en|tr|_T)\(\s*(`(?:[^`\\]|\\.)*`)\s*,\s*(`(?:[^`\\]|\\.)*`)\s*\)/g;
+  const reT = /\b(?:enOr|L|eo|Lc|E|_E|_pk|_en2|pick|_en|tr|_T)\(\s*(`(?:[^`\\]|\\.)*`)\s*,\s*(`(?:[^`\\]|\\.)*`)\s*\)/g;
   const tpl = s => s.slice(1, -1).replace(/\$\{[^}]*\}/g, '#').replace(/\\`/g, '`');
   const pairs = {};
   // 字串串接(L('連續 ' + n + ' 天', n + '-day streak')):手動掃括號,頂層逗號切兩個參數,每段以頂層 + 切開,非字面值的段落換成 #
   function concatPairs(s, out) {
-    const call = /\b(?:enOr|L|eo|Lc|E|pick|_en|tr|_T)\(/g; let m;
+    const call = /\b(?:enOr|L|eo|Lc|E|_E|_pk|_en2|pick|_en|tr|_T)\(/g; let m;
     while ((m = call.exec(s))) {
       let i = m.index + m[0].length, depth = 1, q = null, args = [], cur = '';
       for (; i < s.length && depth > 0; i++) {

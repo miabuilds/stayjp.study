@@ -437,16 +437,18 @@ const Quiz = (() => {
   function _whyWrong(q, idx) {
     const o = q.options[idx]; if (!o) return '';
     const cv = x => (typeof cvt === 'function' ? cvt(x || '') : (x || ''));
+    // 句子裡夾著單字/讀音:先拿「# 佔位」的整句去查翻譯,再把字填回去(直接串字串的話外語對照表對不到 → 一直顯示中文)
+    const F = (zh, en, ...a) => { let k = 0; return _pk(zh, en).replace(/#/g, () => (a[k++] == null ? '' : a[k - 1])); };
     let msg;
     if (quizType === 'reading') {
       msg = o.w
-        ? _pk('你選的「' + o.r + '」是「' + o.w + '」（' + cv(o.m) + '）的讀音。', 'You chose "' + o.r + '", which is the reading of ' + o.w + '.')
-        : _pk('你選的「' + o.r + '」跟正確讀音「' + q.word.r + '」' + typingDiffHint(o.r, q.word.r) + '。', 'You chose "' + o.r + '". The correct reading is "' + q.word.r + '".');
+        ? F('你選的「#」是「#」（#）的讀音。', 'You chose "#", the reading of # (#).', o.r, o.w, cv(o.m))
+        : F('你選的「#」跟正確讀音「#」#。', 'You chose "#". The correct reading is "#" (#).', o.r, q.word.r, typingDiffHint(o.r, q.word.r));
     } else {
       const wf = o.w + (o.w !== o.r ? '（' + o.r + '）' : '');
       msg = _optIsMeaning()
-        ? _pk('你選的「' + cv(o.m) + '」是「' + wf + '」的意思。', 'You chose the meaning of ' + wf + '.')
-        : _pk('你選的「' + wf + '」意思是「' + cv(o.m) + '」。', 'You chose ' + wf + ', which has a different meaning.');
+        ? F('你選的「#」是「#」的意思。', 'You chose "#", which is the meaning of #.', cv(o.m), wf)
+        : F('你選的「#」意思是「#」。', 'You chose #, which means "#".', wf, cv(o.m));
     }
     return '<div class="q-why"><i data-ic=x></i> ' + msg + _savedNote() + '</div>';
   }
