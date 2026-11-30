@@ -2,7 +2,9 @@
 // 用法(key 放專案根目錄 .env 的 PROJECT_ANTHROPIC_KEY): node scripts/gen-articles.mjs <level> <id> <topic 繁中> <topic_en> <題目提示> <out.json>
 import fs from 'node:fs';
 try { process.loadEnvFile(new URL('../.env', import.meta.url)); } catch {}  // 專案 .env(不用全域 ANTHROPIC_API_KEY)
-const KEY = process.env.PROJECT_ANTHROPIC_KEY; if (!KEY) { console.error('no key: 請在專案根目錄 .env 填 PROJECT_ANTHROPIC_KEY'); process.exit(1); }
+// ARTICLE_BACKEND=cli:不打 API,改叫本機 claude -p(走訂閱,不花額度;Mia 2026-11-05「能本機跑就本機跑」)。每月批次預設用這個。
+const CLI = process.env.ARTICLE_BACKEND === 'cli';
+const KEY = process.env.PROJECT_ANTHROPIC_KEY; if (!KEY && !CLI) { console.error('no key: 請在專案根目錄 .env 填 PROJECT_ANTHROPIC_KEY'); process.exit(1); }
 const [lv, id, topic, topicEn, hint, out] = process.argv.slice(2);
 const A = new Function('window', fs.readFileSync('articles.js', 'utf8') + ';return window.ARTICLES')({});
 const existingTitles = A.map(a => a.title).join(' / ');
@@ -24,10 +26,19 @@ const sys = `你是給台灣學習者寫 JLPT 分級日文短文的老師。寫�
  "grammar":[{"t":"〜文型","note":"繁中說明+引用文中例句(用「」包)","t_en":"pattern","note_en":"English note"}]}   // 3~4 個,只挑文中真的用到的
 內容要求:真實在日生活/職場場景、有小小的起承轉合或一個實用小知識,避免跟這些既有題目重複:${existingTitles}
 參考同級既有文章的語氣與長度(只看風格):${JSON.stringify({ title: sample.title, body: sample.body.slice(0, 300) })}`;
-const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
-  body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 9000, system: sys, messages: [{ role: 'user', content: '請輸出 JSON。' }] }) });
-const d = await r.json(); if (d.error) { console.error(id, 'API error', JSON.stringify(d.error)); process.exit(3); }
-const txt = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+let txt;
+if (CLI) {
+  const { spawnSync } = await import('node:child_process');
+  const env = { ...process.env }; delete env.ANTHROPIC_API_KEY; delete env.PROJECT_ANTHROPIC_KEY;   // 保證走訂閱
+  const r = spawnSync('claude', ['-p', '--model', 'claude-sonnet-5-5', '--tools', ''], { input: sys + '\n「」裡面不要放 。！？(切句靠這三個符號)。不要用任何工具、不要 markdown code fence,直接輸出 JSON。\n請輸出 JSON。', encoding: 'utf8', maxBuffer: 1 << 26, timeout: 600000, env, cwd: (await import('node:os')).tmpdir() });
+  if (r.status !== 0) { console.error(id, 'claude -p failed', (r.stderr || '').slice(0, 300)); process.exit(3); }
+  txt = r.stdout;
+} else {
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 9000, system: sys, messages: [{ role: 'user', content: '請輸出 JSON。' }] }) });
+  const d = await r.json(); if (d.error) { console.error(id, 'API error', JSON.stringify(d.error)); process.exit(3); }
+  txt = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+}
 const j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
 const paras = j.body.split('\n').filter(Boolean);
 if (paras.length !== j.trans.length || paras.length !== j.trans_en.length) { console.error('para mismatch', paras.length, j.trans.length, j.trans_en.length); process.exit(2); }
