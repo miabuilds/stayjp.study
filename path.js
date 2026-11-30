@@ -34,9 +34,12 @@
     const b = bg(); if (!b || !b.classList.contains('pt-full')) return;
     const box = b.querySelector('.quiz-box'); if (!box) return;
     box.style.height = '';
-    if ((parseFloat(getComputedStyle(box).zoom) || 1) === 1) return;
-    const r = box.getBoundingClientRect(), avail = root.innerWidth <= 600 ? root.innerHeight : root.innerHeight - 40;
-    if (r.height > avail + 1) box.style.height = Math.floor(parseFloat(getComputedStyle(box).height) * avail / r.height) + 'px';
+    // 2026-11-30 用戶回饋(iPhone App):面板比畫面高、底部按鈕被切掉滑不到。原本高度用 100dvh,在 App 的 WebView 裡會比實際可視範圍高。
+    // 改成跟著外層遮罩(position:fixed;inset:0)的實際高度走,不靠 dvh;這裡再量一次,超出就縮回(不管有沒有放大字都量)。
+    const full = b.clientHeight || root.innerHeight;
+    const phone = root.innerWidth <= 600, r = box.getBoundingClientRect(), want = phone ? full : full - 40;
+    // 放大字(zoom)時各家算法不同:有的把高度一起放大(超出),有的反而變矮(手機下面空一截)→ 手機兩邊都拉回剛好滿版;電腦只管超出
+    if (r.height > 0 && (r.height > want + 1 || (phone && r.height < want - 1))) box.style.height = Math.floor(parseFloat(getComputedStyle(box).height) * want / r.height) + 'px';
   }
   function hide() { const b = bg(); if (b) b.classList.remove('show'); try { if (typeof doRender === 'function') { if (root.hubInvalidate) root.hubInvalidate(); doRender(); } } catch (e) {} }
   function hydrate() { try { if (root.Icons && Icons.hydrate) Icons.hydrate(); } catch (e) {} }
@@ -783,7 +786,7 @@
       '.pt-step{padding-bottom:4px}.pt-g-t{font-size:20px;font-weight:900;margin:14px 0 6px;line-height:1.3}.pt-g-p{font-size:14px;color:var(--ac);font-weight:700;margin-bottom:8px}.pt-g-ex{font-size:13.5px;color:var(--tx2);line-height:1.6;margin-bottom:12px}',
       '.pt-eg{background:var(--bg3);border-radius:12px;padding:10px 12px;margin-bottom:8px}.pt-eg-j{font-size:16px;line-height:1.7}.pt-eg-j b{color:var(--ac)}.pt-eg-z{font-size:13px;color:var(--tx2);margin-top:2px}'
       + '.quiz-bg.pt-full{background:rgba(20,16,12,.55)}'
-      + '.quiz-bg.pt-full .quiz-box{width:100%;max-width:460px;height:min(760px,calc(100dvh - 40px));max-height:none;border-radius:26px;padding:20px 20px 18px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:ptPanelIn .42s cubic-bezier(.2,.9,.25,1) !important}'
+      + '.quiz-bg.pt-full .quiz-box{width:100%;max-width:460px;height:min(760px,calc(100% - 40px));max-height:none;border-radius:26px;padding:20px 20px 18px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:ptPanelIn .42s cubic-bezier(.2,.9,.25,1) !important}'
       + '.quiz-bg.pt-full .quiz-box>*{animation:ptStepIn .32s cubic-bezier(.2,.8,.2,1) both}'
       + '.quiz-bg.pt-full .pt-step,.quiz-bg.pt-full .ps{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}'
       + '.quiz-bg.pt-full .pt-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;margin:12px -4px 14px;padding:0 4px;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}'
@@ -808,7 +811,7 @@
       + '.quiz-bg.pt-full .qhd .srs-seg button i{width:15px;height:15px}'
       + '.quiz-bg.pt-full .qhd .qclose{margin-left:auto !important}'
       + '@media (max-width:600px){.quiz-bg.pt-full{align-items:stretch;background:var(--bg2);backdrop-filter:none;-webkit-backdrop-filter:none}'
-      + '.quiz-bg.pt-full .quiz-box{max-width:none;height:100dvh;border-radius:0;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));animation:ptSheetIn .38s cubic-bezier(.2,.9,.25,1) !important}}'
+      + '.quiz-bg.pt-full .quiz-box{max-width:none;height:100%;border-radius:0;border:0;box-shadow:none;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));animation:ptSheetIn .38s cubic-bezier(.2,.9,.25,1) !important}}'
       // 快速背單字／單字測驗也用整頁面板(2026-11-29):設定畫面的「開始」貼底;翻卡撐滿、三顆按鈕貼卡片底;測驗題目置中、選項貼底
       + '.quiz-bg.pt-full .quiz-box:has(>.qf)>.qstart{margin-top:auto;min-height:50px;font-size:16px}.quiz-bg.pt-full .quiz-box:has(>.qf)>.qf{margin-bottom:6px}'
       + '.quiz-bg.pt-full .quiz-box:has(>.qf) .qo button{min-height:40px;padding:8px 14px;font-size:14.5px}'
@@ -821,7 +824,7 @@
       + '.quiz-bg.pt-full .quiz-box:has(#qDunno) .qmain{font-size:clamp(34px,10vw,52px);line-height:1.3}'
       + '.quiz-bg.pt-full .quiz-box:has(#qDunno)>*{flex-shrink:0}'
       + '.quiz-bg.pt-full .quiz-box:has(#qDunno)>.qopts{gap:12px;margin-top:14px}.quiz-bg.pt-full .quiz-box:has(#qDunno) .qopt{min-height:58px;font-size:16.5px}'
-      + 'body:has(.quiz-bg.pt-full.show) #quotaBadge{display:none !important}'
+      + 'body:has(.quiz-bg.pt-full.show) #quotaBadge,body:has(.quiz-bg.pt-full.show) #iosAppBar{display:none !important}'   // iPhone 網頁版的「下載 App」橫條會蓋住面板標題和關閉鈕
       + '@keyframes ptPanelIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}'
       + '@keyframes ptSheetIn{from{opacity:.4;transform:translateY(100%)}to{opacity:1;transform:none}}'
       + '@keyframes ptStepIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}'
