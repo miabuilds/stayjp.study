@@ -12,6 +12,18 @@
 
   let opts = load(), list = [], idx = 0, playing = false, timer = null, au = null, phase = 'word', played = 0, wake = null;
 
+  // 2026-11-30 Mia:「不喜歡看到 emoji」→ 這頁的 🎧⏮⏸⏭▶★🔒🎉 全換成線條圖示(iOS 會把那些字元畫成彩色 emoji)
+  const _sv = (d, fill, sz) => '<svg viewBox="0 0 24 24" width="' + (sz || 18) + '" height="' + (sz || 18) + '" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;flex:none">' + d + '</svg>';
+  const IC = {
+    head: sz => _sv('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="7" rx="1.5"/><rect x="18" y="14" width="4" height="7" rx="1.5"/>', 0, sz),
+    lock: sz => _sv('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 0, sz || 13),
+    play: sz => _sv('<path d="M7 4.5v15l12-7.5z"/>', 1, sz),
+    pause: sz => _sv('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', 1, sz),
+    prev: sz => _sv('<path d="M19 5v14l-10-7z"/><path d="M6 5v14" fill="none"/>', 1, sz),
+    next: sz => _sv('<path d="M5 5v14l10-7z"/><path d="M18 5v14" fill="none"/>', 1, sz),
+    star: sz => _sv('<path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/>', 0, sz || 15)
+  };
+
   function load() { try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch (e) { return { ...DEF }; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(opts)); } catch (e) {} }
   function premium() { try { return !(root.ToolQuota && ToolQuota.shouldGate && ToolQuota.shouldGate()) || (root.ToolQuota && ToolQuota.isPremium && ToolQuota.isPremium()); } catch (e) { return true; } }
@@ -72,13 +84,13 @@
     document.head.appendChild(st);
   }
   function seg(name, items, cur, lockAll) {
-    return '<div class="vl-seg">' + items.map(([v, lbl, locked]) => '<button type="button" class="' + (cur === v ? 'on' : '') + ((locked && !premium()) ? ' lock' : '') + '" onclick="VocabListen.opt(\'' + name + '\',\'' + v + '\'' + ((locked && !premium()) ? ',true' : '') + ')">' + lbl + ((locked && !premium()) ? ' 🔒' : '') + '</button>').join('') + '</div>';
+    return '<div class="vl-seg">' + items.map(([v, lbl, locked]) => '<button type="button" class="' + (cur === v ? 'on' : '') + ((locked && !premium()) ? ' lock' : '') + '" onclick="VocabListen.opt(\'' + name + '\',\'' + v + '\'' + ((locked && !premium()) ? ',true' : '') + ')">' + lbl + ((locked && !premium()) ? ' ' + IC.lock() : '') + '</button>').join('') + '</div>';
   }
   function setupHtml() {
     const n = build().length;
     const lvOpts = [['plan', L('學習計畫的等級', 'Plan levels')]].concat(['n5', 'n4', 'n3', 'n2', 'n1'].map(l => [l, l.toUpperCase()]));
     return '<div class="vl-wrap">'
-      + '<div class="vl-top"><span class="tt">🎧 ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
+      + '<div class="vl-top"><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
       + '<div style="font-size:13px;color:var(--tx2);line-height:1.6">' + L('單字→停頓→例句連續播,通勤、走路、洗碗都在背。螢幕關掉也能聽,鎖屏可切上下一個。', 'Word → pause → example sentence, on repeat. Study while commuting or doing dishes; works with the screen off, with lock-screen controls.') + '</div>'
       + '<div class="vl-sec">' + L('範圍', 'Scope') + '</div>' + seg('scope', lvOpts, opts.scope)
       + '<div class="vl-sec">' + L('播哪些', 'Which words') + '</div>' + seg('filter', [['all', L('全部', 'All')], ['weak', L('只聽沒熟的', 'Not yet mastered'), true], ['new', L('只聽沒學過的', 'Not yet learned'), true], ['due', L('只聽到期的', 'Due for review'), true]], opts.filter)
@@ -89,7 +101,7 @@
       + row(L('看得到中文', 'Show the meaning'), L('關掉就只聽日文,自己想意思', 'Off = Japanese only, recall the meaning yourself'), sw('showMeaning', opts.showMeaning))
       + row(L('全部播完後重頭循環', 'Loop when finished'), '', sw('loop', opts.loop))
       + '<div class="vl-row"><div>' + L('停頓', 'Pause') + '<small>' + L('單字與例句之間留幾秒想意思', 'Seconds to recall the meaning') + '</small></div>' + seg('gap', [['0.8', '0.8s'], ['1.5', '1.5s'], ['3', '3s']], String(opts.gap)) + '</div>'
-      + '<button class="vl-start" onclick="VocabListen.start()" ' + (n ? '' : 'disabled') + '>▶ ' + L('開始播放', 'Start') + '（' + n + L(' 個', ' words') + '）</button>'
+      + '<button class="vl-start" onclick="VocabListen.start()" ' + (n ? '' : 'disabled') + '>' + IC.play(16) + ' ' + L('開始播放', 'Start') + '（' + n + L(' 個', ' words') + '）</button>'
       + (!premium() ? '<div class="vl-up">' + L('免費版:隨機播放、一次 ' + FREE_MAX + ' 個。', 'Free: shuffle only, ' + FREE_MAX + ' words per session.') + ' <a href="#" onclick="event.preventDefault();ToolQuota.showPaywall(\'listen\')">' + L('升級 Premium 解鎖整個單字集、篩選與照順序播', 'Upgrade for whole sets, filters and in-order playback') + '</a></div>' : '')
       + '</div>';
     function row(t, d, ctl) { return '<div class="vl-row"><div>' + t + (d ? '<small>' + d + '</small>' : '') + '</div>' + ctl + '</div>'; }
@@ -129,7 +141,7 @@
     const v = cur(); if (!v) return done();
     const ex = (opts.ex && v.ex && v.ex.j && tts(v.ex.j)) ? v.ex : null;
     m.innerHTML = '<div class="vl-wrap">'
-      + '<div class="vl-top"><button class="vl-x" onclick="VocabListen.back()" aria-label="back">‹</button><span class="tt">🎧 ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
+      + '<div class="vl-top"><button class="vl-x" onclick="VocabListen.back()" aria-label="back">‹</button><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
       + '<div class="vl-card" onclick="VocabListen.toggleMeaning()">'
       + '<div class="vl-lv">' + v.level.toUpperCase() + (v.c ? '・' + esc(v.c) : '') + '</div>'
       + '<div class="vl-w">' + esc(v.w) + ((root.StudyPlan && StudyPlan.pitchMark) ? StudyPlan.pitchMark(v) : '') + '</div>' + (v.r && v.r !== v.w ? '<div class="vl-r">' + esc(v.r) + '</div>' : '')
@@ -137,12 +149,12 @@
       + (ex ? '<div class="vl-ex" id="vlEx"><div>' + esc(ex.j) + '</div><div class="z' + (opts.showMeaning ? '' : ' hid') + '">' + esc(C(ex.z || '')) + '</div></div>' : '')
       + '</div>'
       + '<div class="vl-prog"><span>' + (idx + 1) + ' / ' + list.length + '</span><span>' + speed().toFixed(2).replace(/0$/, '') + '×</span></div><div class="vl-bar"><i style="width:' + Math.round((idx + 1) / list.length * 100) + '%"></i></div>'
-      + '<div class="vl-ctl"><button onclick="VocabListen.prev()" aria-label="prev">⏮</button><button class="main" id="vlPP" onclick="VocabListen.toggle()" aria-label="play/pause">' + (playing ? '⏸' : '▶') + '</button><button onclick="VocabListen.next()" aria-label="next">⏭</button></div>'
+      + '<div class="vl-ctl"><button onclick="VocabListen.prev()" aria-label="prev">' + IC.prev(22) + '</button><button class="main" id="vlPP" onclick="VocabListen.toggle()" aria-label="play/pause">' + (playing ? IC.pause(30) : IC.play(30)) + '</button><button onclick="VocabListen.next()" aria-label="next">' + IC.next(22) + '</button></div>'
       + '<div class="vl-mini">'
       + '<button type="button" class="' + (opts.showMeaning ? 'on' : '') + '" onclick="VocabListen.opt2(\'showMeaning\')">' + L('中文', 'Meaning') + '</button>'
       + '<button type="button" class="' + (opts.ex ? 'on' : '') + '" onclick="VocabListen.opt2(\'ex\')">' + L('例句', 'Example') + '</button>'
       + '<button type="button" class="' + (opts.loop ? 'on' : '') + '" onclick="VocabListen.opt2(\'loop\')">' + L('循環', 'Loop') + '</button>'
-      + '<button type="button" onclick="VocabListen.mark()">★ ' + L('收藏', 'Save') + '</button>'
+      + '<button type="button" onclick="VocabListen.mark()">' + IC.star() + ' ' + L('收藏', 'Save') + '</button>'
       + '</div>'
       + '</div>';
     msMeta(v);
@@ -196,13 +208,13 @@
   }
   function stop() { playing = false; clearTimer(); try { if (au) { au.pause(); au.src = ''; } } catch (e) {} msState('none'); }
   function back() { stop(); render(); }
-  function renderPP() { const b = document.getElementById('vlPP'); if (b) b.textContent = playing ? '⏸' : '▶'; }
+  function renderPP() { const b = document.getElementById('vlPP'); if (b) b.innerHTML = playing ? IC.pause(30) : IC.play(30); }
   function done() {
     stop(); releaseWake();
     const m = mask(); if (!m) return;
-    m.innerHTML = '<div class="vl-wrap"><div class="vl-top"><span class="tt">🎧 ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
-      + '<div class="vl-done"><img src="images/mascot/tanuki-p06.png" alt=""><h3>' + L('聽完了 🎉', 'All done 🎉') + '</h3><div style="color:var(--tx2)">' + L('這一輪 ' + list.length + ' 個單字', list.length + ' words this round') + '</div>'
-      + '<button class="vl-start" onclick="VocabListen.start()">▶ ' + L('再聽一輪', 'Play again') + '</button><button class="vl-start" style="background:var(--bg3);color:var(--tx);border:1px solid var(--bd)" onclick="VocabListen.back()">' + L('調整設定', 'Change settings') + '</button></div></div>';
+    m.innerHTML = '<div class="vl-wrap"><div class="vl-top"><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
+      + '<div class="vl-done"><img src="images/mascot/tanuki-p06.png" alt=""><h3>' + L('聽完了', 'All done') + '</h3><div style="color:var(--tx2)">' + L('這一輪 ' + list.length + ' 個單字', list.length + ' words this round') + '</div>'
+      + '<button class="vl-start" onclick="VocabListen.start()">' + IC.play(16) + ' ' + L('再聽一輪', 'Play again') + '</button><button class="vl-start" style="background:var(--bg3);color:var(--tx);border:1px solid var(--bd)" onclick="VocabListen.back()">' + L('調整設定', 'Change settings') + '</button></div></div>';
     try { if (typeof track === 'function') track('listen_done', { n: list.length }); } catch (e) {}
   }
 
