@@ -199,6 +199,20 @@
             { w: km.w, r: km.r, m: km.src === 'unknown' ? '' : km.m, c: km.c, f: '', u: km.src === 'unknown' });
           i = km.end; continue;
         }
+        // お/ご 開頭的整詞(お姉さん/お兄さん/お金/ご飯):以前從假名「お」直接跳過,只拿後面的漢字單獨查,
+        // お姉さん 被標成 あね、お兄さん 標成 あに(2026-11-29 改跟讀視窗時抓到)。字典有整詞就用整詞的讀音。
+        if ((text[i] === 'お' || text[i] === 'ご') && isKanji(text[i + 1] || '')) {
+          var hm = null;
+          for (var hl = Math.min(12, text.length - i); hl >= 2; hl--) {
+            var hs = text.substr(i, hl), hr = dc.READ[hs];
+            if (hr && hr.charAt(0) === text[i]) { hm = { sub: hs, reading: hr, entry: dc.ENTRY[hs] || null }; break; }
+          }
+          if (hm) {
+            var hin = escapeHtml(text[i]) + rubyOf(hm.sub.slice(1), hm.reading.slice(1));
+            out += (hm.entry && hm.entry.m) ? tapSpan(hin, { w: hm.sub, r: hm.entry.r, m: hm.entry.m, c: hm.entry.c, f: '' }) : hin;
+            i += hm.sub.length; continue;
+          }
+        }
         out += escapeHtml(text[i]); i++; continue;
       }
       if (text[i] === '数' && /[かヶヵ]/.test(text[i + 1] || '')) {   // 数か月/数ヶ国 → すう(非かず)

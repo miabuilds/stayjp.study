@@ -8,6 +8,9 @@
 <meta name="description" content="JLPT N5–N1 專業刷題:漢字讀音、文脈規定、文法形式,照真題題型出題,每題附完整詳解(為什麼對、錯的選項錯在哪)。含錯題本重刷。">
 <link rel="canonical" href="https://stayjp.study/jlpt-drill.html">
 <script>try{var _th=localStorage.getItem('theme');if(_th)document.documentElement.setAttribute('data-theme',_th);var _tq=/[?&]tactile=([01])/.exec(location.search);if(_tq)localStorage.setItem('ui_tactile',_tq[1]);if(localStorage.getItem('ui_tactile')==='1')document.documentElement.classList.add('tactile');}catch(e){}</script>
+<script>/* 新版首頁要不要開,在畫面出來前就決定(免得先閃舊版再換):?ui=1 舊版、?ui=2 新版;沒指定時中文/英文介面用新版 */
+try{(function(){var m=new URLSearchParams(location.search).get('ui');if(m==='1'||m==='2')localStorage.setItem('jd_ui',m);var p=localStorage.getItem('jd_ui');var lg=localStorage.getItem('ui_lang')||'zh-TW';if(p==='2'||(p!=='1'&&/^(zh|en)/i.test(lg)))document.documentElement.classList.add('jd2');})();}catch(e){}</script>
+<style>html.jd2 #home .hero h1,html.jd2 #home .hero .lead,html.jd2 #wrongBtn,html.jd2 #recBtn,html.jd2 #examOpenBtn{display:none!important}html.jd2 #home .hero{min-height:214px}</style>
 <style>
   :root{ --bg:#F6F4EF;--bg2:#FFFFFF;--bg3:#EFECE5;--tx:#2C2C2C;--tx2:#6B6B6B;--tx3:#9A9A9A;--ac:#C6553B;--ac2:#D4654A;--bd:#E7E3DC;--ok:#15803d;--bad:#c2410c;--soft:#C6553B14;--serif:"Noto Serif TC","Songti TC",serif; }
   @media (prefers-color-scheme:dark){ :root:not([data-theme=light]){ --bg:#161615;--bg2:#211F1D;--bg3:#2A2724;--tx:#EDEBE7;--tx2:#A7A29B;--tx3:#6E6A64;--ac:#E8734A;--ac2:#E8734A;--bd:#332F2B;--ok:#4ade80;--bad:#fb923c;--soft:#E8734A1c; }}
@@ -131,6 +134,7 @@
 <script src="accent.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WP4D34LE3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-2WP4D34LE3',{'app_platform':(window.STAYJP_NATIVE&&window.STAYJP_NATIVE.isNativeApp)?'app':'web'});</script>
+<script src="ui-modal.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -880,10 +884,10 @@ function examAnswer(i){
   node.ans = i;
   examNext();   // 依 flow 前進(最後一題→交卷)
 }
-function confirmQuitExam(){
+async function confirmQuitExam(){
   if(!EX) return;
   const un = EX.qs.filter(x=>x.ans===null).length;
-  if(un>0 && !confirm(enOr('還有 '+un+' 題未作答,未答以 0 分計。確定交卷?','You still have '+un+' unanswered questions — they count as 0. Submit now?'))) return;
+  if(un>0 && !(await AppUI.confirm(enOr('還有 '+un+' 題未作答,未答以 0 分計。確定交卷?','You still have '+un+' unanswered questions — they count as 0. Submit now?')))) return;
   finishExam(false);
 }
 function finishExam(timeout){
@@ -1050,5 +1054,7 @@ renderHome();
 <script defer src="newbie-offer.js"></script>
 <script defer src="acq.js"></script>
 <script defer src="promo-banner.js"></script>
+<script src="hub-guide-pill.js?v=1"></script>
+<script src="jlpt-drill-v2.js?v=2"></script>
 </body>
 </html>
