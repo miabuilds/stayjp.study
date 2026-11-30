@@ -133,11 +133,16 @@ const Stats = (() => {
     .pf2 .st-title>i:first-child svg{vertical-align:0;display:block}
     .pf2 .st-empty{font-size:14px;line-height:1.7;padding:6px 0 4px}
     .pf2 .st-prog:last-child{margin-bottom:2px}
+    .st-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;font:inherit;font-size:13.5px;font-weight:700;color:var(--tx2);background:var(--bg3);border:0;border-radius:12px;padding:11px;cursor:pointer}
+    .st-more span{font-size:11px;opacity:.7}
+    .st-list{margin-top:12px}
+    .st-list .st-weak-item{padding:10px 0;gap:8px}
+    .st-list .st-weak-item:last-child{border-bottom:0}
     .pf2 .pf-set{border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd)}
     </style>`;
     h += '<div class="stat-tabs">';
     h += `<button class="stat-tab on" data-tab="stats" onclick="Stats.switchTab('stats')"><i data-ic=chart></i> 學習統計</button>`;
-    h += `<button class="stat-tab" data-tab="collection" onclick="Stats.switchTab('collection')"><i data-ic=book></i> 我的詞庫${nbCnt+wqCnt?`<em>${nbCnt+wqCnt}</em>`:''}</button>`;
+    h += `<button class="stat-tab" data-tab="collection" onclick="Stats.switchTab('collection')"><i data-ic=book></i> 我的詞庫</button>`;
     h += `<button class="stat-tab" data-tab="settings" onclick="Stats.switchTab('settings')"><i data-ic=settings></i> 設定</button>`;
     h += '</div>';
     h += '<div id="statContent">';
@@ -235,6 +240,20 @@ const Stats = (() => {
     } catch (e) {}
   }
   // 我的詞庫 = 生詞本 + 不熟單字 + 錯題回顧
+  // 2026-11-30 Mia:詞庫不要一進來就把字全攤開(又長又亂、框裡面還要再滑一層)→ 三區預設收起,點「看全部」才展開;
+  // 展開後不再用固定高度的內捲框,直接跟著整頁滑。開合只記在記憶體。
+  const _colOpen = { nb: false, weak: false, wq: false };
+  function _reCol() {
+    const c = document.getElementById('statContent'); if (!c) return;
+    const y = window.scrollY;
+    c.innerHTML = buildCollectionCombined();
+    try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, y); } catch (e2) {} }
+  }
+  function toggleCol(k) { _colOpen[k] = !_colOpen[k]; _reCol(); }
+  function _colBtn(k, n) {
+    const open = _colOpen[k];
+    return `<button type="button" class="st-more" onclick="Stats.toggleCol('${k}')">${open ? _en2('收起', 'Hide') : _en2('看全部 ' + n + ' 個', 'Show all ' + n)}<span>${open ? '▴' : '▾'}</span></button>`;
+  }
   function buildCollectionCombined() {
     return buildNotebook() + buildWeakWords() + buildWrongQuestions();
   }
@@ -333,7 +352,7 @@ const Stats = (() => {
     let nb = getNotebook();
     nb = nb.filter(x => !(x.w === w && x.lv === lv));
     saveNotebook(nb);
-    switchTab('collection');
+    _reCol();
   }
 
   function buildNotebook() {
@@ -342,7 +361,13 @@ const Stats = (() => {
     if (!nb.length) {
       h += `<div class="st-empty">${t('notebook_empty').replace(/\n/g, '<br>')}</div>`;
     } else {
-      h += '<div style="max-height:350px;overflow-y:auto">';
+      h += '<div style="display:flex;gap:8px;margin-bottom:12px">';
+      h += `<button class="qstart" style="flex:1;margin-top:0" onclick="Stats.quizNotebook()">${t('notebook_quiz')}</button>`;
+      h += `<button class="qclose" style="flex:1;margin-top:0" onclick="Stats.reviewNotebook()">${t('notebook_review')}</button>`;
+      h += '</div>';
+      h += _colBtn('nb', nb.length);
+      if (_colOpen.nb) {
+      h += '<div class="st-list">';
       nb.forEach(w => {
         h += '<div class="st-weak-item">';
         h += '<span class="st-weak-word">' + w.w + '</span>';
@@ -353,10 +378,7 @@ const Stats = (() => {
         h += '</div>';
       });
       h += '</div>';
-      h += '<div style="display:flex;gap:8px;margin-top:12px">';
-      h += `<button class="qstart" style="flex:1" onclick="Stats.quizNotebook()">${t('notebook_quiz')}</button>`;
-      h += `<button class="qclose" style="flex:1" onclick="Stats.reviewNotebook()">${t('notebook_review')}</button>`;
-      h += '</div>';
+      }
     }
     h += '</div>';
     return h;
@@ -539,7 +561,12 @@ const Stats = (() => {
     }
 
     let h = `<div class="st-section"><div class="st-title"><i data-ic=bolt></i> ${t('weak_title')} <span style="font-weight:400;font-size:12px;color:#64748B">${t('weak_subtitle')}</span></div>`;
-    h += '<div class="st-weak-list">';
+    if (weak.length > 0) {
+      h += `<button class="qstart" style="margin:0 0 12px" onclick="Stats.quizWeak()">${t('weak_quiz', { n: Math.min(weak.length, 20) })}</button>`;
+    }
+    h += _colBtn('weak', top20.length);
+    if (_colOpen.weak) {
+    h += '<div class="st-list">';
     top20.forEach(w => {
       const rateColor = w.rate < 40 ? '#dc2626' : '#ca8a04';
       h += '<div class="st-weak-item">' +
@@ -550,9 +577,6 @@ const Stats = (() => {
         '<span class="st-weak-lv">' + w.level.toUpperCase() + '</span></div>';
     });
     h += '</div>';
-
-    if (weak.length > 0) {
-      h += `<button class="qstart" style="margin-top:12px" onclick="Stats.quizWeak()">${t('weak_quiz', { n: Math.min(weak.length, 20) })}</button>`;
     }
     h += '</div>';
     return h;
@@ -853,12 +877,12 @@ const Stats = (() => {
   function removeWrongQuestion(mode, id) {
     const arr = getWrongQuestions().filter(x => !(x.mode === mode && x.id === id));
     saveWrongQuestions(arr);
-    switchTab('collection');
+    _reCol();
   }
 
   // 錯題回顧可依題型篩選(用戶 2026-11-15:錯題複習可以選題型嗎?)。清單跟重考都只看選中的題型
   let _wqFilter = 'all';
-  function setWrongFilter(m) { _wqFilter = m || 'all'; switchTab('collection'); }
+  function setWrongFilter(m) { _wqFilter = m || 'all'; _reCol(); }
   function _wqFiltered(all) { return _wqFilter === 'all' ? all : all.filter(x => x.mode === _wqFilter); }
   function buildWrongQuestions() {
     const all = getWrongQuestions().slice().sort((a,b) => (b.ts||0) - (a.ts||0));
@@ -879,7 +903,12 @@ const Stats = (() => {
     } else {
       const modeLbl = { listening: '<i data-ic=headphones></i> 聽力', reading: '<i data-ic=book></i> 閱讀', mock: '<i data-ic=edit></i> 模考', basics: '<i data-ic=grid></i> 基礎詞' };
       const modeColor = { listening: '#2563EB', reading: '#16a34a', mock: '#9333EA' };
-      h += '<div style="max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">';
+      h += `<div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="qstart" style="flex:1;margin-top:0" onclick="Stats.quizWrongQuestions()"><i data-ic=refresh></i> ${_wqFilter === 'all' ? '重考全部' : '重考這類'} (${arr.length})</button>
+      </div>`;
+      h += _colBtn('wq', arr.length);
+      if (_colOpen.wq) {
+      h += '<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">';
       arr.forEach(w => {
         const lbl = modeLbl[w.mode] || w.mode;
         const col = modeColor[w.mode] || 'var(--ac)';
@@ -907,10 +936,8 @@ const Stats = (() => {
         </div>`;
       });
       h += '</div>';
-      h += `<div style="display:flex;gap:8px;margin-top:12px">
-        <button class="qstart" style="flex:1" onclick="Stats.quizWrongQuestions()"><i data-ic=refresh></i> ${_wqFilter === 'all' ? '重考全部' : '重考這類'} (${arr.length})</button>
-      </div>`;
-      h += `<div style="margin-top:10px;font-size:11px;color:var(--tx3)">提示：聽力/閱讀/模考/基礎詞小課非單字題答錯會自動加入這裡。單字答錯仍會進「生詞本」。</div>`;
+      }
+      h += `<div style="margin-top:12px;font-size:11px;color:var(--tx3)">提示：聽力/閱讀/模考/基礎詞小課非單字題答錯會自動加入這裡。單字答錯仍會進「生詞本」。</div>`;
     }
     h += '</div>';
     return h;
@@ -1060,6 +1087,6 @@ const Stats = (() => {
     _renderFL();
   }
 
-  return { open, openProfile, openExam, _wtHow, _wtClose, close, switchTab, _setFont, _setFab, _setTheme, _setLevel, _setExam, _setReminder, _clearReminder, _toggleQh, quizWeak, retryWrong, _answerWeak, addToNotebook, removeFromNotebook, quizNotebook, reviewNotebook, addWrongQuestion, getWrongQuestions, removeWrongQuestion, setWrongFilter, quizWrongQuestions, _wqAnswer, _wqNext, _wqRemoveAndNext, quizFavListening, _flReplay, _flAnswer, _flNext };
+  return { toggleCol, open, openProfile, openExam, _wtHow, _wtClose, close, switchTab, _setFont, _setFab, _setTheme, _setLevel, _setExam, _setReminder, _clearReminder, _toggleQh, quizWeak, retryWrong, _answerWeak, addToNotebook, removeFromNotebook, quizNotebook, reviewNotebook, addWrongQuestion, getWrongQuestions, removeWrongQuestion, setWrongFilter, quizWrongQuestions, _wqAnswer, _wqNext, _wqRemoveAndNext, quizFavListening, _flReplay, _flAnswer, _flNext };
 })();
 try { window.Stats = Stats; } catch (e) {}
