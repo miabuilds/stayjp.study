@@ -1,6 +1,6 @@
 // hub-guide.js — 引導版首頁「今天的三步」(2026-11-29 demo,Mia:功能太多太複雜,照 BirdSpeak 引導版的做法)
 // 開關:面板模式 ui_hub='guide'(app.html _hubMode);網址 ?ui=2 開、?ui=1 換回原本的面板。demo 階段沒有任何人預設看到。
-// 首頁只留一條路:① 複習到期的字 → ② 今天的關卡 → ③ 刷 5 題 JLPT;三步做完才亮「加碼」。
+// 首頁只留一條路:① 今天的關卡 → ② 複習到期的字 → ③ 刷 5 題 JLPT;三步做完才亮「加碼」。
 // 其他功能全部搬到「探索」(底部第二顆),每個功能一句話說它幹嘛;探索最下面可以換回舊版面板、重看改版說明。
 // 完成判定全部讀既有資料,不另外記進度:
 //   複習 = 到期數 0,或今天在流程裡複習完一輪(hg_flow.rv);關卡 = Path.todayCount ≥ 1;刷題 = jd_rec 裡 last=今天 的題數 ≥ 5。
@@ -66,7 +66,7 @@ const HubGuide = (() => {
         : jn > 0 ? L('做了 ' + jn + ' / ' + JD_N + ' 題，再幾題就好', jn + ' / ' + JD_N + ' — a few more')
         : L('照真題出的題目，每題都有詳解', 'Real-format questions with explanations'),
     };
-    return [rv, pt, jd];
+    return [pt, rv, jd];   // 2026-11-30 Mia:闖關放最上面(最多人用的主線),複習排第二
   }
   function go(k) {
     flowSet({ on: 1 });
@@ -134,7 +134,7 @@ const HubGuide = (() => {
         + '<span class="hg-rt-min">' + (x.done ? L('完成', 'Done') : i === cur ? L('現在', 'Now') : L(x.min + ' 分', x.min + ' min')) + '</span>'
         + '</button></li>').join('') + '</ol>';
     const xt = (oc, ic, t, d) => '<button type="button" onclick="' + oc + '"><span class="hg-x-ic"><i data-ic=' + ic + '></i></span><span class="hg-x-tx"><b>' + t + '</b><small>' + d + '</small></span></button>';
-    const hiLv = /^n[123]$/.test((st[1] || {}).lv || '');
+    const hiLv = /^n[123]$/.test((st.find((x) => x.k === 'path') || {}).lv || '');
     const extra = z ? '' : '<div class="hg-sec">' + (all ? L('還有時間？挑一個加碼', 'Got time? Pick one') : L('三步做完再來加碼', 'Extras after the three steps')) + '</div>'
       + '<div class="hg-extra' + (all ? ' lit' : '') + '">'
       + (hiLv ? xt('Articles.open()', 'news', L('讀一篇文章', 'Read an article'), L('分級文章，點字就能查', 'Graded, tap any word'))
@@ -150,7 +150,7 @@ const HubGuide = (() => {
       + '<div class="hg-week"><div class="hg-week-h"><b>' + L('本週', 'This week') + '</b><small>' + L('今天 ' + ctx.done + ' / ' + ctx.GOAL, 'Today ' + ctx.done + ' / ' + ctx.GOAL) + '</small></div>' + weekHtml(ctx.done, ctx.GOAL)
         + '<div class="hg-week-say"><img src="images/mascot/tanuki-cheer.png" alt=""><span>' + (ctx.done >= ctx.GOAL ? L('今天的目標達成了，火點起來了！', 'Goal reached today!') : ctx.done > 0 ? L('再 ' + (ctx.GOAL - ctx.done) + ' 個就達標，今天的火就點起來了', (ctx.GOAL - ctx.done) + ' more to hit today’s goal') : L('做完第一步，今天的火就會亮起來', 'Finish step one to light today’s flame')) + '</span></div></div>'
       + extra
-      + (z ? '' : '<div class="hg-lv"><span><i data-ic=flag></i> ' + L('目前闖關：', 'Path: ') + '<b>' + ((st[1] || {}).lv || 'n5').toUpperCase() + '</b></span><button type="button" onclick="Path.openMap()">' + L('看地圖・換級數', 'Map · change level') + '</button></div>')
+      + (z ? '' : '<div class="hg-lv"><span><i data-ic=flag></i> ' + L('目前闖關：', 'Path: ') + '<b>' + ((st.find((x) => x.k === 'path') || {}).lv || 'n5').toUpperCase() + '</b></span><button type="button" onclick="Path.openMap()">' + L('看地圖・換級數', 'Map · change level') + '</button></div>')
       + '<div class="hg-sec">' + L('大家常用', 'Most used') + '</div><div class="hg-pop">'
         + POP.map((x) => '<button type="button" onclick="HubGuide.pop(\'' + x[0] + '\')"><span><i data-ic=' + x[2] + '></i></span><b>' + L(x[3], x[4]) + '</b></button>').join('')
       + '</div>'
@@ -236,7 +236,7 @@ const HubGuide = (() => {
       + '<p>' + (old ? L('以前一打開有十幾個功能，很多人說不知道該點哪個。現在首頁只留一條路，其他功能一個都沒少。', 'There used to be a dozen things on the home screen. Now there is one path — nothing was removed.')
         : L('每天打開照著做就好，大約 10 分鐘，零碎時間也做得完。', 'Just follow along each day — about 10 minutes.')) + '</p>'
       + '<ul>'
-      + row('flag', L('每天三步，照著按就好', 'Three steps a day'), L('複習到期的字 → 今天的關卡 → 刷 5 題 JLPT。按最上面那顆「開始」，做完會自己接下一步。', 'Review → today’s level → 5 JLPT questions. Tap Start and it moves you along.'))
+      + row('flag', L('每天三步，照著按就好', 'Three steps a day'), L('今天的關卡 → 複習到期的字 → 刷 5 題 JLPT。按最上面那顆「開始」，做完會自己接下一步。', 'Today’s level → review → 5 JLPT questions. Tap Start and it moves you along.'))
       + row('grid', L('其他功能都在「探索」', 'Everything else is in Explore'), L('單字、文法、AI 聊聊、YouTube 跟讀、文章…在底部第二顆「探索」，每個都寫了它是做什麼的。', 'Vocab, grammar, AI chat, YouTube, reading… second tab at the bottom.'))
       + row('check', L('進度、收藏都沒動', 'Your progress is untouched'), L('學過的字、闖關進度、單字本、連續天數全部照舊。', 'Words, levels, notebook and streak are all the same.'))
       + row('refresh', L('不習慣可以換回去', 'You can switch back'), L('到「探索」最下面按「換回舊版面板」。', 'Bottom of Explore → “Switch back to the old home”.'))
@@ -323,7 +323,7 @@ const HubGuide = (() => {
 .hg-hero { --c: var(--hg2); position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 104px; gap: 6px 10px; align-items: center; padding: 20px 18px 18px; border-radius: 24px; color: #fff;
   background: linear-gradient(140deg, rgba(var(--c),1), rgba(var(--c),.78)); box-shadow: 0 10px 26px rgba(var(--c),.28); }
 .hg-hero::before { content: ""; position: absolute; right: -40px; top: -50px; width: 190px; height: 190px; border-radius: 50%; background: rgba(255,255,255,.13); }
-.hg-hero.hg-s1 { --c: var(--hg1); } .hg-hero.hg-s3 { --c: var(--hg3); } .hg-hero.hg-sd { --c: var(--hgd); } .hg-hero.hg-s0 { --c: var(--hg2); }
+.hg-hero.hg-s2 { --c: var(--hg1); } .hg-hero.hg-s3 { --c: var(--hg3); } .hg-hero.hg-sd { --c: var(--hgd); } .hg-hero.hg-s0 { --c: var(--hg2); }
 .hg-hero-tx { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .hg-hero-tx small { font-size: 12.5px; font-weight: 700; opacity: .92; letter-spacing: .02em; }
 .hg-hero-tx b { font-size: 23px; line-height: 1.3; }

@@ -6585,7 +6585,7 @@ function toggleDetail(btn) {
 <script src="srs.js?v=3"></script>
 <script src="study-plan.js"></script>
 <script src="starter5.js?v=1"></script>
-<script src="hub-guide.js?v=1"></script>
+<script src="hub-guide.js?v=2"></script>
 <script>
 // 引導版首頁 demo 開關:?ui=2 開、?ui=1 換回原本的面板(記在 ui_hub,跟簡易/完整/自訂同一個設定)
 try { (function () { var m = new URLSearchParams(location.search).get('ui'); if (m === '2' && _hubMode() !== 'guide') { localStorage.setItem('hg_prev_mode', _hubMode()); localStorage.setItem('ui_hub', 'guide'); } else if (m === '1' && _hubMode() === 'guide') localStorage.setItem('ui_hub', localStorage.getItem('hg_prev_mode') || 'full');
