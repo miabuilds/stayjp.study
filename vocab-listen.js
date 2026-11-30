@@ -21,6 +21,8 @@
     pause: sz => _sv('<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>', 1, sz),
     prev: sz => _sv('<path d="M19 5v14l-10-7z"/><path d="M6 5v14" fill="none"/>', 1, sz),
     next: sz => _sv('<path d="M5 5v14l10-7z"/><path d="M18 5v14" fill="none"/>', 1, sz),
+    back: sz => _sv('<path d="M15 5l-7 7 7 7"/>', 0, sz || 20),
+    x: sz => _sv('<path d="M6 6l12 12M18 6L6 18"/>', 0, sz || 20),
     star: sz => _sv('<path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.7l5.9-.9z"/>', 0, sz || 15)
   };
 
@@ -65,19 +67,20 @@
     st.textContent = [
       '.vl-mask{position:fixed;inset:0;z-index:9100;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}',
       '.vl-wrap{max-width:560px;margin:0 auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px))}',
-      '.vl-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.vl-top .tt{font-weight:800;font-size:17px;flex:1}.vl-x{border:none;background:none;font-size:22px;color:var(--tx2);cursor:pointer;padding:4px 8px}',
+      '.vl-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-height:40px}.vl-top .tt{font-weight:800;font-size:17px;flex:1}.vl-top .tt{display:flex;align-items:center;gap:8px;min-width:0}.vl-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);cursor:pointer;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:transform .12s,background .12s}.vl-x:active{transform:scale(.92);background:var(--bg3)}.vl-x svg{display:block;vertical-align:0!important}',
       '.vl-sec{font-size:12px;font-weight:800;color:var(--tx2);letter-spacing:.06em;margin:14px 0 6px}',
       '.vl-seg{display:flex;flex-wrap:wrap;gap:6px}.vl-seg button{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}.vl-seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}.vl-seg button.lock{opacity:.5}',
       '.vl-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}.vl-row small{display:block;color:var(--tx3);font-size:11.5px;margin-top:2px}',
       '.vl-sw{position:relative;display:inline-block;width:44px;height:26px;flex:none}.vl-sw input{opacity:0;width:0;height:0}.vl-sw span{position:absolute;inset:0;background:var(--bd);border-radius:999px;transition:.2s}.vl-sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.vl-sw input:checked+span{background:var(--ac)}.vl-sw input:checked+span:before{transform:translateX(18px)}',
-      '.vl-start{display:block;width:100%;margin-top:18px;background:var(--ac);color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}.vl-start:disabled{opacity:.5}',
+      '.vl-start{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:18px;background:var(--ac);color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}.vl-start:disabled{opacity:.5}',
       '.vl-up{margin-top:10px;font-size:12.5px;color:var(--tx2);text-align:center;line-height:1.6}.vl-up a{color:var(--ac);font-weight:700}',
-      '.vl-card{background:var(--bg2);border:1px solid var(--bd);border-radius:20px;padding:28px 20px 22px;text-align:center;margin-top:8px;min-height:250px;display:flex;flex-direction:column;justify-content:center}',
-      '.vl-lv{font-size:12px;color:var(--tx3);font-weight:700;letter-spacing:.06em}.vl-w{font-size:40px;font-weight:900;letter-spacing:-.5px;margin-top:6px;line-height:1.2}.vl-r{font-size:17px;color:var(--tx2);margin-top:4px}.vl-m{font-size:18px;color:var(--ac);font-weight:700;margin-top:10px}.vl-m.hid{filter:blur(6px)}',
-      '.vl-ex{margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd);font-size:15px;line-height:1.7}.vl-ex .z{font-size:12.5px;color:var(--tx2)}.vl-ex.on{color:var(--ac2)}',
-      '.vl-prog{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tx2);margin:14px 2px 6px;font-variant-numeric:tabular-nums}.vl-bar{height:6px;border-radius:999px;background:var(--bd);overflow:hidden}.vl-bar i{display:block;height:100%;background:var(--ac);transition:width .3s}',
-      '.vl-ctl{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}.vl-ctl button{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);width:52px;height:52px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}.vl-ctl .main{width:72px;height:72px;background:var(--ac);border-color:var(--ac);color:#fff;font-size:28px}',
-      '.vl-mini{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}.vl-mini button{border:1px solid var(--bd);background:var(--bg2);color:var(--tx2);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer}.vl-mini button.on{color:var(--ac);border-color:var(--ac)}',
+      '.vl-card{background:var(--bg2);border:1px solid var(--bd);border-radius:24px;padding:28px 20px 22px;text-align:center;margin-top:4px;min-height:250px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 2px 14px rgba(0,0,0,.04)}',
+      '.vl-wrap.play{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}.vl-wrap.play .vl-card{flex:1 1 auto;max-height:520px}.vl-wrap.play .vl-foot{flex:none;padding-top:4px}',
+      '.vl-lv{font-size:12px;color:var(--tx3);font-weight:700;letter-spacing:.06em}.vl-w{font-size:clamp(44px,13vw,60px);font-weight:900;letter-spacing:-.5px;margin-top:8px;line-height:1.2}.vl-r{font-size:18px;color:var(--tx2);margin-top:4px}.vl-m{font-size:20px;color:var(--ac);font-weight:700;margin-top:12px}.vl-m.hid{filter:blur(6px)}',
+      '.vl-ex{margin-top:18px;padding-top:14px;border-top:1px dashed var(--bd);font-size:16px;line-height:1.7}.vl-ex .z{font-size:13.5px;color:var(--tx2)}.vl-ex.on{color:var(--ac2)}',
+      '.vl-prog{display:flex;justify-content:space-between;font-size:13px;color:var(--tx2);margin:16px 2px 8px;font-variant-numeric:tabular-nums}.vl-bar{height:6px;border-radius:999px;background:var(--bd);overflow:hidden}.vl-bar i{display:block;height:100%;background:var(--ac);transition:width .3s}',
+      '.vl-ctl{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:20px}.vl-ctl button{border:1px solid var(--bd);background:var(--bg2);color:var(--tx);width:58px;height:58px;border-radius:50%;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:transform .12s}.vl-ctl button:active{transform:scale(.93)}.vl-ctl button svg{vertical-align:0!important}.vl-ctl .main{width:80px;height:80px;background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 8px 20px rgba(var(--ac-rgb,198,85,59),.28)}',
+      '.vl-mini{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}.vl-mini button{border:1px solid var(--bd);background:var(--bg2);color:var(--tx2);border-radius:999px;padding:0 16px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.vl-mini button svg{vertical-align:0!important}.vl-mini button.on{color:var(--ac);border-color:var(--ac);background:var(--soft,rgba(var(--ac-rgb,198,85,59),.08))}',
       '.vl-done{text-align:center;padding:40px 10px}.vl-done img{width:110px}.vl-done h3{margin:10px 0 4px}',
       'body.vl-open #tutorFab,body.vl-open #tutorHint,body.vl-open #quotaBadge,body.vl-open .bt{display:none!important}'   // 播放頁全螢幕:把小狸鈕/額度小牌/回頂部收起
     ].join('\n');
@@ -90,7 +93,7 @@
     const n = build().length;
     const lvOpts = [['plan', L('學習計畫的等級', 'Plan levels')]].concat(['n5', 'n4', 'n3', 'n2', 'n1'].map(l => [l, l.toUpperCase()]));
     return '<div class="vl-wrap">'
-      + '<div class="vl-top"><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
+      + '<div class="vl-top"><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()" aria-label="close">' + IC.x() + '</button></div>'
       + '<div style="font-size:13px;color:var(--tx2);line-height:1.6">' + L('單字→停頓→例句連續播,通勤、走路、洗碗都在背。螢幕關掉也能聽,鎖屏可切上下一個。', 'Word → pause → example sentence, on repeat. Study while commuting or doing dishes; works with the screen off, with lock-screen controls.') + '</div>'
       + '<div class="vl-sec">' + L('範圍', 'Scope') + '</div>' + seg('scope', lvOpts, opts.scope)
       + '<div class="vl-sec">' + L('播哪些', 'Which words') + '</div>' + seg('filter', [['all', L('全部', 'All')], ['weak', L('只聽沒熟的', 'Not yet mastered'), true], ['new', L('只聽沒學過的', 'Not yet learned'), true], ['due', L('只聽到期的', 'Due for review'), true]], opts.filter)
@@ -140,22 +143,22 @@
     const m = mask(); if (!m) return;
     const v = cur(); if (!v) return done();
     const ex = (opts.ex && v.ex && v.ex.j && tts(v.ex.j)) ? v.ex : null;
-    m.innerHTML = '<div class="vl-wrap">'
-      + '<div class="vl-top"><button class="vl-x" onclick="VocabListen.back()" aria-label="back">‹</button><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
+    m.innerHTML = '<div class="vl-wrap play">'
+      + '<div class="vl-top"><button class="vl-x" onclick="VocabListen.back()" aria-label="back">' + IC.back() + '</button><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()" aria-label="close">' + IC.x() + '</button></div>'
       + '<div class="vl-card" onclick="VocabListen.toggleMeaning()">'
       + '<div class="vl-lv">' + v.level.toUpperCase() + (v.c ? '・' + esc(v.c) : '') + '</div>'
       + '<div class="vl-w">' + esc(v.w) + ((root.StudyPlan && StudyPlan.pitchMark) ? StudyPlan.pitchMark(v) : '') + '</div>' + (v.r && v.r !== v.w ? '<div class="vl-r">' + esc(v.r) + '</div>' : '')
       + '<div class="vl-m' + (opts.showMeaning ? '' : ' hid') + '" id="vlM">' + esc(C(v.m || '')) + '</div>'
       + (ex ? '<div class="vl-ex" id="vlEx"><div>' + esc(ex.j) + '</div><div class="z' + (opts.showMeaning ? '' : ' hid') + '">' + esc(C(ex.z || '')) + '</div></div>' : '')
       + '</div>'
-      + '<div class="vl-prog"><span>' + (idx + 1) + ' / ' + list.length + '</span><span>' + speed().toFixed(2).replace(/0$/, '') + '×</span></div><div class="vl-bar"><i style="width:' + Math.round((idx + 1) / list.length * 100) + '%"></i></div>'
+      + '<div class="vl-foot"><div class="vl-prog"><span>' + (idx + 1) + ' / ' + list.length + '</span><span>' + speed().toFixed(2).replace(/0$/, '') + '×</span></div><div class="vl-bar"><i style="width:' + Math.round((idx + 1) / list.length * 100) + '%"></i></div>'
       + '<div class="vl-ctl"><button onclick="VocabListen.prev()" aria-label="prev">' + IC.prev(22) + '</button><button class="main" id="vlPP" onclick="VocabListen.toggle()" aria-label="play/pause">' + (playing ? IC.pause(30) : IC.play(30)) + '</button><button onclick="VocabListen.next()" aria-label="next">' + IC.next(22) + '</button></div>'
       + '<div class="vl-mini">'
       + '<button type="button" class="' + (opts.showMeaning ? 'on' : '') + '" onclick="VocabListen.opt2(\'showMeaning\')">' + L('中文', 'Meaning') + '</button>'
       + '<button type="button" class="' + (opts.ex ? 'on' : '') + '" onclick="VocabListen.opt2(\'ex\')">' + L('例句', 'Example') + '</button>'
       + '<button type="button" class="' + (opts.loop ? 'on' : '') + '" onclick="VocabListen.opt2(\'loop\')">' + L('循環', 'Loop') + '</button>'
       + '<button type="button" onclick="VocabListen.mark()">' + IC.star() + ' ' + L('收藏', 'Save') + '</button>'
-      + '</div>'
+      + '</div></div>'
       + '</div>';
     msMeta(v);
   }
@@ -212,7 +215,7 @@
   function done() {
     stop(); releaseWake();
     const m = mask(); if (!m) return;
-    m.innerHTML = '<div class="vl-wrap"><div class="vl-top"><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()">×</button></div>'
+    m.innerHTML = '<div class="vl-wrap"><div class="vl-top"><span class="tt">' + IC.head(20) + ' ' + L('用聽的背單字', 'Listen & learn') + '</span><button class="vl-x" onclick="VocabListen.close()" aria-label="close">' + IC.x() + '</button></div>'
       + '<div class="vl-done"><img src="images/mascot/tanuki-p06.png" alt=""><h3>' + L('聽完了', 'All done') + '</h3><div style="color:var(--tx2)">' + L('這一輪 ' + list.length + ' 個單字', list.length + ' words this round') + '</div>'
       + '<button class="vl-start" onclick="VocabListen.start()">' + IC.play(16) + ' ' + L('再聽一輪', 'Play again') + '</button><button class="vl-start" style="background:var(--bg3);color:var(--tx);border:1px solid var(--bd)" onclick="VocabListen.back()">' + L('調整設定', 'Change settings') + '</button></div></div>';
     try { if (typeof track === 'function') track('listen_done', { n: list.length }); } catch (e) {}
