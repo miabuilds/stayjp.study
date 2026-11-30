@@ -276,8 +276,22 @@ const HubGuide = (() => {
   }
 
   // ── 進出 ──
+  // 這支現在比 path.js / study-plan.js 早載入(免得首頁先閃一下舊面板再換)。
+  // 那兩支還沒到之前步驟算不出來 → 先畫同一個版面的佔位,到齊馬上換成真的。
+  let waitT = 0;
+  function ready() { return !!(window.Path && window.StudyPlan); }
+  function skeleton(mn, ctx) {
+    mn._hubHtml = ''; sigLast = '';
+    if (!mn.querySelector('.hg-skel')) mn.innerHTML = '<div class="hub hg"><div class="hg-top"><h2>' + ctx.greet + '</h2></div>'
+      + '<div class="hg-skel hg-skel-hero"></div><div class="hg-skel"></div><div class="hg-skel"></div><div class="hg-skel"></div></div>';
+    clearInterval(waitT);
+    let n = 0;
+    waitT = setInterval(() => { if (ready() || ++n > 100) { clearInterval(waitT); try { if (typeof inHub === 'undefined' || inHub) renderHub(); } catch (e) {} } }, 100);
+  }
   function render(mn, ctx) {
     ensureCss();
+    syncNav();
+    if (!ready()) { skeleton(mn, ctx); return; }
     const sig = [view, today(), ctx.streak, ctx.done, ctx.GOAL, ctx.greet, zero() ? 'z' : JSON.stringify(steps().map((x) => [x.done, x.t, x.s])),
       (window.Starter5 && Starter5.sig) ? Starter5.sig() : '', (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : ''].join('|');
     syncNav();
@@ -368,6 +382,9 @@ const HubGuide = (() => {
 .hg-lv { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding: 12px 15px; border-radius: 14px; background: var(--bg3); font-size: 13.5px; color: var(--tx2); }
 .hg-lv b { color: var(--tx); }
 .hg-lv button { flex: none; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--bd); background: var(--bg2); color: var(--tx); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.hg-skel { height: 76px; margin-top: 12px; border-radius: 18px; background: var(--bg3); opacity: .7; animation: hgSk 1.1s ease-in-out infinite alternate; }
+.hg-skel-hero { height: 214px; border-radius: 24px; margin-top: 0; }
+@keyframes hgSk { from { opacity: .45; } to { opacity: .8; } }
 .hg-pop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .hg-pop button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 4px 13px; border-radius: 16px; border: 1px solid var(--bd); background: var(--bg2); color: var(--tx); font: inherit; cursor: pointer; min-width: 0; }
 .hg-pop span { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(var(--ac-rgb),.12); color: var(--ac); font-size: 18px; }
@@ -413,3 +430,23 @@ const HubGuide = (() => {
   return { on, render, steps, go, next, afterHtml, after, pop, explore, home, skipZero, off, intro, introClose, syncNav, flowOn, jdToday, JD_N };
 })();
 if (typeof window !== 'undefined') window.HubGuide = HubGuide;
+// 開關要在首頁第一次畫之前就定好(所以放這裡,不放頁尾):
+//   ?ui=2 開、?ui=1 換回原本的面板;中文/英文介面每個瀏覽器自動換成引導版一次(2026-11-30 正式上線),
+//   之後自己換回舊版就不再動。韓/越/印/泰的新字串還沒翻譯,先維持原本的面板。
+(function () {
+  try {
+    var g = function (k) { return localStorage.getItem(k); };
+    var cur = function () { var v = g('ui_hub'); if (v) return v; if (g('ui_simple') === '1') return 'simple'; return g('hub_default') || ''; };
+    var toGuide = function () { if (cur() !== 'guide') { var c = cur(); if (c) localStorage.setItem('hg_prev_mode', c); localStorage.setItem('ui_hub', 'guide'); } };
+    var m = new URLSearchParams(location.search).get('ui');
+    if (m === '2') toGuide();
+    else if (m === '1') { if (cur() === 'guide') localStorage.setItem('ui_hub', g('hg_prev_mode') || 'full'); }
+    else if (!g('hg_def')) {
+      var lg = (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : (g('ui_lang') || 'zh-TW');
+      if (/^(zh|en)/i.test(lg)) {
+        toGuide(); localStorage.setItem('hg_def', '1');
+        setTimeout(function () { try { track('guide_default', { from: g('hg_prev_mode') || '' }); } catch (e) {} }, 3000);
+      }
+    }
+  } catch (e) {}
+})();

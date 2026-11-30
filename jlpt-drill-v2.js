@@ -2,18 +2,8 @@
 // 首頁新版面(主卡、四科分色、工具列);開關規則見下面。
 // 只重畫首頁(#home 的主卡、四科、工具列),做題/結果/模擬試験完全沒動,資料也都讀原本的。
 (function () {
-  // 2026-11-30 正式上線:中文/英文介面預設新版;韓/越/印/泰的新字串還沒翻譯,先維持原本的樣子。
-  // ?ui=1 換回舊版(記在 jd_ui)、?ui=2 強制新版。
-  try {
-    var m = new URLSearchParams(location.search).get('ui');
-    if (m === '2' || m === '1') localStorage.setItem('jd_ui', m);
-    var pref = localStorage.getItem('jd_ui');
-    if (pref === '1') return;
-    if (pref !== '2') {
-      var lg = (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : 'zh-TW';
-      if (!/^(zh|en)/i.test(lg)) return;
-    }
-  } catch (e) { return; }
+  // 開不開由 jlpt-drill.html <head> 裡那段決定(畫面出來前就定好,html 上有 jd2 才動)。
+  if (!document.documentElement.classList.contains('jd2')) return;
   if (typeof renderHome !== 'function') return;
 
   var HUE = { vocab: 12, gram: 205, read: 152, listen: 36 };
@@ -24,8 +14,8 @@
     if (document.getElementById('jd2Css')) return;
     var s = document.createElement('style'); s.id = 'jd2Css';
     s.textContent = [
-      'body.jd2 #home .hero{padding:14px 0 0}',
-      'body.jd2 #wrongBtn,body.jd2 #recBtn,body.jd2 #examOpenBtn{display:none!important}',
+      'html.jd2 #home .hero{padding:14px 0 0}',
+      
       '.j2-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:20px 18px 18px;border-radius:22px;color:#fff;background:linear-gradient(135deg,hsl(238 46% 58%),hsl(256 48% 52%));box-shadow:0 10px 26px hsl(245 45% 50%/.25)}',
       '.j2-hero::before{content:"";position:absolute;right:-50px;top:-60px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.12)}',
       '.j2-tx{position:relative;min-width:0;display:flex;flex-direction:column;gap:6px}',

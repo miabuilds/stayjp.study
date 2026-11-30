@@ -2242,6 +2242,7 @@ window.addEventListener('load', function () { setTimeout(window.ensureTTS, 300);
 <script src="translate-layer.js"></script>
 
 <!-- Firebase SDK -->
+<script src="hub-guide.js?v=3"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -6585,21 +6586,6 @@ function toggleDetail(btn) {
 <script src="srs.js?v=3"></script>
 <script src="study-plan.js"></script>
 <script src="starter5.js?v=1"></script>
-<script src="hub-guide.js?v=2"></script>
-<script>
-// 引導版首頁 demo 開關:?ui=2 開、?ui=1 換回原本的面板(記在 ui_hub,跟簡易/完整/自訂同一個設定)
-try { (function () { var m = new URLSearchParams(location.search).get('ui'); if (m === '2' && _hubMode() !== 'guide') { localStorage.setItem('hg_prev_mode', _hubMode()); localStorage.setItem('ui_hub', 'guide'); } else if (m === '1' && _hubMode() === 'guide') localStorage.setItem('ui_hub', localStorage.getItem('hg_prev_mode') || 'full');
-  // 2026-11-30 正式上線(Mia:預設全部換):中文/英文介面的人換成引導版,每個瀏覽器只換一次;之後自己換回舊版就不再動。
-  // 韓/越/印/泰介面的新字串還沒翻譯,先維持原本的面板。
-  if (!m && window.HubGuide && !localStorage.getItem('hg_def')) {
-    var lg = (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : 'zh-TW';
-    if (/^(zh|en)/i.test(lg)) {
-      if (_hubMode() !== 'guide') { localStorage.setItem('hg_prev_mode', _hubMode()); localStorage.setItem('ui_hub', 'guide'); }
-      localStorage.setItem('hg_def', '1');
-      try { track('guide_default', { from: localStorage.getItem('hg_prev_mode') || '' }); } catch (e) {}
-    }
-  } })(); } catch (e) {}
-</script>
 <script src="focus-time.js"></script>
 <script src="path-skit.js?v=9"></script>
 <script src="path.js?v=9"></script>
