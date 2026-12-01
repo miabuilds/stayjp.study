@@ -75,6 +75,8 @@ export { invoiceAuditCron } from "./invoice-audit-cron";
 // Mia 的電子報(stayjp.study/letters):訂閱(雙重確認)/退訂/每小時照 feed.json 排寄
 export { newsletterSubscribe, newsletterConfirm, newsletterUnsub, newsletterCron, newsletterPrefs, newsletterAdmin } from "./newsletter";
 export { adminEcpayPeriodLog } from "./admin-ecpay-period-log";
+// 回饋/回報一有變動就把未處理清單推到總部後台(原本靠 GitHub 排程,常被跳過半天)
+export { hqFeedbackPush, hqReportPush } from "./hq-feedback-push";
 
 // 伺服器推播(2026-11):App 登記 Expo push token + owner 後台統計/發送(push.ts)
 export { pushRegister, adminPushStats, adminPushSend } from "./push";
