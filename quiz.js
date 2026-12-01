@@ -156,7 +156,8 @@ const Quiz = (() => {
   //   cloze  例句填空:例句把這個字挖掉,附中文翻譯,選項只給假名(給漢字的話對著翻譯看字就猜到了)
   // 例句填空只出「例句裡原封不動出現這個字」的字(動詞在例句裡變了形的先不出,挖不乾淨)
   function _plainEx(d) { return d && d.ex && d.ex.j ? String(d.ex.j).replace(/<[^>]+>/g, '') : ''; }
-  function _clozeOk(d) { const p = _plainEx(d); return !!(p && d.w && p.indexOf(d.w) >= 0 && p.length > String(d.w).length + 2); }
+  // 「他」類(招呼語、接續詞、なければならない 這種句型)不出填空:同類的字太雜,湊不出像樣的誤答,一眼就能選(2026-12-02 線上重驗時發現)
+  function _clozeOk(d) { const p = _plainEx(d); return !!(p && d.w && d.c && d.c !== '他' && p.indexOf(d.w) >= 0 && p.length > String(d.w).length + 2); }
   // 這個題型的選項是「意思」還是「字」
   function _optIsMeaning() { return quizType === 'word2meaning' || quizType === 'listen'; }
   function generate(source, distractorPool, count) {
@@ -195,9 +196,13 @@ const Quiz = (() => {
         // 2026-10-21:改用 VocabDistract(同詞性+長度相近+形近字,排除近義);沒載到才走舊的同詞性隨機
         // 例句填空:這句話裡本來就有的字不能當誤答(選了也「對」),讀音一樣的也不行(選項只顯示假名)
         const sent = quizType === 'cloze' ? _plainEx(word) : '';
-        const dp = quizType === 'cloze' ? distractorPool.filter(d => d.r !== word.r && sent.indexOf(d.w) < 0) : distractorPool;
+        const dp = quizType === 'cloze' ? distractorPool.filter(d => d.r !== word.r && sent.indexOf(d.w) < 0 && d.c && d.c !== '他') : distractorPool;
         let pool = VD ? (_optIsMeaning() ? VD.meanings(word, dp, 3) : VD.words(word, dp, 3)) : [];
         if (!pool.length) pool = rnd(dp.filter(d => diff(d) && d.c && d.c === word.c)).slice(0, 3);
+        if (pool.length < 3 && quizType === 'cloze') {   // 填空:不夠先補同詞性的,真的沒有才放別的詞性
+          const seen0 = new Set([word.w, ...pool.map(o => o.w)]);
+          pool = pool.concat(rnd(dp.filter(d => diff(d) && !seen0.has(d.w) && d.c === word.c)).slice(0, 3 - pool.length));
+        }
         if (pool.length < 3) {
           const seen = new Set([word.w, ...pool.map(o => o.w)]);
           pool = pool.concat(rnd(dp.filter(d => diff(d) && !seen.has(d.w))).slice(0, 3 - pool.length));
@@ -347,7 +352,7 @@ const Quiz = (() => {
   // 「我不會」按鈕：常駐在題目上，就算等一下用猜的猜對了，也能主動把這個字收進單字本。
   // （使用者回饋：很常「我不會但還是猜中」，答對就不會自動進單字本，需要手動標記。）
   function dunnoBtnHtml() {
-    return `<div style="text-align:center;margin:2px 0 10px"><button type="button" id="qDunno" onclick="Quiz.markUnknown()" style="font-size:12px;padding:6px 14px;border:1px solid var(--bd);border-radius:20px;background:var(--bg2);color:var(--tx2);cursor:pointer"><i data-ic=bookmark></i> 我不會，看答案</button></div>`;
+    return `<div style="text-align:center;margin:2px 0 10px"><button type="button" id="qDunno" onclick="Quiz.markUnknown()" style="font-size:12px;padding:6px 14px;border:1px solid var(--bd);border-radius:20px;background:var(--bg2);color:var(--tx2);cursor:pointer"><i data-ic=bookmark></i> ${_pk('我不會，看答案', "I don't know, show the answer")}</button></div>`;
   }
   // 「我不會」= 直接當作不會：不逼使用者猜 → 加入單字本 + SRS 記為錯 + 顯示正解 + 自動跳下一題。
   function markUnknown() {
