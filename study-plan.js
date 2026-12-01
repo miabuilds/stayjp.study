@@ -333,7 +333,7 @@
     }
     if (doneAll) {
       return '<div class="sp-card sp-done">'
-        + '<div class="sp-top"><b>' + L('今天的份完成了 🎉', 'Today\'s share is done 🎉') + '</b><span class="sp-top-r">' + modeChip() + '<button type="button" class="sp-gear" onclick="StudyPlan.openSettings()" aria-label="settings"><i data-ic=settings></i></button></span></div>'
+        + '<div class="sp-top"><b>' + L('今天的份完成了', 'Today\'s share is done') + '</b><span class="sp-top-r">' + modeChip() + '<button type="button" class="sp-gear" onclick="StudyPlan.openSettings()" aria-label="settings"><i data-ic=settings></i></button></span></div>'
         + '<div class="sp-sub">' + L('已學 ' + newToday() + ' 個新字・沒有到期的複習。想多學一點？', newToday() + ' new words learned · nothing due. Want more?') + '</div>'
         + timerHtml()
         + '<button type="button" class="sp-cta sp-cta-sub" onclick="SRS.start(null,{extraNew:10})">' + L('再學 10 個新單字', 'Learn 10 more') + '</button>'

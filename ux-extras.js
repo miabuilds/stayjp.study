@@ -24,6 +24,8 @@
     masu: 'ます形（禮貌）', te: 'て形', ta: 'た形（過去）', nai: 'ない形（否定）',
     potential: '可能形', passive: '受身形（被動）', causative: '使役形', imperative: '命令形', volitional: '意向形',
   };
+  var CSTEM = Object.create(null);
+  var STEM_NEXT = /^(さえ|ながら|たい|たく|たが|そう|やす|にく|かた|方|はじ|始|つづ|続|おわ|終|すぎ|過|なさい|つつ|ます|ません|ましょ|まし|、)/;
   function addConj(CONJ, v) {
     if (!window.Conjugate || !window.Conjugate.allForms) return;
     var mm = v.w.match(/[ぁ-ゖ]+$/);            // 送假名(詞尾的平假名)
@@ -42,6 +44,23 @@
       if (!isKanji(surface[0]) || surface === v.w) return;
       if (!CONJ[surface]) CONJ[surface] = { base: v.w, r: v.r, m: v.m || '', c: v.c || '', label: FORM_LABEL[fk], reading: fr };
     });
+    // ます形去掉ます的語幹(連用形):進めさえすれば、読みながら、食べたい… 這種後面接別的東西的寫法以前對不到。
+    // 而且「進め」同時是 進む 的命令形 → 以前被判成 進む(2026-12-01 用戶回報:手順通りに進めさえすれば 點出來是 進む)。
+    // 同一個寫法兩個動詞都有時,比對那一刻看後面接什麼:接 さえ/ながら/たい/ます… 是連用形(進める),接 ば 或句尾是 進む。
+    try {
+      var ms = forms.masu;
+      if (typeof ms === 'string' && /ます$/.test(ms)) {
+        var stemR = ms.slice(0, -2);
+        if (stemR.slice(0, readStem.length) === readStem) {
+          var sf = kanjiPart + stemR.slice(readStem.length);
+          if (sf.length >= 2 && isKanji(sf[0]) && sf !== v.w) {
+            var se = { base: v.w, r: v.r, m: v.m || '', c: v.c || '', label: 'ます形語幹（連用形）', reading: stemR };
+            // 只處理「跟別的動詞撞寫法」的情況。沒撞的連用形(通り、入り…)不全面加進字典:複合詞裡讀音常不一樣(大通り=どおり、入り口=いり),寧缺勿錯
+            if (CONJ[sf] && CONJ[sf].base !== v.w) CSTEM[sf] = se;   // 同一個寫法另一個動詞也有(進め=進む 的命令/假定)→ 另外記,看後面接什麼再決定
+          }
+        }
+      }
+    } catch (e) {}
   }
   // 高頻多音字:單獨出現(非整詞匹配)時,讀音太看語境,標了常錯(中=なか/ちゅう、下=した/お/か…)。
   // 這些字「只在被整詞匹配到時才標」,單漢字裸出現一律不標。人工精選 vocab 稽核揪出的高頻錯源。
@@ -234,7 +253,13 @@
       for (var len = Math.min(12, text.length - i); len >= 1; len--) {
         var sub = text.substr(i, len);
         if (dc.READ[sub]) { matched = { sub: sub, reading: dc.READ[sub], entry: dc.ENTRY[sub] || null, conj: null }; break; }
-        if (dc.CONJ[sub]) { matched = { sub: sub, reading: dc.CONJ[sub].reading, entry: null, conj: dc.CONJ[sub] }; break; }
+        if (dc.CONJ[sub]) {
+          var cj = dc.CONJ[sub];
+          if (CSTEM[sub] && STEM_NEXT.test(text.substr(i + sub.length, 4) || (opts && opts._next) || '')) cj = CSTEM[sub];   // 後面接連用形才會接的東西 → 另一個動詞
+          // 「合えば」「進めば」:寫法跟命令形一樣,但後面接 ば 是假定形 → 標籤別寫成命令形
+          if (cj.label === FORM_LABEL.imperative && /^ば/.test(text.substr(i + sub.length, 1) || (opts && opts._next) || '')) cj = Object.assign({}, cj, { label: '假定形（ば形）' });
+          matched = { sub: sub, reading: cj.reading, entry: null, conj: cj }; break;
+        }
       }
       // 行った/行って:行く(いく)與 行う(おこなう)的た/て形同字面,活用展開互相覆蓋,標音會亂猜
       // (用戶回饋:〜ついでに例句「取りに行った」被標成おこなった)。語境判讀:
@@ -323,8 +348,8 @@
     var off = 0;
     return segs.map(function (seg) {
       if (seg.charAt(0) === '<') return SAFE_TAG.test(seg) ? seg : escapeHtml(seg);
-      var o = opts;
-      if (full) { o = Object.assign({}, opts || {}, { _exf: exFuriShift(full, plain, off) }); }
+      var o = Object.assign({}, opts || {}, { _next: plain.substr(off + seg.length, 4) });   // 這一段後面接什麼(跨過 <em> 標籤):判斷 進め 是連用形還是命令/假定形要用
+      if (full) o._exf = exFuriShift(full, plain, off);
       off += seg.length;
       return furiganaHTML(seg, o);
     }).join('');
@@ -353,7 +378,7 @@
       '#jlkPop .jreport{display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--tx3,#9a9a9a);text-decoration:none}',
       '#jlkPop .jreport:hover{color:var(--ac,#d4654a);text-decoration:underline}',
       '#jlkPop .jact.on{background:var(--ac,#d4654a);color:#fff;border-color:var(--ac,#d4654a)}',
-      '#jlkPop{position:fixed;z-index:100000;max-width:min(300px,calc(100vw - 16px));box-sizing:border-box;overflow:hidden;background:var(--bg2,#fff);color:var(--tx,#222);border:1px solid var(--bd,#e5e5e5);border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28);padding:14px 16px;font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}',
+      '#jlkPop{position:fixed;z-index:100000;width:max-content;max-width:min(300px,calc(100vw - 16px));box-sizing:border-box;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg2,#fff);color:var(--tx,#222);border:1px solid var(--bd,#e5e5e5);border-radius:14px;box-shadow:0 12px 38px rgba(0,0,0,.28);padding:14px 16px;font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}',
       '#jlkPop .jw{font-size:21px;font-weight:700;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;color:var(--tx,#1c1c1e)}',
       '#jlkPop .jr{font-size:13px;color:var(--tx2,#8a8a8a);margin-left:7px}',
       '#jlkPop .jtags{margin:7px 0 2px}',
@@ -449,20 +474,44 @@
       + (data.x ? '<div class="jbase jcomp">' + escapeHtml(data.x) + '</div>' : '')   // 這一塊是怎麼變化來的(誘われた＝誘う＋れる(被動)＋た(過去))
       + (_nudge ? '<div class="jfreq"><i data-ic=refresh></i> 你查過這個字 ' + _ln + ' 次，收藏起來複習吧</div>'
         : (_ln >= 2 ? '<div class="jfreq jfreq-dim"><i data-ic=search></i> 查過 ' + _ln + ' 次</div>' : ''))
-      + '<div class="jacts"><button class="jact jact-spk" type="button"><i data-ic=volume></i> 發音</button><button class="jact jact-fav' + (_nudge ? ' jact-pulse' : '') + '" type="button">' + (_nudge ? '<i data-ic=star></i> 收藏複習' : '☆ 收藏') + '</button>'
+      + '<div class="jacts"><button class="jact jact-spk" type="button"><i data-ic=volume></i> 發音</button><button class="jact jact-fav' + (_nudge ? ' jact-pulse' : '') + '" type="button">' + (_nudge ? '<i data-ic=star></i> 收藏複習' : '<i data-ic=star></i> 收藏') + '</button>'
       + (data.m ? '' : '<a class="jact" href="https://cjjc.weblio.jp/content/' + encodeURIComponent(data.w) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i data-ic=book></i> 中文辭典</a><a class="jact" href="https://jisho.org/search/' + encodeURIComponent(data.w) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Jisho</a>')
-      + (window.Tutor ? '<button class="jact jact-ask" type="button" title="用法、例句、相似字差別">🦝 問小狸</button>' : '')
+      + (window.Tutor ? '<button class="jact jact-ask" type="button" title="用法、例句、相似字差別"><i data-ic=chat></i> 問小狸</button>' : '')
       + '</div>'
       + '<a class="jreport" href="' + reportHref('讀音/內容', data.w, '詞：' + data.w + '\n目前顯示讀音：' + (data.r || '') + '\n意思：' + (data.m || '')) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><i data-ic=flag></i> 這個字讀音/意思有誤?回報</a>';
     document.body.appendChild(pop);
     // 定位在被點詞附近,夾在視窗內
-    var r = anchor.getBoundingClientRect();
-    var pw = pop.offsetWidth, ph = pop.offsetHeight;
-    var left = Math.min(Math.max(8, r.left), window.innerWidth - pw - 8);
-    var top = r.bottom + 8;
-    if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
-    pop.style.left = left + 'px';
-    pop.style.top = top + 'px';
+    // 2026-12-01 用戶回報(特大字):「紅色底線的單字跳出來的小視窗被切掉、也滑不動」。三個原因一次處理:
+    //  ① 被點的字在放大(zoom)過的面板裡 → 舊版 WebKit 回報的座標是「除過 zoom」的,要乘回去才是畫面上的位置
+    //  ② iPhone 打完字收鍵盤後,畫面可能還留著位移(visualViewport.offsetTop>0),position:fixed 的東西會跑到可視範圍上面 → 用 visualViewport 算可視範圍
+    //  ③ 小視窗比可視範圍高時要能自己捲(以前 overflow:hidden,切掉就看不到)
+    var z = 1;
+    try {
+      var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;zoom:2;visibility:hidden'; document.body.appendChild(pr);
+      var legacy = pr.getBoundingClientRect().width < 15; pr.remove();
+      if (legacy) for (var n = anchor; n && n.nodeType === 1; n = n.parentElement) { var zv = parseFloat(getComputedStyle(n).zoom); if (zv && zv !== 1) z *= zv; }
+    } catch (e) { z = 1; }
+    var r0 = anchor.getBoundingClientRect();
+    var r = { left: r0.left * z, top: r0.top * z, bottom: r0.bottom * z };
+    var vv = window.visualViewport;
+    var vx = vv ? vv.offsetLeft : 0, vy = vv ? vv.offsetTop : 0, vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+    pop.style.maxHeight = Math.max(160, vh - 16) + 'px';
+    try { if (window.Icons && Icons.hydrate) Icons.hydrate(pop); } catch (e) {}   // 圖示先畫出來再量(晚一拍才畫的話寬高會變,位置就算錯)
+    var place = function () {
+      if (_pop !== pop) return;
+      var pw = pop.offsetWidth, ph = pop.offsetHeight;
+      var left = Math.min(Math.max(vx + 8, r.left), vx + vw - pw - 8);
+      var top = r.bottom + 8;
+      if (top + ph > vy + vh - 8) top = r.top - ph - 8;                    // 下面放不下 → 放到字的上面
+      top = Math.min(Math.max(vy + 8, top), Math.max(vy + 8, vy + vh - ph - 8));   // 不管怎樣都夾在可視範圍裡
+      // 靠右邊放不下時改成「貼右邊 8px」:之後內容再變寬(外語字長、圖示晚一拍畫出來)也只會往左長,不會超出畫面
+      if (r.left + pw > vx + vw - 8) { pop.style.left = 'auto'; pop.style.right = Math.max(8, window.innerWidth - (vx + vw) + 8) + 'px'; }
+      else { pop.style.right = 'auto'; pop.style.left = Math.max(vx + 8, left) + 'px'; }
+      pop.style.top = top + 'px';
+    };
+    _pop = pop; place();
+    try { requestAnimationFrame(place); setTimeout(place, 260); } catch (e) {}   // 內容換行/圖示補上後再對一次
+    try { if (window.ResizeObserver) { var ro = new ResizeObserver(function () { if (_pop === pop) place(); else ro.disconnect(); }); ro.observe(pop); } } catch (e) {}   // 寬高一變就重對(在畫出來之前)
     pop.querySelector('.jx').addEventListener('click', function (e) { e.stopPropagation(); closePop(); });
     // 🔊 發音:預錄 mp3 依「讀音→詞」順序找鍵(音檔有的以詞為鍵、有的以假名為鍵);
     // 都沒有 → 登入者用雲端 TTS 以假名讀音即時合成(字音必對);雲端不可用再退回頁面 speak()(寧可機器音也不要無聲)。
@@ -612,4 +661,16 @@
     } catch (e) { return null; }
   };
   window.showToast = showToast;
+  // iPhone:打完字收鍵盤後,頁面有時停在被鍵盤推上去的位置(整個畫面往上偏、position:fixed 的面板和小視窗被切到上面)。
+  // 輸入框失焦後把捲動位置「原地再設一次」,WebKit 就會重新對齊;位置不變,所以不影響正常捲動。
+  try {
+    document.addEventListener('focusout', function (e) {
+      var t = e.target; if (!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+      [120, 420].forEach(function (ms) { setTimeout(function () {
+        var a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;   // 只是換到另一個輸入框
+        var vv = window.visualViewport; if (vv && vv.offsetTop < 1) return;
+        try { window.scrollTo(window.scrollX, window.scrollY); } catch (x) {}
+      }, ms); });
+    }, true);
+  } catch (e) {}
 })();

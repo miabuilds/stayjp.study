@@ -386,7 +386,7 @@
     var p = $('tutorPanel'); p.style.display = 'flex'; isOpen = true; document.body.classList.add('tutor-open');
     var box = $('tutorMsgs');
     if (!box.children.length && !(opts && opts.quiet)) {   // 解析鈕直達:不放歡迎詞,畫面只留句子+解析
-      box.innerHTML = '<div class="tt-welcome">' + L('嗨,我是小狸 🦝 文法看不懂、單字怎麼用、或是自己寫的句子對不對,都可以問我。貼一句日文按「拆解」,我幫你逐詞拆給你看。', 'Hi, I\'m the tanuki tutor 🦝 Ask me about grammar, word usage, or whether your own sentence is right. Paste a Japanese sentence and tap Parse for a word-by-word breakdown.') + '</div>';
+      box.innerHTML = '<div class="tt-welcome">' + L('嗨,我是小狸。文法看不懂、單字怎麼用、或是自己寫的句子對不對,都可以問我。貼一句日文按「拆解」,我幫你逐詞拆給你看。', 'Hi, I\'m the tanuki tutor Ask me about grammar, word usage, or whether your own sentence is right. Paste a Japanese sentence and tap Parse for a word-by-word breakdown.') + '</div>';
     }
     renderCtx(); setSub();
     if (opts && opts.parse && c && c.body) {

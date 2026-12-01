@@ -54,12 +54,12 @@ const SIZES = [
   ['430x839', 'iPhone Pro Max App'], ['360x700', 'Android 小螢幕'], ['412x840', 'Android 大螢幕'],
   ['768x954', 'iPad 直'], ['1280x720', '電腦']
 ].filter(s => !ONLY || s[0] === ONLY);
-const FONT = ['', 'xlarge'];   // 文字大小:標準 / 特大
+const FONT = ['', 'large', 'xlarge'];   // 文字大小:標準 / 大 / 特大(12/1:大字體問題最多,三種都跑)
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 
 // 在頁面裡量:最上層面板裡每顆看得到的按鈕
-const MEASURE = (pageSel) => {
-  const roots = pageSel ? [document.querySelector(pageSel)].filter(Boolean) : [...document.querySelectorAll('.vl-mask, #shadowMask.on, #quizBg.show')].filter(e => getComputedStyle(e).display !== 'none');
+const MEASURE = async (pageSel) => {
+  const roots = pageSel ? [document.querySelector(pageSel)].filter(Boolean) : [...document.querySelectorAll('#auiMask, #tutorPanel, .vl-mask, #shadowMask.on, #quizBg.show')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);   // 最上層的排前面
   const root = roots[0]; if (!root) return { err: pageSel ? '找不到 ' + pageSel : '沒有面板開著' };
   const out = [];
   const W = innerWidth, H = innerHeight;
@@ -96,6 +96,26 @@ const MEASURE = (pageSel) => {
     }
     if (r.height < 32 || r.width < 32) out.push('~按鈕「' + name + '」偏小(' + Math.round(r.width) + '×' + Math.round(r.height) + ')');   // ~ 開頭=提醒,不算失敗
   }
+  // 內容被切掉又捲不了:overflow 是 hidden/clip、內容卻比框高(刻意只顯示幾行的 line-clamp / 省略號不算)
+  if (!pageSel) for (const e of root.querySelectorAll('*')) {
+    if (e.scrollHeight <= e.clientHeight + 4 || e.clientHeight < 24) continue;
+    const cs = getComputedStyle(e);
+    if (!/hidden|clip/.test(cs.overflowY) || cs.webkitLineClamp !== 'none' && cs.webkitLineClamp !== '' || cs.textOverflow === 'ellipsis' || cs.position === 'absolute' && !e.textContent.trim()) continue;
+    if (!e.textContent.trim() || e.closest('svg') || /^(IMG|SVG|RUBY|RT|BUTTON)$/i.test(e.tagName)) continue;
+    if (e.classList.contains('ps-stage') || e.closest('.ps-stage') || e === root) continue;   // 小劇場舞台是圖層,本來就裁切
+    out.push('內容被切掉又不能捲(' + (e.id ? '#' + e.id : '.' + String(e.className).split(' ')[0]) + ':內容高 ' + e.scrollHeight + ' > 框 ' + e.clientHeight + ')');
+  }
+  // 點例句裡的字跳出來的小視窗:不管字在哪、字級多大,都要整個在畫面內
+  const jl = [...root.querySelectorAll('.jlk')].filter(x => x.getBoundingClientRect().width > 0);
+  for (const t of (jl.length > 2 ? [jl[0], jl[jl.length - 1]] : jl)) {
+    t.scrollIntoView({ block: 'nearest', behavior: 'instant' }); t.click();
+    const q = document.getElementById('jlkPop');
+    if (!q) { out.push('點「' + t.textContent.slice(0, 6) + '」沒有跳出小視窗'); continue; }
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 80)));   // 等它擺好(圖示畫出來、寬度定下來)再量
+    const qr = q.getBoundingClientRect();
+    if (qr.top < -1 || qr.bottom > H + 1 || qr.left < -1 || qr.right > W + 1) out.push('單字小視窗超出畫面(top ' + Math.round(qr.top) + ' bottom ' + Math.round(qr.bottom) + ' right ' + Math.round(qr.right) + ' / ' + W + '×' + H + ')');
+    const x = q.querySelector('.jx'); if (x) x.click(); else q.remove();
+  }
   // 一排選項換行後剩一顆自己佔一整排(4+1 那種):同一個容器 ≥3 顆按鈕、最後一排只有一顆而且比別人寬很多
   const seen = new Set();
   for (const e of els) {
@@ -104,7 +124,7 @@ const MEASURE = (pageSel) => {
     const rows = {}; kids.forEach(k => { const rr = k.getBoundingClientRect(); (rows[Math.round(rr.top)] = rows[Math.round(rr.top)] || []).push(rr.width); });
     const tops = Object.keys(rows).map(Number).sort((a, b) => a - b); if (tops.length < 2) continue;
     const last = rows[tops[tops.length - 1]], first = rows[tops[0]];
-    if (last.length === 1 && first.length >= 2 && last[0] > Math.max(...first) * 1.6) out.push('一排選項換行後最後一顆自己佔一整排(「' + kids[kids.length - 1].textContent.trim().slice(0, 12) + '」)');
+    if (last.length === 1 && first.length >= 2 && last[0] > Math.max(...first) * 1.6 && last[0] >= par.getBoundingClientRect().width * 0.85) out.push('一排選項換行後最後一顆自己佔一整排(「' + kids[kids.length - 1].textContent.trim().slice(0, 12) + '」)');
   }
   return { n: els.length, out };
 };
@@ -113,6 +133,8 @@ const MEASURE = (pageSel) => {
 const reset = () => {
   Object.keys(localStorage).forEach(k => { if (/quota|tq_|tool/i.test(k)) localStorage.removeItem(k); });   // 免費額度視窗會擋住
   try { if (window.VocabListen) VocabListen.close(); } catch (e) {}
+  try { if (window.Tutor) Tutor.close(); } catch (e) {}
+  document.querySelectorAll('#auiMask, #jlkPop').forEach(e => e.remove());
   const b = document.getElementById('quizBg'); if (b) b.classList.remove('show');
   document.querySelectorAll('#shadowMask').forEach(e => e.remove());
 };
@@ -131,6 +153,12 @@ const SCREENS = [
   ['文法測驗詳解', () => { const o = document.querySelector('#quizBox .qopt'); if (o) o.click(); const s = document.querySelector('#quizBox .qstart'); if (s) s.click(); }, true],
   ['文法翻牌正面', () => { GrammarDrill.start(); const m = document.querySelector('#gdMode button:not([data-v="quiz"])'); if (m) m.click(); const l = document.querySelector('#gdLevel [data-v="n1"]'); if (l) l.click(); GrammarDrill.begin(); }],
   ['文法翻牌背面', () => GrammarDrill.flip(), true],
+  ['複習卡打字・答錯', `(${longWords})().length && (SRS.start('n3', { words: (${longWords})() }), Path.fullOn(), SRS.setTypeMode && SRS.setTypeMode(true), setTimeout(() => { const i = document.getElementById('srsTypeIn'); if (i) { i.value = 'あ'; SRS.checkTyped(); } }, 250))`],
+  ['快速背單字', () => { if (window.FlashCard && FlashCard.start) FlashCard.start(); }],
+  ['程度測驗', () => { if (window.Placement) Placement.start(); }],
+  ['小狸助教', () => { if (window.Tutor) Tutor.open(); }],
+  ['提示視窗', () => { if (window.AppUI) AppUI.alert('這是一段比較長的提示文字,用來確認放大字級之後提示視窗的按鈕還在畫面裡面、文字不會被切掉。'); }],
+  ['確認視窗', () => { if (window.AppUI) AppUI.confirm('確定要清除全部學習紀錄嗎?這個動作沒辦法復原,清掉之後進度會從頭開始。'); }],
   ['用聽的背單字 設定', () => VocabListen.open()],
   ['用聽的背單字 播放', () => VocabListen.start(), true],
   ['我的・統計', () => { Stats.openProfile(); Stats.switchTab('stats'); }, false, '#statContent'],
@@ -145,7 +173,7 @@ const browser = await webkit.launch();
 for (const [size, label] of SIZES) {
   const [w, h] = size.split('x').map(Number);
   for (const fs_ of FONT) {
-    const tag = size + (fs_ ? ' 特大字' : '');
+    const tag = size + (fs_ === 'xlarge' ? ' 特大字' : fs_ === 'large' ? ' 大字' : '');
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: w < 700, hasTouch: w < 1000, locale: 'zh-TW', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36' });
     await ctx.route('https://stayjp.study/**', r => {
       const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));

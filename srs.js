@@ -280,7 +280,7 @@ const SRS = (() => {
           (item.ex && item.ex.j ? spkBtn(item.ex.j, _E('例句', 'Example')) + shBtn(item) : '') + '</div>' + '</div>' +
       (right
         ? '<button class="qstart" style="margin-top:10px" onclick="SRS.nextTyped(true)">' + (cur + 1 >= queue.length ? _E('看結果 →','Results →') : _E('下一題 →','Next →')) + '</button>'
-        : '<div style="margin-top:10px;font-size:13px;font-weight:700;color:var(--ac)"><span id="srsRetypeTip">' + _E('照著打一次 ✍️','Type it once ✍️') + '</span> <span id="srsRetypeProg" style="color:var(--tx2);font-weight:600">0 / ' + RETYPE_NEED + '</span></div>' +
+        : '<div style="margin-top:10px;font-size:13px;font-weight:700;color:var(--ac)"><span id="srsRetypeTip">' + _E('照著打一次', 'Type it once') + '</span> <span id="srsRetypeProg" style="color:var(--tx2);font-weight:600">0 / ' + RETYPE_NEED + '</span></div>' +
           '<input id="srsRetypeIn" class="srs-type-in" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="' + E(item.w) + '" onkeydown="if(event.key===\'Enter\'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();SRS.checkRetype();}" oncompositionstart="this.dataset.c=1" oncompositionend="this.dataset.c=\'\'">' +
           '<div style="display:flex;gap:8px;margin-top:8px"><button class="qstart" style="margin:0;width:auto;flex:1 1 0" onclick="SRS.checkRetype()">' + _E('送出','Check') + '</button>' +
           '<button class="qstart" style="margin:0;width:auto;flex:0 0 92px;background:none;color:var(--tx2);border:1px solid var(--bd,#ddd)" onclick="SRS.nextTyped(false)">' + _E('跳過','Skip') + '</button></div>');
@@ -314,7 +314,7 @@ const SRS = (() => {
         const ans = document.getElementById('srsAnsBox');
         if (ans) ans.style.visibility = 'hidden';
         const tip = document.getElementById('srsRetypeTip');
-        if (tip) tip.textContent = _E('不看答案再打一次 ✍️', 'Again, without looking ✍️');
+        if (tip) tip.textContent = _E('不看答案再打一次', 'Again, without looking');
         ri.classList.remove('ng'); ri.classList.add('ok');
         setTimeout(function () {
           ri.value = ''; ri.placeholder = ''; ri.classList.remove('ok');
@@ -325,7 +325,7 @@ const SRS = (() => {
       // 打滿了 → 先亮綠、說「記住了」,按「下一題」才走(不要自動跳,很突然)
       ri.classList.remove('ng'); ri.classList.add('ok'); ri.readOnly = true; retypePending = false; typedRight = false;
       const ans2 = document.getElementById('srsAnsBox'); if (ans2) ans2.style.visibility = '';
-      const tip2 = document.getElementById('srsRetypeTip'); if (tip2) tip2.textContent = _E('記住了 👍', 'Got it 👍');
+      const tip2 = document.getElementById('srsRetypeTip'); if (tip2) tip2.textContent = _E('記住了', 'Got it');
       ri.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); nextTyped(false); } };
       const wrap = ri.parentElement;
       const btns = wrap && wrap.querySelector('div[style*="display:flex"]');

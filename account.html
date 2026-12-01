@@ -21,7 +21,7 @@ a:hover{text-decoration:underline}
 
 .hd{position:sticky;top:0;background:var(--bg);z-index:50;border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;align-items:center;gap:16px}
 .hd h1{font-size:16px;font-weight:700;color:var(--ac)}
-.hd .nav{display:flex;gap:8px;margin-left:auto;font-size:13px}
+.hd .nav{display:flex;gap:8px;margin-left:auto;font-size:13px;flex-wrap:wrap;justify-content:flex-end;min-width:0}   /* 320 寬的手機一排放不下會把整頁撐寬 → 放不下就換行 */
 .hd .nav a{color:var(--tx2);padding:5px 10px;border-radius:8px;background:var(--bg3);white-space:nowrap}
 .hd .nav a:hover{color:var(--ac);text-decoration:none}
 /* 手機:標題+3 pills+語言+帳號鈕擠不下 → 全面縮小並禁止 pill 內文字直排 */
