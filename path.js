@@ -30,16 +30,15 @@
   }
   // 大字模式(html[data-fs] 對 .quiz-box 用 zoom 放大):有的瀏覽器會把面板高度也一起放大 → 超出螢幕、上下被切掉
   // (2026-11-27 Mia 網頁版截圖)。各家 zoom 算法不同,所以直接量實際高度,超出就按比例縮回去。
+  // 2026-12-01 真正的原因(三位用戶回報「按鈕在畫面外按不到」,11/30 修了兩次都沒修到):
+  //   這些用戶都開了「大字/特大字」(html[data-fs] 對 .quiz-box 下 zoom:1.15/1.28)。
+  //   面板高度一旦用「絕對長度」(100dvh、或 JS 寫死的 px),zoom 會把它一起放大 → 面板比螢幕高 15~28%,底部整排按鈕在螢幕外。
+  //   舊版 WebKit(iPhone App 的 WebView)量 zoom 過的元素會把尺寸「除回去」再回報,所以以前這裡用 getBoundingClientRect 量出來
+  //   永遠「剛好」,不但修不到,11/30 我加的「不足就拉高」還把本來對的 100% 又寫成 px 放大回去。
+  // 結論:高度只用 CSS 的 100%(跟著外層 fixed;inset:0,百分比不會被 zoom 再放大),JS 一律不碰高度。
   function fitBox() {
-    const b = bg(); if (!b || !b.classList.contains('pt-full')) return;
-    const box = b.querySelector('.quiz-box'); if (!box) return;
-    box.style.height = '';
-    // 2026-11-30 用戶回饋(iPhone App):面板比畫面高、底部按鈕被切掉滑不到。原本高度用 100dvh,在 App 的 WebView 裡會比實際可視範圍高。
-    // 改成跟著外層遮罩(position:fixed;inset:0)的實際高度走,不靠 dvh;這裡再量一次,超出就縮回(不管有沒有放大字都量)。
-    const full = b.clientHeight || root.innerHeight;
-    const phone = root.innerWidth <= 600, r = box.getBoundingClientRect(), want = phone ? full : full - 40;
-    // 放大字(zoom)時各家算法不同:有的把高度一起放大(超出),有的反而變矮(手機下面空一截)→ 手機兩邊都拉回剛好滿版;電腦只管超出
-    if (r.height > 0 && (r.height > want + 1 || (phone && r.height < want - 1))) box.style.height = Math.floor(parseFloat(getComputedStyle(box).height) * want / r.height) + 'px';
+    const b = bg(); if (!b) return;
+    const box = b.querySelector('.quiz-box'); if (box && box.style.height) box.style.height = '';
   }
   function hide() { const b = bg(); if (b) b.classList.remove('show'); try { if (typeof doRender === 'function') { if (root.hubInvalidate) root.hubInvalidate(); doRender(); } } catch (e) {} }
   function hydrate() { try { if (root.Icons && Icons.hydrate) Icons.hydrate(); } catch (e) {} }

@@ -63,9 +63,16 @@ const MEASURE = (pageSel) => {
   const root = roots[0]; if (!root) return { err: pageSel ? '找不到 ' + pageSel : '沒有面板開著' };
   const out = [];
   const W = innerWidth, H = innerHeight;
+  // ⚠️ 大字/特大字是對 .quiz-box 下 CSS zoom。舊版 WebKit(含 iPhone App 的 WebView)的 getBoundingClientRect
+  // 會把被 zoom 的元素「除回去」再回報 → 面板實際高 971 卻回報 759,量起來全都沒問題,但畫面上底部整排按鈕在螢幕外
+  // (2026-11-30~12/01 三位開大字的用戶回報,這支檢查兩次都放行)。所以先探測引擎,量到的座標要乘回 zoom。
+  const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;zoom:2;visibility:hidden'; document.body.appendChild(pr);
+  const legacy = pr.getBoundingClientRect().width < 15; pr.remove();
+  const zoomOf = el => { let z = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const v = parseFloat(getComputedStyle(n).zoom); if (v && v !== 1) z *= v; } return z; };
+  const rectOf = el => { const r0 = el.getBoundingClientRect(); const z = legacy ? zoomOf(el) : 1; return { top: r0.top * z, bottom: r0.bottom * z, left: r0.left * z, right: r0.right * z, width: r0.width * z, height: r0.height * z }; };
   if (document.documentElement.scrollWidth > W + 1) out.push('整頁可以左右捲(' + document.documentElement.scrollWidth + ' > ' + W + ')');
   const box = root.querySelector('.quiz-box, .shadow-box') || root;
-  const br = box.getBoundingClientRect();
+  const br = rectOf(box);
   if (!pageSel && (br.top < -1 || br.bottom > H + 1)) out.push('面板超出畫面:top ' + Math.round(br.top) + ' bottom ' + Math.round(br.bottom) + ' / 可視高 ' + H);
   if (br.left < -1 || br.right > W + 1) out.push('面板左右超出畫面');
   const els = [...root.querySelectorAll('button, a[href], input, select, textarea')].filter(e => {
@@ -74,7 +81,7 @@ const MEASURE = (pageSel) => {
   });
   for (const e of els) {
     e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });   // instant:頁面有 scroll-behavior:smooth 時不等動畫,不然量到的是還沒捲到的位置
-    const r = e.getBoundingClientRect();
+    const r = rectOf(e);
     const name = (e.getAttribute('aria-label') || e.textContent || e.placeholder || e.className || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 16);
     if (r.top < -1 || r.bottom > H + 1) { out.push('按鈕「' + name + '」捲不進畫面(top ' + Math.round(r.top) + ' bottom ' + Math.round(r.bottom) + ' / ' + H + ')'); continue; }
     if (r.left < -1 || r.right > W + 1) { out.push('按鈕「' + name + '」左右超出畫面'); continue; }
@@ -84,7 +91,8 @@ const MEASURE = (pageSel) => {
     if (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 1) out.push('按鈕「' + name + '」字塞不下(字寬 ' + e.scrollWidth + ' > 按鈕 ' + e.clientWidth + ')');
     else if (e.tagName === 'BUTTON' && e.children.length === 0 && e.textContent.trim() && r.width >= 40 && r.height >= 24 && getComputedStyle(e).borderLeftWidth !== '0px') {   // 純文字按鈕:字離左右邊框不到 4px 也算擠
       const rg = document.createRange(); rg.selectNodeContents(e); const tr = rg.getBoundingClientRect();
-      if (tr.width && (tr.left - r.left < 4 || r.right - tr.right < 4)) out.push('按鈕「' + name + '」字頂到邊框');
+      const r1 = e.getBoundingClientRect();   // 字和按鈕用同一種(沒乘 zoom 的)座標比
+      if (tr.width && (tr.left - r1.left < 4 || r1.right - tr.right < 4)) out.push('按鈕「' + name + '」字頂到邊框');
     }
     if (r.height < 32 || r.width < 32) out.push('~按鈕「' + name + '」偏小(' + Math.round(r.width) + '×' + Math.round(r.height) + ')');   // ~ 開頭=提醒,不算失敗
   }
@@ -121,6 +129,8 @@ const SCREENS = [
     ['單字測驗 ' + ty + ' 題目', `(${quizQ})('${ty}')`], ['單字測驗 ' + ty + ' 詳解', quizA, true]]),
   ['文法測驗題目', () => { GrammarDrill.start(); const m = document.querySelector('#gdMode [data-v="quiz"]'); if (m) m.click(); GrammarDrill.begin(); }],
   ['文法測驗詳解', () => { const o = document.querySelector('#quizBox .qopt'); if (o) o.click(); const s = document.querySelector('#quizBox .qstart'); if (s) s.click(); }, true],
+  ['文法翻牌正面', () => { GrammarDrill.start(); const m = document.querySelector('#gdMode button:not([data-v="quiz"])'); if (m) m.click(); const l = document.querySelector('#gdLevel [data-v="n1"]'); if (l) l.click(); GrammarDrill.begin(); }],
+  ['文法翻牌背面', () => GrammarDrill.flip(), true],
   ['用聽的背單字 設定', () => VocabListen.open()],
   ['用聽的背單字 播放', () => VocabListen.start(), true],
   ['我的・統計', () => { Stats.openProfile(); Stats.switchTab('stats'); }, false, '#statContent'],
