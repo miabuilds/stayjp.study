@@ -228,7 +228,7 @@ const IC = {
 
 const SUB_BOX = (source) => `<div class="prompt" id="sub">
   <form onsubmit="return nlSub(this)">
-    <div class="top"><div class="tile">${IC.mail}</div><div class="txt"><b>訂閱${esc(NAME)}</b><p>有新的實驗紀錄就寄給你。開發、定價、營收變化，還有邊旅居邊工作的日子。</p>
+    <div class="top"><div class="tile">${IC.mail}</div><div class="txt"><b>訂閱${esc(NAME)}</b><p>有新的實驗紀錄就寄給你。開發、定價、營收變化，還有邊旅居邊工作的日子。</p><p class="ev">之後可能會在<b>台北辦實體的分享會或課程</b>，有消息會透過電子報讓大家知道。</p>
       <input type="email" name="email" required placeholder="輸入你的 Email" autocomplete="email" aria-label="Email"></div></div>
     <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <input type="hidden" name="source" value="${esc(source)}">
