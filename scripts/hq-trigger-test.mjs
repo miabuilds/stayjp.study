@@ -6,7 +6,8 @@ const HQ = (process.env.HQ_URL || '').replace(/\/$/, ''), TK = process.env.ADMIN
 if (!HQ || !TK) { console.error('缺 HQ_URL / ADMIN_TOKEN'); process.exit(1); }
 const hb = async () => {
   const d = await (await fetch(HQ + '/api/summary', { headers: { Authorization: 'Bearer ' + TK } })).json();
-  const h = (d.heartbeats || []).find((x) => x.product === 'stayjp' && x.source === 'push');
+  const hs = d.heartbeats || {};   // 總部回的是 { 產品: {…} } 的物件(也相容陣列)
+  const h = Array.isArray(hs) ? hs.find((x) => x.product === 'stayjp' && x.source === 'push') : hs.stayjp;
   return h ? String(h.last_ok_at || '') : '';
 };
 const before = await hb();
