@@ -37,7 +37,14 @@
   }
   const FLIP = ['fox-point'];   // 原圖朝右的姿勢:コン站右邊,要左右翻面才會對著狸太郎
 
-  const bgmOn = () => { try { return localStorage.getItem('pathskit_bgm') !== '0'; } catch (e) { return true; } };
+  // 2026-12-01 Mia:「右上角那顆按了沒反應,那是關聲音嗎?」
+  // 以前那顆(耳機圖示)只管背景音樂,而且是把 volume 設 0——iPhone 會無視 volume,所以在 iPhone 上按了完全沒差;
+  // 背景音樂本來就很小聲,就算有效也聽不太出來。使用者看到的就是「一顆按了沒反應的聲音鈕」。
+  // 現在:這顆就是「聲音開關」,台詞和背景音樂一起關(用 muted,iPhone 有效),圖示換成喇叭/喇叭加斜線,按了會跳一下「聲音:開/關」。
+  const sndOn = () => { try { return localStorage.getItem('pathskit_snd') !== '0'; } catch (e) { return true; } };
+  const bgmOn = () => true;   // 背景音樂不再單獨開關(跟著聲音開關走)
+  const SND_IC = on => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/>' + (on ? '<path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>' : '<path d="M22 9l-6 6M16 9l6 6"/>') + '</svg>';
+  function applySnd() { try { if (S && S.bgm) S.bgm.muted = !sndOn(); if (S && S.voice && !S.unlocking) S.voice.muted = !sndOn(); } catch (e) {} }
   let S = null;   // 目前這一場
 
   function has(lv, i) { return !!SKITS[lv + ':' + i]; }
@@ -76,7 +83,7 @@
       + '<div class="ps-ch ps-t off" data-w="t"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[0] + '.png" alt="" draggable="false"></span></div>'
       + '<div class="ps-ch ps-k" data-w="k"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[1] + '.png" alt="" draggable="false"></span></div>'
       + '<span class="ps-ep">' + L('第 ' + sk.no + ' 集', 'Ep. ' + sk.no) + '</span>'
-      + '<button type="button" class="ps-bgm' + (bgmOn() ? '' : ' off') + '" id="psBgm" onclick="PathSkit.toggleBgm(event)" aria-label="' + L('背景音樂', 'Music') + '"><i data-ic=headphones></i></button>'
+      + '<button type="button" class="ps-bgm' + (sndOn() ? '' : ' off') + '" id="psBgm" onclick="PathSkit.toggleBgm(event)" aria-label="' + L('聲音開關', 'Sound on/off') + '">' + SND_IC(sndOn()) + '</button><span class="ps-snd-tip" id="psSndTip"></span>'
       + '<div class="ps-pause" id="psPause"><i data-ic=play></i></div>'
       + '</div>'
       + '<div class="ps-dots" id="psDots">' + sk.lines.map(() => '<i></i>').join('') + '</div>'
@@ -109,14 +116,15 @@
     // 聲音要在這次點擊裡開:背景音樂直接播;台詞用同一個 <audio>,先靜音播一下把它解鎖(iOS)
     try {
       if (!S.bgm) { S.bgm = new Audio(AU + 'bgm.mp3?v=2'); S.bgm.loop = true; }
-      S.bgm.currentTime = 0; bgmVol('full'); const p = S.bgm.play(); if (p && p.catch) p.catch(() => {});
+      S.bgm.currentTime = 0; S.bgm.muted = !sndOn(); bgmVol('full'); const p = S.bgm.play(); if (p && p.catch) p.catch(() => {});
     } catch (e) {}
     try {
       if (!S.voice) S.voice = new Audio();
-      S.voice.muted = true; S.voice.src = AU + S.sk.lines[0].au + '.mp3?v=2'; const p = S.voice.play();
+      S.unlocking = true; S.voice.muted = true; S.voice.src = AU + S.sk.lines[0].au + '.mp3?v=2'; const p = S.voice.play();
       // 解鎖用的靜音試播:網路慢時它會比第一句晚結束 → 只有第一句還沒開始才收掉,不然會把正在講的台詞按暫停(之前卡住 9 秒的原因)
       const v = S.voice;
-      if (p && p.then) p.then(() => { if (S === tk && S.i < 0) { v.pause(); v.currentTime = 0; v.muted = false; } }).catch(() => { if (S === tk && S.i < 0) v.muted = false; }); else v.muted = false;   // 第一句已開始就不碰它(由 next 負責)
+      const un = () => { tk.unlocking = false; v.muted = !sndOn(); };
+      if (p && p.then) p.then(() => { if (S === tk && S.i < 0) { v.pause(); v.currentTime = 0; un(); } }).catch(() => { if (S === tk && S.i < 0) un(); }); else un();   // 第一句已開始就不碰它(由 next 負責)
     } catch (e) {}
     try { document.querySelector('.ps').classList.add('playing'); } catch (e) {}   // 播放中下方按鈕區只剩一行提示 → 空間讓給字幕框
     document.getElementById('psAct').innerHTML = '<div class="ps-hint">' + L('點畫面可以暫停', 'Tap the scene to pause') + '</div>';
@@ -149,7 +157,7 @@
       const a = S.voice; a.onended = after; a.onerror = after;
       try { a.pause(); } catch (e) {}
       if ((a.src || '').indexOf('/' + ln.au + '.mp3') < 0) a.src = AU + ln.au + '.mp3?v=2'; else { try { a.currentTime = 0; } catch (e) {} }
-      a.muted = false;
+      S.unlocking = false; a.muted = !sndOn();   // 聲音關掉時照樣「播」(靜音),字幕才會照原本的節奏走
       const p = a.play(); if (p && p.catch) p.catch(() => later(2200, after));
       later(9000, after);   // 保險:音檔事件沒來也會往下走,不會卡住
     } catch (e) { later(2200, after); }
@@ -209,11 +217,14 @@
   function done() { const o = S && S.opt; stop(); if (o && o.onDone) o.onDone(); }
   function skip() { try { if (typeof track === 'function') track('pathskit_skip', { ep: S && S.sk.no }); } catch (e) {} done(); }
   function quit() { const o = S && S.opt; stop(); if (o && o.onQuit) o.onQuit(); }
-  function toggleBgm(e) {
+  function toggleBgm(e) {   // 名字沿用(onclick 已經綁這個),實際是整個聲音的開關
     if (e) e.stopPropagation();
-    try { localStorage.setItem('pathskit_bgm', bgmOn() ? '0' : '1'); } catch (x) {}
-    const b = document.getElementById('psBgm'); if (b) b.classList.toggle('off', !bgmOn());
-    if (S && S.bgm) bgmVol(S.state === 'end' ? 'duck' : 'full');
+    try { localStorage.setItem('pathskit_snd', sndOn() ? '0' : '1'); } catch (x) {}
+    const on = sndOn();
+    const b = document.getElementById('psBgm'); if (b) { b.classList.toggle('off', !on); b.innerHTML = SND_IC(on); }
+    applySnd();
+    const tip = document.getElementById('psSndTip');
+    if (tip) { tip.textContent = on ? L('聲音：開', 'Sound on') : L('聲音：關', 'Sound off'); tip.classList.add('on'); clearTimeout(tip._t); tip._t = setTimeout(() => tip.classList.remove('on'), 1600); }
   }
 
   function ensureCss() {
@@ -232,8 +243,9 @@
       '.ps-emo{position:absolute;top:-6%;left:50%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 10px rgba(0,0,0,.25);opacity:0;z-index:3;pointer-events:none}',
       '.ps-emo.on{animation:psEmo 1.5s ease-out forwards}',
       '.ps-ep{position:absolute;top:12px;left:12px;z-index:4;font-size:12px;font-weight:800;color:#fff;background:rgba(0,0,0,.42);border-radius:999px;padding:4px 12px}',
-      '.ps-bgm{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.42);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
-      '.ps-bgm.off{opacity:.45}.ps-bgm.off::after{content:"";position:absolute;width:22px;height:2px;background:#fff;transform:rotate(-45deg)}',
+      '.ps-bgm{position:absolute;top:8px;right:8px;z-index:6;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .12s}.ps-bgm:active{transform:scale(.9)}',
+      '.ps-snd-tip{position:absolute;top:16px;right:58px;z-index:6;font-size:12.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.62);border-radius:999px;padding:5px 12px;opacity:0;transform:translateX(6px);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}.ps-snd-tip.on{opacity:1;transform:none}',
+      '.ps-bgm.off{background:rgba(0,0,0,.72)}',
       '.ps-pause{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;font-size:34px}.ps-pause.on{display:flex}',
       '.ps-dots{flex:0 0 auto;display:flex;gap:6px;justify-content:center;margin:14px 0 14px}.ps-dots i{width:22px;height:5px;border-radius:3px;background:var(--line);transition:background .3s}.ps-dots i.on{background:var(--ac)}',
       '.ps-sub{flex:0 0 auto;height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:var(--bg3);border-radius:14px;padding:14px 16px;margin-bottom:14px}',
