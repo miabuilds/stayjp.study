@@ -8,7 +8,7 @@
 // 用法:PathSkit.has(lv, i) / PathSkit.play(box, lv, i, { no, words, onDone })
 // 配音:VOICEVOX:ずんだもん(小狸)、VOICEVOX:猫使アル(コン)—— 規約要標註,結尾卡有列。
 (function (root) {
-  const IMG = 'images/mascot/', AU = 'audio/pathskit/', BG = 'images/scenes/bg/';
+  const IMG = 'images/mascot/skit/', IMG_EXT = '.webp', AU = 'audio/pathskit/', BG = 'images/scenes/bg/';
   const L = (zh, en) => { try { return (typeof enOr === 'function') ? enOr((typeof cvt === 'function' ? cvt(zh) : zh), en) : zh; } catch (e) { return zh; } };
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // 劇本資料按等級、每 25 關分一檔(path-skit-n5-0.js…,scripts/pathskit/build.py 產),進那一關才載入那一檔。
@@ -56,7 +56,7 @@
   function later(ms, fn) { const tk = S; const id = setTimeout(() => { if (S === tk && tk && !tk.dead) fn(); }, ms); if (S) S.timers.push(id); }
   function setPose(p) {
     if (!S || !p) return;
-    ['t', 'k'].forEach((w, n) => { const im = S.el[w].querySelector('img'); const src = IMG + p[n] + '.png'; if (im.getAttribute('src') !== src) im.setAttribute('src', src); S.el[w].querySelector('.ps-fl').classList.toggle('on', FLIP.indexOf(p[n]) >= 0); });
+    ['t', 'k'].forEach((w, n) => { const im = S.el[w].querySelector('img'); const src = IMG + p[n] + IMG_EXT; if (im.getAttribute('src') !== src) im.setAttribute('src', src); S.el[w].querySelector('.ps-fl').classList.toggle('on', FLIP.indexOf(p[n]) >= 0); });
   }
   function emote(emo) {
     ['t', 'k'].forEach(w => {
@@ -70,6 +70,11 @@
     S.bgm.volume = v;
   }
 
+  // 還沒進小劇場前先把標題畫面要用的三張圖抓好(背景+兩個角色),點進去才不會先看到空框
+  function prewarm(lv, i) {
+    const sk = SKITS[lv + ':' + i]; if (!sk) return;
+    [BG + sk.bg, IMG + sk.start[0] + IMG_EXT, IMG + sk.start[1] + IMG_EXT].forEach(u => { const im = new Image(); im.src = u; });
+  }
   function play(box, lv, i, opt) {
     stop();
     const sk = SKITS[lv + ':' + i]; if (!sk) { opt.onDone(); return; }
@@ -80,8 +85,8 @@
       + '<button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="PathSkit.quit()"><i data-ic=x></i></button></div>'
       + '<div class="ps-stage" id="psStage">'
       + '<img class="ps-bg" src="' + BG + sk.bg + '" alt="" draggable="false">'
-      + '<div class="ps-ch ps-t off" data-w="t"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[0] + '.png" alt="" draggable="false"></span></div>'
-      + '<div class="ps-ch ps-k" data-w="k"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[1] + '.png" alt="" draggable="false"></span></div>'
+      + '<div class="ps-ch ps-t off" data-w="t"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[0] + IMG_EXT + '" alt="" draggable="false"></span></div>'
+      + '<div class="ps-ch ps-k" data-w="k"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[1] + IMG_EXT + '" alt="" draggable="false"></span></div>'
       + '<span class="ps-ep">' + L('第 ' + sk.no + ' 集', 'Ep. ' + sk.no) + '</span>'
       + '<button type="button" class="ps-bgm' + (sndOn() ? '' : ' off') + '" id="psBgm" onclick="PathSkit.toggleBgm(event)" aria-label="' + L('聲音開關', 'Sound on/off') + '">' + SND_IC(sndOn()) + '</button><span class="ps-snd-tip" id="psSndTip"></span>'
       + '<div class="ps-pause" id="psPause"><i data-ic=play></i></div>'
@@ -92,11 +97,15 @@
       + '<button type="button" class="ps-skip" onclick="PathSkit.skip()">' + L('跳過,直接背單字', 'Skip to the words') + '</button></div>'
       + '</div>';
     const st = document.getElementById('psStage');
+    // 保險:輕量圖抓不到(新姿勢忘了轉檔)就退回原本的 png,不要出現破圖
+    st.querySelectorAll('.ps-ch img').forEach(im => { im.onerror = () => { const u = im.getAttribute('src') || ''; if (u.indexOf('/skit/') >= 0) im.setAttribute('src', u.replace('/skit/', '/').replace(IMG_EXT, '.png')); }; });
     S.el = { t: st.querySelector('.ps-t'), k: st.querySelector('.ps-k') };
     st.addEventListener('click', e => { if (e.target.closest('.ps-bgm')) return; if (S && S.state === 'playing') togglePause(); });
     // 先把姿勢圖抓好,換姿勢才不會閃白
     const seen = {}; sk.lines.forEach(l => l.pose.forEach(p => { seen[p] = 1; })); sk.end.forEach(p => { seen[p] = 1; });
-    Object.keys(seen).forEach(p => { const im = new Image(); im.src = IMG + p + '.png'; });
+    // 一張接一張抓(照出場順序),不要一次全開:同時開二十幾條連線會把台詞音檔擠到後面 → 開頭卡(Mia 12/1)
+    const order = Object.keys(seen); S.imgs = [];
+    (function nextImg(n) { if (n >= order.length || !S || S.sk !== sk) return; const im = new Image(); S.imgs.push(im); const go = () => nextImg(n + 1); im.onload = () => { try { if (im.decode) im.decode().then(go, go); else go(); } catch (e) { go(); } }; im.onerror = go; im.src = IMG + order[n] + IMG_EXT; })(0);
     // 停在標題畫面時就先抓背景音樂和前兩句,按「看這一集」才不會等下載(2026-11-27 Mia:剛點開會卡一下)
     try { S.bgm = new Audio(); S.bgm.preload = 'auto'; S.bgm.loop = true; S.bgm.src = AU + 'bgm.mp3?v=2'; S.bgm.load(); } catch (e) {}
     S.warm = []; warm(0); warm(1);
@@ -231,13 +240,15 @@
     if (document.getElementById('psCss')) return;
     const st = document.createElement('style'); st.id = 'psCss';
     st.textContent = [
-      '.ps-stage{position:relative;margin-top:14px;border-radius:20px;overflow:hidden;flex:1 1 auto;min-height:170px;max-height:62vh;background:var(--bg3);border:1px solid var(--line);cursor:pointer;user-select:none;-webkit-user-select:none}',
-      '.ps-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 70%;filter:saturate(.95)}',
+      '.ps-stage{position:relative;margin-top:14px;border-radius:20px;overflow:hidden;flex:1 1 auto;min-height:170px;max-height:62vh;background:var(--bg3);border:1px solid var(--bd);cursor:pointer;user-select:none;-webkit-user-select:none}',
+      '.ps-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 70%}',
       '.ps-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(to top,rgba(0,0,0,.22),transparent);pointer-events:none}',
-      '.ps-ch{position:absolute;bottom:5%;width:40%;height:58%;z-index:2;transition:left .9s cubic-bezier(.3,1.3,.5,1),right .9s cubic-bezier(.3,1.3,.5,1);transform-origin:50% 100%}',
-      '.ps-fl{display:block;width:100%;height:100%}.ps-ch img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.28));animation:psBreath 2.6s ease-in-out infinite;transform-origin:50% 100%}',
+      '.ps-ch{position:absolute;bottom:5%;width:40%;height:58%;z-index:2;transition:transform .9s cubic-bezier(.3,1.3,.5,1);transform-origin:50% 100%;will-change:transform}',
+      // 腳下的影子用一塊漸層橢圓(原本是 drop-shadow 濾鏡:角色一直在動,濾鏡每一格都要重算,手機上會卡)
+      '.ps-ch::after{content:"";position:absolute;left:14%;right:14%;bottom:-2%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),rgba(0,0,0,0));z-index:-1;pointer-events:none}',
+      '.ps-fl{display:block;width:100%;height:100%}.ps-ch img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;will-change:transform;backface-visibility:hidden;animation:psBreath 2.6s ease-in-out infinite;transform-origin:50% 100%}',
       '.ps-fl.on{transform:scaleX(-1)}',
-      '.ps-t{left:6%}.ps-t.off{left:-48%}.ps-k{right:6%}.ps-k img{animation-delay:-1.1s}',
+      '.ps-t{left:6%}.ps-t.off{transform:translateX(-140%)}.ps-k{right:6%}.ps-k img{animation-delay:-1.1s}',
       '.ps-ch.talk img{animation:psTalk .42s ease-in-out infinite}',
       '.ps-ch.hop img{animation:psHop .7s ease-in-out infinite}.ps-k.hop img{animation-delay:-.35s}',
       '.ps-emo{position:absolute;top:-6%;left:50%;transform:translateX(-50%);font-size:26px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 10px rgba(0,0,0,.25);opacity:0;z-index:3;pointer-events:none}',
@@ -247,7 +258,7 @@
       '.ps-snd-tip{position:absolute;top:16px;right:58px;z-index:6;font-size:12.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.62);border-radius:999px;padding:5px 12px;opacity:0;transform:translateX(6px);transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}.ps-snd-tip.on{opacity:1;transform:none}',
       '.ps-bgm.off{background:rgba(0,0,0,.72)}',
       '.ps-pause{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;font-size:34px}.ps-pause.on{display:flex}',
-      '.ps-dots{flex:0 0 auto;display:flex;gap:6px;justify-content:center;margin:14px 0 14px}.ps-dots i{width:22px;height:5px;border-radius:3px;background:var(--line);transition:background .3s}.ps-dots i.on{background:var(--ac)}',
+      '.ps-dots{flex:0 0 auto;display:flex;gap:6px;justify-content:center;margin:14px 0 14px}.ps-dots i{width:22px;height:5px;border-radius:3px;background:var(--bd);transition:background .3s}.ps-dots i.on{background:var(--ac)}',
       '.ps-sub{flex:0 0 auto;height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:var(--bg3);border-radius:14px;padding:14px 16px;margin-bottom:14px}',
       '.ps-who{display:inline-block;align-self:flex-start;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;margin-bottom:8px;color:#fff}.ps-who.wt{background:#B9793A}.ps-who.wk{background:#4A7FB5}',
       '.ps-j{font-size:18px;line-height:1.9;font-weight:700}.ps-j b{color:var(--ac)}.ps-z{font-size:13.5px;color:var(--tx2);margin-top:4px}',
@@ -265,5 +276,5 @@
     document.head.appendChild(st);
   }
 
-  root.PathSkit = { ensure, tr, has, play, start, skip, done, quit, replay, toggleBgm, stop };
+  root.PathSkit = { ensure, prewarm, tr, has, play, start, skip, done, quit, replay, toggleBgm, stop };
 })(window);

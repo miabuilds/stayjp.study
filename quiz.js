@@ -415,7 +415,7 @@ const Quiz = (() => {
     if (document.getElementById('qSelCss')) return;
     const st = document.createElement('style'); st.id = 'qSelCss';
     st.textContent = '.qopt.qsel{border-color:var(--ac);background:var(--soft,var(--bg3));box-shadow:0 0 0 2px var(--ac) inset;font-weight:700}'
-      + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4;cursor:default}'
+      + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4!important;cursor:default}'
       + '.q-listen{width:88px;height:88px;border-radius:50%;border:0;background:var(--ac);color:#fff;cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.14)}.q-listen{padding:0}.q-listen svg{width:40px;height:40px;display:block;margin:auto}.q-listen:active{transform:scale(.96)}'
       + '.qmain:has(.q-sent){font-size:19px !important;line-height:2.1 !important;font-weight:600;text-align:left}.q-blank{color:var(--ac);font-weight:800;letter-spacing:1px;margin:0 2px}'
       + '.q-why{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--wrong-bd);background:var(--wrong-bg);color:var(--wrong-tx);font-size:13.5px;line-height:1.7;text-align:left}';

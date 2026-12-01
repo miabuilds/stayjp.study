@@ -1916,6 +1916,10 @@ body.imm-zh .vi.zh-show .vm, body.imm-zh .vi.zh-show .exz { filter:none; opacity
 /* 英文模式:隱藏單字元中文分類圖示徽章(助/型/形/在/他…),分類名已英文 */
 html[lang="en"] .ci2 { display: none; }
 
+/* 喇叭等聲音出來的那一兩秒:呼吸閃爍,讓人知道有按到 */
+@keyframes spkWait{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.94)}}
+.spk-wait{animation:spkWait .7s ease-in-out infinite !important}
+@media (prefers-reduced-motion:reduce){.spk-wait{animation:none !important;opacity:.55}}
 /* == 文字大小(data-fs:標準/大/特大)== 放大「學習內容」文字,頂欄/導覽/按鈕不動 → 不跑版。
    單字卡是變動高度虛擬列表,字級變大會自動重量測(remeasure),不會重疊。
    涵蓋:單字卡全部 + 文法卡(標題/句型/說明/例句/備註)+ 易混淆例句。 */
@@ -2184,7 +2188,7 @@ try {
 <script src="omikuji.js"></script>
 <script src="accent.js"></script>
 <script src="icons.js"></script>
-<script src="pick-submit.js?v=1"></script>
+<script src="pick-submit.js?v=2"></script>
 <script src="ui-modal.js"></script>
 <script src="grammar-song.js?v=2"></script>
 <script>
@@ -2210,7 +2214,7 @@ try {
 <script src="path-merge.js"></script>
 <script src="grammar-kanji-readings.js"></script>
 <script src="report-form.js" defer></script>
-<script src="ux-extras.js?v=3"></script>
+<script src="ux-extras.js?v=4"></script>
 <script src="ex-furigana.js" defer></script><!-- 例句補讀音表(scripts/gen-ex-furigana.mjs 產生),furiganaHTML 留白處查這張 -->
 <script src="conjugate.js"></script>
 
@@ -3978,9 +3982,33 @@ window.shadowEx = function (j, z, w) {
   if (S && S.start) { S.start([{ j: j, z: z || '', w: w || '', ex: 1 }]); return; }
   location.href = 'speak.html?say=' + encodeURIComponent(j) + (z ? '&zh=' + encodeURIComponent(z) : '');
 };
+// 喇叭按下去到真的出聲,慢的時候要一兩秒(第一次要下載音檔),中間完全沒反應會以為壞了(Mia 2026-12-01)。
+// 記下最後按的那顆喇叭,出聲前讓它轉圈/呼吸;超過 1.2 秒還沒出聲再跳一句「語音載入中」。
+let _spkEl = null, _spkWaitT = null, _spkAt = 0;
+document.addEventListener('pointerdown', function (e) {
+  // 只認「看起來是喇叭」的東西:翻卡、下一題這些按鈕也會順便出聲,不能讓它們跟著閃
+  try {
+    const b = e.target.closest && e.target.closest('button, [onclick], .spk-inline, .spk');
+    const oc = b ? (b.getAttribute('onclick') || '') : '', cn = b ? String(b.className || '') : '';
+    const isSpk = b && (/speak|say|play|listen/i.test(oc) || /spk|speak|audio|sound|voice/i.test(cn) || b.querySelector('[data-ic=volume], [data-ic=volume-2]'));
+    _spkEl = isSpk ? b : null; _spkAt = isSpk ? Date.now() : 0;
+  } catch (x) { _spkEl = null; }
+}, true);
+function _spkWait() {
+  try {
+    document.querySelectorAll('.spk-wait').forEach(function (x) { x.classList.remove('spk-wait'); });
+    if (!(_spkEl && document.contains(_spkEl) && Date.now() - _spkAt < 1500)) return;   // 不是按喇叭觸發的(自動播)就不顯示
+    _spkEl.classList.add('spk-wait');
+    clearTimeout(_spkWaitT);
+    _spkWaitT = setTimeout(function () { try { if (document.querySelector('.spk-wait') && window.showToast) showToast(enOr('語音載入中…', 'Loading audio…')); } catch (e) {} }, 1200);
+    setTimeout(_spkDone, 8000);   // 保險:不管怎樣 8 秒後收掉
+  } catch (e) {}
+}
+function _spkDone() { try { clearTimeout(_spkWaitT); document.querySelectorAll('.spk-wait').forEach(function (x) { x.classList.remove('spk-wait'); }); } catch (e) {} }
 function speak(text) {
   const t = (text || '').trim();
   if (!t) return;
+  _spkWait();
   if (!window.__TTS_READY && window.ensureTTS) { window.ensureTTS().then(function () { if (window.__TTS_READY) speak(t); }); return; }   // 對照表還沒到:等它載好再播
   if (window.speechSynthesis) speechSynthesis.cancel();
   const hash = (window.__TTS_HW && window.__TTS_HW[t]) || (window.__TTS && window.__TTS[t]);   // __TTS_HW:同音不同重音的字自己的音檔(wordSpeakKey)
@@ -3991,7 +4019,12 @@ function speak(text) {
     // 自己加的字(我的單字本)沒有預錄音檔 → 交給 MyVocab 走雲端合成;quiet=true:字卡會自動播,
     // 失敗/沒登入一律安靜略過,不跳提示打斷複習。站上原有的字行為不變(缺檔=靜默+記 log)。
     try { if (window.MyVocab && MyVocab.owns && MyVocab.owns(t)) { MyVocab.say(t, null, true); return; } } catch (e) {}
-    track('audio_miss', { text: t.slice(0, 40) }); return;
+    track('audio_miss', { text: t.slice(0, 40) });
+    // 2026-12-01:以前缺音檔就完全沒反應,使用者以為喇叭壞了(試用回饋:闖關文法按喇叭沒聲音)。至少講一聲。
+    _spkDone();
+    // 只有「自己按喇叭」才提示;答題後自動唸選項那種(模擬考、小測)沒錄音就照舊安靜,不要每題跳一次
+    try { if (_spkEl && Date.now() - _spkAt < 1500 && window.showToast && Date.now() - (window._ttsMissAt || 0) > 2500) { window._ttsMissAt = Date.now(); showToast(enOr('這一句還沒有錄音，正在補', 'No recording for this line yet')); } } catch (e) {}
+    return;
   }
   const seq = ++_spkSeq;
   // 停掉上一個正在播的(不取消它的下載,只暫停播放)
@@ -4001,6 +4034,7 @@ function speak(text) {
   try { au.currentTime = 0; } catch (e) {}
   window._ttsNow = au;
   au.play().then(() => {
+    _spkDone();
     if (seq !== _spkSeq) { try { au.pause(); } catch (e) {} }   // 播出來時已被更新的點擊取代 → 收回
   }).catch(() => {
     if (seq !== _spkSeq) return;
@@ -4008,20 +4042,21 @@ function speak(text) {
     // → 丟掉快取、新建一顆再試一次;還是不行才記 log。
     try { delete _ttsCache[hash]; const i = _ttsOrder.indexOf(hash); if (i >= 0) _ttsOrder.splice(i, 1); } catch (e) {}
     const au2 = _ttsAudioFor(hash, !!(window.ttsIsG && window.ttsIsG())); au2.playbackRate = getTtsSpeed(); window._ttsNow = au2;
-    au2.play().catch(() => {
+    au2.play().then(_spkDone).catch(() => {
       if (seq !== _spkSeq) return;
       // 第三條路:共用那顆(使用者第一次點畫面時解鎖過)。iOS 會擋「不在點擊當下」的 play()——
       // 對照表還沒載完就點(等載完才播)、翻卡自動播都屬於這種;新建的元件一樣被擋,只有解鎖過的這顆播得出來。
       const sh = getTtsAudio(), url = au2.src;
       const giveUp = () => {
         if (seq !== _spkSeq) return;
+        _spkDone();
         track('audio_play_fail', { text: t.slice(0, 40) });
         try { if (window.showToast) showToast(enOr('音檔沒載到，請再點一次喇叭', 'Audio didn’t load, tap the speaker again')); } catch (e) {}
       };
       if (!url || !__ttsUnlocked) return giveUp();
       try {
         sh.src = url; sh.playbackRate = getTtsSpeed(); window._ttsNow = sh;
-        sh.play().then(() => { track('audio_play_shared', {}); if (seq !== _spkSeq) { try { sh.pause(); } catch (e) {} } }).catch(giveUp);
+        sh.play().then(() => { _spkDone(); track('audio_play_shared', {}); if (seq !== _spkSeq) { try { sh.pause(); } catch (e) {} } }).catch(giveUp);
       } catch (e) { giveUp(); }
     });
   });
@@ -6589,17 +6624,17 @@ function toggleDetail(btn) {
 }
 </script>
 <script src="vocab-distract.js"></script>
-<script src="quiz.js?v=5"></script>
+<script src="quiz.js?v=6"></script>
 <script src="srs.js?v=4"></script>
 <script src="study-plan.js?v=1"></script>
 <script src="starter5.js?v=1"></script>
 <script src="focus-time.js"></script>
-<script src="path-skit.js?v=10"></script>
-<script src="path.js?v=13"></script>
+<script src="path-skit.js?v=11"></script>
+<script src="path.js?v=14"></script>
 <script src="placement.js"></script>
 <script src="vocab-listen.js?v=3"></script>
 <script src="staytw-card.js"></script>
-<script src="stats.js?v=7"></script>
+<script src="stats.js?v=8"></script>
 <script src="grammar-glossary.js"></script>
 <script src="grammar-drill.js?v=5"></script>
 <script src="mock-exam.js"></script>

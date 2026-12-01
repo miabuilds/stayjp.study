@@ -52,7 +52,7 @@ if (cmd === 'check') {
     process.exit(2);
   }
   const text = fs.readFileSync(bodyFile, 'utf8');
-  const res = await sendOnce({ to: r.email, subject, text, key: `${col}:${id}${fu ? ':' + fu : ''}`, kind: `${cmd}_reply`, extra: { [`${cmd}_id`]: id }, dry });
+  const res = await sendOnce({ to: r.email, subject, text, key: `${col}:${id}${fu ? ':' + fu : ''}`, kind: `${cmd}_reply`, extra: { [`${cmd}_id`]: id }, dry, allowSameSubject: !!fu });
   if (done(res, r.email)) {
     await snap.ref.update(cmd === 'feedback'
       ? { status: 'resolved', email_subject: subject, handled_at: now() }
@@ -61,7 +61,7 @@ if (cmd === 'check') {
   } else { console.log('寄送失敗,狀態沒動'); process.exit(1); }
 } else if (cmd === 'send') {
   const [email, key, subject, bodyFile] = args; if (!email || !key || !subject || !bodyFile) throw new Error('usage: send <email> <key> "<主旨>" <內文檔>');
-  const res = await sendOnce({ to: email, subject, text: fs.readFileSync(bodyFile, 'utf8'), key: key + (fu ? ':' + fu : ''), kind: 'reply', dry });
+  const res = await sendOnce({ to: email, subject, text: fs.readFileSync(bodyFile, 'utf8'), key: key + (fu ? ':' + fu : ''), kind: 'reply', dry, allowSameSubject: !!fu });
   if (!done(res, email)) process.exit(1);
 } else {
   console.error('usage: check | feedback | report | send   (看檔頭說明)'); process.exit(1);

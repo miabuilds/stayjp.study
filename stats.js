@@ -619,10 +619,10 @@ const Stats = (() => {
   // 2026-11-30 以前這裡答完 0.5～1 秒就自動跳下一題,答錯根本來不及看(Mia:錯了要停在原本畫面)。
   // 錯題重考、生詞本測驗、弱點測驗共用這一組。
   function _selCss() {
-    if (document.getElementById('qSelCss')) return;
-    const st = document.createElement('style'); st.id = 'qSelCss';
+    if (document.getElementById('qSelCssStats')) return;
+    const st = document.createElement('style'); st.id = 'qSelCssStats';
     st.textContent = '.qopt.qsel{border-color:var(--ac);background:var(--soft,var(--bg3));box-shadow:0 0 0 2px var(--ac) inset;font-weight:700}'
-      + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4;cursor:default}'
+      + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4!important;cursor:default}'
       + '.q-why{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--wrong-bd);background:var(--wrong-bg);color:var(--wrong-tx);font-size:13.5px;line-height:1.7;text-align:left}';
     document.head.appendChild(st);
   }

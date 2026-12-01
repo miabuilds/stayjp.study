@@ -235,20 +235,20 @@
         }
         if (wrongs.length < 3) continue;
         out.push({ lv: lv, t: 'kanji', a: 0, o: [w.r].concat(wrongs),
-          q: L('「' + w.w + '」的讀音是?', 'How do you read 「' + w.w + '」?'),
+          q: L('「#」的讀音是?', 'How do you read 「#」?').replace('#', w.w),   // 用 # 當空格,外語對照表才查得到(以前把字串接進去,韓越印泰只能退回英文)
           x: '<b>' + w.w + '＝' + w.r + '</b>' + (w.m ? '（' + w.m + '）' : '') });
       } else if (kind === 1) {
         // 干擾項從整個等級挑(以前只從這一關剛背的字抽 → 刪去法就能選)
         const wrongs = (VD ? VD.meanings(w, all.length ? all : bank, 3, seededRand(seed + i + 11)) : seededPick(bank.filter(x => x.m && x.m !== w.m), 3, seed + i + 11)).map(x => x.m);
         if (wrongs.length < 3) continue;
         out.push({ lv: lv, t: 'para', a: 0, o: [w.m].concat(wrongs),
-          q: L('「' + w.w + '」' + (hasKanji ? '（' + w.r + '）' : '') + '的意思是?', 'What does 「' + w.w + '」 mean?'),
+          q: L('「#」的意思是?', 'What does 「#」 mean?').replace('#', w.w + (hasKanji ? '（' + w.r + '）' : '')),
           x: '<b>' + w.w + (hasKanji ? '（' + w.r + '）' : '') + '＝' + w.m + '</b>' });
       } else {
         const wrongs = (VD ? VD.words(w, all.length ? all : bank, 3, seededRand(seed + i + 13)) : seededPick(bank.filter(x => x.w !== w.w && x.m !== w.m), 3, seed + i + 13)).map(x => x.w);
         if (wrongs.length < 3) continue;
         out.push({ lv: lv, t: 'para', a: 0, o: [w.w].concat(wrongs),
-          q: L('「' + w.m + '」的日文是?', 'Which is Japanese for 「' + w.m + '」?'),
+          q: L('「#」的日文是?', 'Which is Japanese for 「#」?').replace('#', w.m),
           x: '<b>' + w.w + (hasKanji ? '（' + w.r + '）' : '') + '＝' + w.m + '</b>' });
       }
     }
@@ -492,6 +492,12 @@
       + (doneN < 5 ? plcBtn() : '')
       + body + '</div></div>';
     document.body.classList.add('pt-open');
+    // 地圖一打開就先在背景抓「目前這關」的小劇場資料、題庫、開場圖 → 按下關卡時多半已經到了,不用等(Mia 2026-12-01:按了停一兩秒)
+    try { setTimeout(function () {
+      var cu = us[cur]; if (!cu || cu.boss) { ensureJlptQ(); return; }
+      ensureJlptQ();
+      if (root.PathSkit && PathSkit.ensure) PathSkit.ensure(lv, cu.i).then(function () { try { if (PathSkit.prewarm) PathSkit.prewarm(lv, cu.i); } catch (e) {} }, function () {});
+    }, 250); } catch (e) {}
     hydrate();
     // ⚠️ 不能用 scrollIntoView:它會連外層一起捲,把 position:sticky 的頂列推出畫面(實測頂列被切掉)
     // 有「接下來這關」大卡時就停在最上面 —— 那張卡本來就是為了「進來只有一個動作」而做的,
@@ -575,6 +581,8 @@
     closeMap();
     run = { lv, k, u, correct: 0, total: 0, stepsDone: 0 };
     fullOn();
+    // 按下關卡就先把面板開出來(載入中),不要讓畫面停在原地等資料:以前等小劇場/題庫下載的一兩秒什麼都沒變,會以為沒按到(Mia 2026-12-01)
+    try { ensureCss(); box().innerHTML = '<div class="pt-step"><div class="qhd"><span>' + L('第 ' + (k + 1) + ' 關', 'Level ' + (k + 1)) + '</span><button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="Path.close()"><i data-ic=x></i></button></div><div class="pt-wait"><span class="pt-wait-dot"></span><span class="pt-wait-dot"></span><span class="pt-wait-dot"></span><div class="pt-wait-t">' + L('準備中…', 'Getting ready…') + '</div></div></div>'; show(); hydrate(); } catch (e) {}
     if (u.boss) { ensureJlptQ().then(() => quizStep(BOSS_N)); return; }
     if (!root.SRS || !u.words.length) { grammarStep(); return; }
     // 先把題庫排在背景抓,背完單字時題目已就位
@@ -587,7 +595,7 @@
       if (root.PathSkit && PathSkit.has(lv, u.i)) { ensureCss(); PathSkit.play(box(), lv, u.i, { no: k + 1, words: u.words, onDone: words, onQuit: close }); show(); return; }
       words();
     };
-    if (root.PathSkit && PathSkit.ensure) { let done = false; const once = () => { if (!done) { done = true; go(); } }; PathSkit.ensure(lv, u.i).then(once, once); setTimeout(once, 2500); } else go();
+    if (root.PathSkit && PathSkit.ensure) { let done = false; const once = () => { if (!done) { done = true; go(); } }; PathSkit.ensure(lv, u.i).then(once, once); setTimeout(once, 1500); } else go();
   }
   function grammarStep() {
     if (!run) return; fullOn(); const g = run.u.grammar;
@@ -614,6 +622,11 @@
       + '<button type="button" class="pt-cta" onclick="Path._quiz()">' + L('懂了,做 ' + QUIZ_N + ' 題 →', 'Got it — ' + QUIZ_N + ' questions →') + '</button>'
       + '</div>';
     show(); hydrate();
+    // 「用你剛背的字造句」這批例句不是每句都有錄音:對照表載好後,沒有錄音的那句把喇叭拿掉(不留一顆按了沒聲音的鈕)
+    try { (root.ensureTTS ? root.ensureTTS() : Promise.resolve()).then(function () {
+      const T = root.__TTS || {}; if (!root.__TTS_READY) return;
+      box().querySelectorAll('.pt-eg .pt-spk').forEach(function (b) { const m = /speak\('((?:[^'\\]|\\.)*)'\)/.exec(b.getAttribute('onclick') || ''); const tx = m ? m[1].replace(/\\'/g, "'") : ''; if (tx && !T[tx.trim()]) b.remove(); });
+    }); } catch (e) {}
   }
   function stepHead(label, n) {
     const total = run.u.boss ? 1 : 3;
@@ -788,7 +801,7 @@
       + '.quiz-bg.pt-full .quiz-box{width:100%;max-width:460px;height:min(760px,calc(100% - 40px));max-height:none;border-radius:26px;padding:20px 20px 18px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:ptPanelIn .42s cubic-bezier(.2,.9,.25,1) !important}'
       + '.quiz-bg.pt-full .quiz-box>*{animation:ptStepIn .32s cubic-bezier(.2,.8,.2,1) both}'
       + '.quiz-bg.pt-full .pt-step,.quiz-bg.pt-full .ps{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}'
-      + '.quiz-bg.pt-full .pt-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;margin:12px -4px 14px;padding:0 4px;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}'
+      + '.quiz-bg.pt-full .pt-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;margin:12px -4px 14px;padding:0 4px;border-top:1px solid var(--bd);-webkit-overflow-scrolling:touch}'
       + '.quiz-bg.pt-full .pt-step>.pt-cta{flex:0 0 auto;margin-top:0}'
       // 闖關裡的翻卡(srs.js):卡片吃滿剩下的高度、字放大、翻面後按鈕落到最下面(大拇指按得到),統計縮成標題下一行小字(2026-11-27 Mia:空白好多)
       + '.quiz-bg.pt-full .srs-card:has(>.srs-front){flex:1 1 auto;min-height:0;order:2;margin:14px 0 0;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}'
@@ -830,7 +843,8 @@
       + '@keyframes ptSheetIn{from{opacity:.4;transform:translateY(100%)}to{opacity:1;transform:none}}'
       + '@keyframes ptStepIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}'
       + '@media (prefers-reduced-motion:reduce){.quiz-bg.pt-full .quiz-box,.quiz-bg.pt-full .quiz-box>*{animation:none !important}}'
-      + '.pt-eg-hd{font-size:13px;font-weight:800;color:var(--ac);margin:14px 0 12px;display:flex;align-items:center;gap:6px}.pt-eg{margin-bottom:12px}.pt-eg-w{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.pt-eg-chip{font-size:12.5px;font-weight:700;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}.pt-eg-chip small{font-weight:400;color:var(--tx2)}',
+      + '.pt-eg-hd{font-size:13px;font-weight:800;color:var(--ac);margin:14px 0 12px;display:flex;align-items:center;gap:6px}.pt-eg{margin-bottom:12px}.pt-eg-w{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}.pt-eg-chip{font-size:12.5px;font-weight:700;background:var(--bg2);border:1px solid var(--bd);border-radius:999px;padding:3px 10px}.pt-eg-chip small{font-weight:400;color:var(--tx2)}',
+      '.pt-wait{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:8px;min-height:220px}.pt-wait-dot{width:10px;height:10px;border-radius:50%;background:var(--ac);animation:ptWait 1s ease-in-out infinite}.pt-wait-dot:nth-child(2){animation-delay:.15s}.pt-wait-dot:nth-child(3){animation-delay:.3s}.pt-wait-t{flex-basis:100%;text-align:center;font-size:13.5px;color:var(--tx2);margin-top:6px}@keyframes ptWait{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-7px);opacity:1}}',
       '.pt-spk{font:inherit;background:none;border:0;color:var(--ac);cursor:pointer;vertical-align:middle;padding:0 4px}',
       '.pt-q{font-size:18px;line-height:1.7;margin:14px 0 12px;font-weight:600}.pt-opts{display:grid;gap:8px}',
       '.pt-opt{font:inherit;text-align:left;font-size:16px;line-height:1.5;background:var(--bg);border:1.5px solid var(--bd);border-radius:14px;padding:13px 14px;cursor:pointer;color:var(--tx);display:flex;gap:10px;align-items:baseline}.pt-opt .no{color:var(--tx3);font-size:13px}',
@@ -870,5 +884,5 @@
     document.head.appendChild(st);
   }
 
-  root.Path = { todayCount, fullOn, hubCardHtml, openMap, togCh, close, startUnit, setLevel, level, units, currentIndex, sig, resetLevel, dismissPlaced, startFrom, askStartFrom, menu, confirmReset, testLevel, premium, _quiz: () => quizStep(QUIZ_N), _ans, _next, _qFor: questionsFor };
+  root.Path = { todayCount, fullOn, hubCardHtml, openMap, togCh, close, startUnit, setLevel, level, units, currentIndex, sig, resetLevel, dismissPlaced, startFrom, askStartFrom, menu, confirmReset, testLevel, premium, _quiz: () => quizStep(QUIZ_N), _gram: () => grammarStep(), _ans, _next, _qFor: questionsFor };
 })(window);

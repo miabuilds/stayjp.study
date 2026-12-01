@@ -94,6 +94,10 @@ const MEASURE = async (pageSel) => {
       const r1 = e.getBoundingClientRect();   // 字和按鈕用同一種(沒乘 zoom 的)座標比
       if (tr.width && (tr.left - r1.left < 4 || r1.right - tr.right < 4)) out.push('按鈕「' + name + '」字頂到邊框');
     }
+    // 按鈕完全沒吃到樣式(2026-12-01:小劇場和送出鈕的 <style> 用了同一個 id,後載的那份被跳過 → 送出鈕變成一條灰灰扁扁的原生按鈕)
+    if (e.tagName === 'BUTTON' && e.textContent.trim() && r.width > 120) { const cs = getComputedStyle(e); if (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) === 0 && r.height < 28) out.push('按鈕「' + name + '」沒吃到樣式(高 ' + Math.round(r.height) + '、沒有內距;檢查 <style> id 有沒有跟別支撞名)'); }
+    // 大按鈕黏在上一顆按鈕上(同層或上一個區塊的最後一顆),中間要留空
+    if (e.tagName === 'BUTTON' && r.width > br.width * 0.5) { const pv = e.previousElementSibling; const pb = pv && (pv.tagName === 'BUTTON' ? pv : (pv.lastElementChild && pv.lastElementChild.tagName === 'BUTTON' ? pv.lastElementChild : null)); if (pb && !(pv.tagName === 'BUTTON' && pv.parentElement === e.parentElement && pv.className === e.className)) { const p2 = rectOf(pb); if (p2.width > br.width * 0.5 && p2.height > 0 && r.top - p2.bottom < 6 && r.top - p2.bottom > -4) out.push('按鈕「' + name + '」黏在上一顆按鈕上(間距 ' + Math.round(r.top - p2.bottom) + 'px)'); } }
     if (r.height < 32 || r.width < 32) out.push('~按鈕「' + name + '」偏小(' + Math.round(r.width) + '×' + Math.round(r.height) + ')');   // ~ 開頭=提醒,不算失敗
   }
   // 內容被切掉又捲不了:overflow 是 hidden/clip、內容卻比框高(刻意只顯示幾行的 line-clamp / 省略號不算)
@@ -143,6 +147,10 @@ const quizQ = (ty) => { Quiz.start(); document.querySelector('#qType [data-v="' 
 const quizA = () => { const i = document.getElementById('tyInput'); if (i) { i.value = 'あ'; Quiz.submitTyping(); } else { Quiz.pick(0); Quiz.submit(); } };
 const SCREENS = [
   ['闖關小劇場', () => Path.startUnit(0)],
+  ['闖關文法頁', () => Path._gram(), true],
+  ['闖關小測(看過小劇場之後)', () => Path._quiz(), true],
+  ['闖關小測・選了一個', () => { const b = document.querySelector('.pt-opt'); if (b) b.click(); }, true],
+  ['闖關小測・送出後', () => { const b = document.querySelector('.ps-submit'); if (b) b.click(); }, true],
   ['複習卡正面(長例句)', `(${longWords})().length && (SRS.start('n3', { words: (${longWords})() }), Path.fullOn())`],
   ['複習卡背面', () => { const c = document.querySelector('.srs-card'); if (c) c.click(); }, true],
   ['複習卡打字', () => SRS.setTypeMode && SRS.setTypeMode(true), true],
@@ -150,7 +158,7 @@ const SCREENS = [
   ...['word2meaning', 'meaning2word', 'reading', 'typing', 'listen', 'cloze'].flatMap(ty => [
     ['單字測驗 ' + ty + ' 題目', `(${quizQ})('${ty}')`], ['單字測驗 ' + ty + ' 詳解', quizA, true]]),
   ['文法測驗題目', () => { GrammarDrill.start(); const m = document.querySelector('#gdMode [data-v="quiz"]'); if (m) m.click(); GrammarDrill.begin(); }],
-  ['文法測驗詳解', () => { const o = document.querySelector('#quizBox .qopt'); if (o) o.click(); const s = document.querySelector('#quizBox .qstart'); if (s) s.click(); }, true],
+  ['文法測驗詳解', () => { const o = document.querySelector('#quizBox .qopt'); if (o) o.click(); const s = document.querySelector('#quizBox .ps-submit, #quizBox .qstart'); if (s) s.click(); }, true],
   ['文法翻牌正面', () => { GrammarDrill.start(); const m = document.querySelector('#gdMode button:not([data-v="quiz"])'); if (m) m.click(); const l = document.querySelector('#gdLevel [data-v="n1"]'); if (l) l.click(); GrammarDrill.begin(); }],
   ['文法翻牌背面', () => GrammarDrill.flip(), true],
   ['複習卡打字・答錯', `(${longWords})().length && (SRS.start('n3', { words: (${longWords})() }), Path.fullOn(), SRS.setTypeMode && SRS.setTypeMode(true), setTimeout(() => { const i = document.getElementById('srsTypeIn'); if (i) { i.value = 'あ'; SRS.checkTyped(); } }, 250))`],

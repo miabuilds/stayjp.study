@@ -50,7 +50,7 @@ export function mailId(to, key) {
 }
 
 // 回傳 { sent:true, state } 或 { sent:false, skipped:'same_key'|'same_subject', prev }
-export async function sendOnce({ to, subject, text, html, key, kind = 'reply', extra = {}, dry = false, wait = true }) {
+export async function sendOnce({ to, subject, text, html, key, kind = 'reply', extra = {}, dry = false, wait = true, allowSameSubject = false }) {
   if (!to || !subject || !(text || html)) throw new Error('sendOnce 需要 to / subject / text');
   if (!key) throw new Error('sendOnce 需要 key(這封信在回哪一件事,例如 feedback:<id>)');
   const ref = db.collection('mail').doc(mailId(to, key));
@@ -58,7 +58,8 @@ export async function sendOnce({ to, subject, text, html, key, kind = 'reply', e
   if (cur.exists) return { sent: false, skipped: 'same_key', prev: { subject: cur.data().message?.subject, at: whenOf(cur.data()), state: cur.data().delivery?.state } };
   const hist = await mailHistory(to, 30);
   const dup = hist.find((m) => normSubject(m.subject) === normSubject(subject) && m.state !== 'ERROR');
-  if (dup) return { sent: false, skipped: 'same_subject', prev: dup };
+  // allowSameSubject:Mia 同意的追加信(--followup)才放行;同一封(同 key)仍由上面擋
+  if (dup && !allowSameSubject) return { sent: false, skipped: 'same_subject', prev: dup };
   if (dry) return { sent: false, skipped: 'dry', recent: hist.slice(0, 5) };
   const doc = {
     to: String(to).trim(), bcc: bccAddr(), message: { subject, ...(html ? { html } : { text }) },

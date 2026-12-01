@@ -7,8 +7,8 @@
     return '送出';
   }
   function css() {
-    if (document.getElementById('psCss')) return;
-    var s = document.createElement('style'); s.id = 'psCss';
+    if (document.getElementById('pickSubmitCss')) return;
+    var s = document.createElement('style'); s.id = 'pickSubmitCss';
     s.textContent = '.ps-sel{border-color:var(--ac)!important;box-shadow:0 0 0 2px var(--ac) inset!important;font-weight:700}'
       + '.ps-submit{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--ac);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}'
       + '.ps-submit:disabled{opacity:.4;cursor:default}.ps-submit:active{transform:scale(.985)}';

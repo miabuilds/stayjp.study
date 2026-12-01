@@ -80,6 +80,19 @@ for (const lv of ['n5', 'n4', 'n3', 'n2', 'n1']) {
   }
 }
 
+// 闖關文法那一步的「用你剛背的字造句」(path-skit-n*.js 的 PATH_EG):2026-12-01 才發現這 2,327 句從來沒進過這裡,
+// 所以每一關文法頁的喇叭按了都沒聲音(試用回饋)。
+{
+  const vm = await import('node:vm');
+  const ctx = { window: {} }; ctx.window = ctx; vm.createContext(ctx);
+  for (const f of fs.readdirSync(ROOT).filter((x) => /^path-skit-n\d-\d+\.js$/.test(x)).sort()) {
+    try { vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx); } catch (e) { console.warn('path-skit 讀取失敗', f, e.message); }
+  }
+  let n = 0;
+  for (const [k, arr] of Object.entries(ctx.PATH_EG || {})) for (const e of arr || []) { const j = stripHtml(e.j); if (j) { add(j, `path-eg#${k}`); n++; } }
+  console.log('  path-eg', n);
+}
+
 // Confusables — cf.words[].w + cf.eg[].j
 const confSrc = fs.readFileSync(path.join(ROOT, 'confusables.js'), 'utf8');
 const CONFUSABLES = (new Function(confSrc + '; return typeof CONFUSABLES !== "undefined" ? CONFUSABLES : null;'))();
