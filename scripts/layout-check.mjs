@@ -70,6 +70,8 @@ const MEASURE = async (pageSel) => {
   const legacy = pr.getBoundingClientRect().width < 15; pr.remove();
   const zoomOf = el => { let z = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const v = parseFloat(getComputedStyle(n).zoom); if (v && v !== 1) z *= v; } return z; };
   const rectOf = el => { const r0 = el.getBoundingClientRect(); const z = legacy ? zoomOf(el) : 1; return { top: r0.top * z, bottom: r0.bottom * z, left: r0.left * z, right: r0.right * z, width: r0.width * z, height: r0.height * z }; };
+  // 畫面上直接印出程式碼(圖示標籤被當成文字顯示;2026-12-02 刷題紀錄印出 <i data-ic=edit></i>)
+  { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let nd; while ((nd = tw.nextNode())) { const tx = nd.nodeValue; if (/<\/?[a-z]+[ >]|data-ic=|&lt;|&amp;[a-z]+;/.test(tx) && nd.parentElement && !/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(nd.parentElement.tagName) && nd.parentElement.getBoundingClientRect().width > 0) { out.push('畫面上印出程式碼:「' + tx.trim().slice(0, 40) + '」'); break; } } }
   if (document.documentElement.scrollWidth > W + 1) out.push('整頁可以左右捲(' + document.documentElement.scrollWidth + ' > ' + W + ')');
   const box = root.querySelector('.quiz-box, .shadow-box') || root;
   const br = rectOf(box);
