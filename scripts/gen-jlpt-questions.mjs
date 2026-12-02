@@ -85,8 +85,10 @@ function mutations(r) {
   }
   // 5) 拗音大小字
   chars.forEach((c, i) => {
-    if (YO_BIG[c]) out.push({ t: r.slice(0, i) + YO_BIG[c] + r.slice(i + 1), why: '拗音(小字)誤寫成大字' });
-    if (YO_SMALL[c] && i > 0 && 'きぎしじちにひびぴみり'.includes(chars[i - 1])) out.push({ t: r.slice(0, i) + YO_SMALL[c] + r.slice(i + 1), why: '大字誤寫成拗音(小字)' });
+    // 2026-12-02:不再出「只差大小字」的誤答(こうぎょう vs こうぎよう)——手機上幾乎看不出差別,用戶回報「有兩個選項一樣」。
+    // 改成拗音換母音(ょ↔ゅ、ゃ→ょ),一眼看得出不同。
+    const YO_SWAP = { ょ: 'ゅ', ゅ: 'ょ', ゃ: 'ょ' };
+    if (YO_SWAP[c]) out.push({ t: r.slice(0, i) + YO_SWAP[c] + r.slice(i + 1), why: `拗音唸錯(${c}→${YO_SWAP[c]})` });
   });
   // 6) 掉ん
   chars.forEach((c, i) => {
