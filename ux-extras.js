@@ -204,6 +204,17 @@
     var h = 5381; for (var q = 0; q < t.length; q++) { var cp = t.codePointAt(q); if (cp > 0xffff) q++; h = ((Math.imul(h, 33) ^ cp) >>> 0); }
     return ('0000000' + h.toString(16)).slice(-8);
   }
+  // 「方」指人(かた)還是指方向/比較(ほう):補讀音表是機器產的,「あの方」「ご希望の方は」「参加される方は」全被標成ほう。
+  // 先排除一定是ほう的(〜た方がいい、悪い方へ、〜より…の方が),再認人稱的型:あの/この/その/どの方、〜の方(年配・担当・希望…)、動詞/形容詞修飾+は/に/と/も/を/が増える。
+  function hitoNoKata(t, i) {
+    var nx = t.substr(i + 1, 6), pre = t.slice(Math.max(0, i - 6), i);
+    if (/^(へ|より|向|面|法|針|式|程|角|言|位|策)/.test(nx)) return false;
+    if (/^が(いい|よ[いかくろさ]|良|まし|早|速|安|高|多い|少な|好|楽|無難|得|賢明|ずっと|まだ|むしろ|大き|小さ|上|下|強|弱|近|遠|便利|簡単|うま|おいし|美味)/.test(nx)) return false;
+    if (/(あの|この|その|どの)$/.test(pre) && /^が/.test(nx)) return false;   // その方がいい／この方が早い＝ほう;人的「あの方が」分不出來,寧可不改
+    if (/(あの|この|その|どの|どちらの|年配の|高齢の|お年寄りの|担当の|係の|取引先の|お客様の|希望の|他の|ほかの|多くの|お連れの|関係者の|初めての|お持ちの|ご存じの|お困りの)$/.test(pre)) return true;
+    if (/[るたいなだ]$/.test(pre) && /^(は|には|にも|に[^向]|と|も|を|、|が(増|い[るまな]|お|多く|大勢)|々|です|でしょ|だ)/.test(nx)) return true;
+    return false;
+  }
   function exFuriFor(text) {
     var m = (typeof window !== 'undefined' && window.EX_FURI) ? window.EX_FURI[exHash(text)] : null;
     if (!m || !m.length) return null;
@@ -213,7 +224,11 @@
       // 後面真正留白的段(「消」)就被卡死不標(2026-11-08 KOL 回報漏讀音,全掃 1,677 句中招)。改成往後找第一個對得上的。
       for (var k = 0; k < pairs.length; k++) {
         var run = pairs[k][0];
-        if (t.substr(i, run.length) === run) { var r = pairs[k][1]; pairs.splice(0, k + 1); return { run: run, reading: r }; }
+        if (t.substr(i, run.length) === run) {
+          var r = pairs[k][1]; pairs.splice(0, k + 1);
+          if (run === '方' && r === 'ほう' && hitoNoKata(t, i)) r = 'かた';   // あの方(人)被兩個引擎都念成ほう(2026-12-02 用戶回報)
+          return { run: run, reading: r };
+        }
       }
       return null;
     } };
