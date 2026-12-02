@@ -215,10 +215,10 @@ window.Articles = (function () {
         }
         return '<span class="aw">' + inner + '</span>';
       }
-      var e = look(base) || eSurf;                  // 釋義：先查原形，再查表層
+      var e = KANA_FIX[surf] || look(base) || eSurf;   // 釋義：先查原形，再查表層
       if (!e && window.kanaLookup) e = window.kanaLookup(base) || window.kanaLookup(surf);   // 假名詞 fallback
       if (!e && window.dictExtra) e = window.dictExtra(base) || window.dictExtra(surf);      // 文章補充字典(未收錄詞根治)
-      var w = base, r = (e && e.r) || t.r || frd || '', m = e ? Lc(e.m, e.m_en) : '', c = (e && e.c) || '';
+      var w = (KANA_FIX[surf] || {}).w || base, r = (e && e.r) || t.r || frd || '', m = e ? Lc(e.m, e.m_en) : '', c = (e && e.c) || '';
       var f = t.b ? enOr('活用形', 'conj.') : '';
       var posCls = /動/.test(c) ? ' pos-v' : (/形/.test(c) ? ' pos-a' : (/副/.test(c) ? ' pos-adv' : ''));
       return '<span class="aw jlk' + posCls + '" role="button" tabindex="0" data-w="' + esc(w) + '" data-r="' + esc(r)
@@ -256,6 +256,9 @@ window.Articles = (function () {
     ['った', ['う', 'つ', 'る']], ['んだ', ['ぬ', 'ぶ', 'む']], ['いた', ['く']], ['いだ', ['ぐ']], ['した', ['す', 'する', '']],
     ['て', ['る']], ['た', ['る']]
   ];
+  // 假名同音詞:文章裡寫成假名的「ぶん」都是「分」(ともだちの ぶん=朋友的份、その ぶん=相對地),
+  // 直接查假名會撞到「文」(句子)(2026-12-02 用戶回饋)
+  var KANA_FIX = { 'ぶん': { w: '分', r: 'ぶん', m: '份、部分；「その分」＝相對地', m_en: 'share, portion; その分 = to that extent', c: '名' } };
   function unitData(u) {
     var gd = window.JP_FUNC || {};
     var kl = window.kanaLookup || function () { return null; };
@@ -264,6 +267,8 @@ window.Articles = (function () {
       if (!word) return null;
       var g = gd[word];
       if (g) return { w: word, r: g.r || '', m: Lc(g.m, g.e), c: g.c || '', f: extra || '' };
+      var kf = KANA_FIX[word];
+      if (kf) return { w: kf.w, r: kf.r, m: Lc(kf.m, kf.m_en), c: kf.c, f: extra || '' };
       var e = fl(word);                              // 漢字詞(ENTRY)
       if (e && e.m) return { w: word, r: e.r || '', m: zc(e.m), c: e.c || '', f: extra || '' };
       var ke = kl(word);                             // 假名詞/讀音

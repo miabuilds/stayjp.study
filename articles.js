@@ -3081,7 +3081,6 @@ window.ARTICLES = [
       {
         "t": "~という(傳聞)",
         "note": "「據說~」:増えているという。句尾的という表示傳聞、引述。",
-        "id": "n5-68",
         "t_en": "〜という (hearsay)",
         "note_en": "sentence-final という reports hearsay: \"it is said that ~.\""
       },
@@ -3301,14 +3300,14 @@ window.ARTICLES = [
       {
         "t": "～と いいます／ききます",
         "note": "引用說過或問過的話,把整句放在「と」前面:「これを おねがいします」と いいます。",
-        "id": "n5-38",
+        "id": "n4-40",
         "t_en": "～と いいます / ききます",
         "note_en": "Quote what was said or asked by putting the whole sentence before と."
       },
       {
         "t": "～に いきます(目的)",
         "note": "動詞ます形去ます+に いきます=去做某事。「おくりに いきます」=去寄(東西)。",
-        "id": "n5-31",
+        "id": "n5-37",
         "t_en": "～に いきます (purpose)",
         "note_en": "Verb stem + に いきます = go somewhere to do something: おくりに いきます = go to send it."
       }
@@ -3408,7 +3407,7 @@ window.ARTICLES = [
       {
         "t": "～ておく",
         "note": "事先做好準備。「書いておきました」=趁等待時先寫好,等一下就不用慌。",
-        "id": "n4-30",
+        "id": "n4-25",
         "t_en": "～ておく",
         "note_en": "Do something in advance in preparation: 書いておきました = filled it in beforehand."
       },
@@ -3514,21 +3513,21 @@ window.ARTICLES = [
       {
         "t": "～ように(目的)",
         "note": "表示希望達成的狀態,前面多接可能形或無意志動詞。「審査に通るように」=為了(能)通過審查。",
-        "id": "n3-39",
+        "id": "n3-54",
         "t_en": "～ように (purpose)",
         "note_en": "States a desired outcome; often follows a potential or non-volitional verb: 通るように = so that it passes."
       },
       {
         "t": "～ほうがいい",
         "note": "建議。「そろえておいたほうがいい」=最好事先備齊,語氣比命令柔和但很明確。",
-        "id": "n4-17",
+        "id": "n4-11",
         "t_en": "～ほうがいい",
         "note_en": "Advice: 〜たほうがいい suggests the better course of action."
       },
       {
         "t": "～こそ",
         "note": "強調正是這個。「わからない部分こそ」=正因為是看不出來的部分(才重要)。",
-        "id": "n3-41",
+        "id": "n3-64",
         "t_en": "～こそ",
         "note_en": "Emphasis: “it is precisely this” — わからない部分こそ = precisely the parts you can't tell."
       }
@@ -3621,7 +3620,7 @@ window.ARTICLES = [
       {
         "t": "～に越したことはない",
         "note": "「沒有比…更好的了」,表示某做法最保險。「早めに動くに越したことはない」=越早行動越好。",
-        "id": "n2-18",
+        "id": "n2-62",
         "t_en": "～に越したことはない",
         "note_en": "“Nothing beats doing X” — the safest course of action."
       },
@@ -3642,7 +3641,7 @@ window.ARTICLES = [
       {
         "t": "～つつある",
         "note": "正在持續變化中,比「ている」更書面。「変わりつつある」=正逐漸改變。",
-        "id": "n2-33",
+        "id": "n2-1",
         "t_en": "～つつある",
         "note_en": "Indicates a gradual, ongoing change; more formal than ～ている."
       }
@@ -3749,14 +3748,14 @@ window.ARTICLES = [
       {
         "t": "～たところで",
         "note": "就算做了也沒用,後接否定結果。「改善したところで、根を下ろさない」=就算改善也不會扎根。",
-        "id": "n1-30",
+        "id": "n1-27",
         "t_en": "～たところで",
         "note_en": "Even if you do X, the result won't change (followed by a negative outcome)."
       },
       {
         "t": "～わけではない",
         "note": "部分否定。「定着を意味するわけではない」=並不等於就會留下來。",
-        "id": "n3-41",
+        "id": "n3-43",
         "t_en": "～わけではない",
         "note_en": "Partial negation: it doesn't necessarily mean that…"
       }
@@ -3843,14 +3842,14 @@ window.ARTICLES = [
       {
         "t": "～に いきます(目的)",
         "note": "動詞ます形去ます+に いきます=去做某事。「こうざを つくりに いきます」=去開戶。",
-        "id": "n5-31",
+        "id": "n5-37",
         "t_en": "～に いきます (purpose)",
         "note_en": "Verb stem + に いきます = go somewhere to do something."
       },
       {
         "t": "～と いいました",
         "note": "引用別人說的話,整句放在「と」前面。",
-        "id": "n5-38",
+        "id": "n4-40",
         "t_en": "～と いいました",
         "note_en": "Quotes what someone said; the quoted sentence goes before と."
       },
@@ -3950,14 +3949,14 @@ window.ARTICLES = [
       {
         "t": "～ように言われる",
         "note": "被要求做某事(間接指示)。「書くように言われました」=被要求填寫。",
-        "id": "n4-30",
+        "id": "n3-55",
         "t_en": "～ように言われる",
         "note_en": "To be told/asked to do something (indirect instruction)."
       },
       {
         "t": "～そうです(傳聞)",
         "note": "聽說。「傷めてしまうそうです」=聽說會傷到,消息來自別人。",
-        "id": "n4-3",
+        "id": "n4-32",
         "t_en": "～そうです (hearsay)",
         "note_en": "“I hear that…” — reports information from another source."
       },
@@ -4057,21 +4056,21 @@ window.ARTICLES = [
       {
         "t": "～によって(依…而異)",
         "note": "依前項不同而有差別。「区によって分類も違う」=依區別不同,分類也不同。",
-        "id": "n3-53",
+        "id": "n3-4",
         "t_en": "～によって (varies by)",
         "note_en": "Indicates something differs depending on the preceding noun."
       },
       {
         "t": "～らしい(傳聞)",
         "note": "根據聽來的資訊推斷。「決まるらしい」=據說是這樣決定的。",
-        "id": "n3-41",
+        "id": "n3-52",
         "t_en": "～らしい (hearsay)",
         "note_en": "Expresses information heard from elsewhere."
       },
       {
         "t": "～ているうちに",
         "note": "在持續的過程中不知不覺產生變化。「住んでいるうちに慣れてきた」=住著住著就習慣了。",
-        "id": "n3-11",
+        "id": "n3-13",
         "t_en": "～ているうちに",
         "note_en": "While doing something, a change gradually happens."
       }
@@ -4164,28 +4163,26 @@ window.ARTICLES = [
       {
         "t": "～となると",
         "note": "一旦到了某情況就不同。「実践となると難しい」=真要實踐就難了。",
-        "id": "n2-18",
         "t_en": "～となると",
         "note_en": "“When it comes to…” — the situation changes once you reach that point."
       },
       {
         "t": "～こそ",
         "note": "強調正是這時候。「思わしくないときこそ」=正是不順的時候(才更該)。",
-        "id": "n3-41",
+        "id": "n3-64",
         "t_en": "～こそ",
         "note_en": "Emphasis: “it is precisely then/that.”"
       },
       {
         "t": "～ても構わない",
         "note": "即使…也沒關係。「行っても構わない」=去了也無妨。",
-        "id": "n4-16",
+        "id": "n4-13",
         "t_en": "～ても構わない",
         "note_en": "“It is fine even if…” — grants permission."
       },
       {
         "t": "～というより",
         "note": "與其說是A不如說是B。「作法というより仕組み」=與其說是禮節,不如說是機制。",
-        "id": "n2-33",
         "t_en": "～というより",
         "note_en": "“Rather than A, it is B.”"
       }
@@ -4284,28 +4281,25 @@ window.ARTICLES = [
       {
         "t": "～をとっても",
         "note": "舉一例來看。「習慣ひとつをとっても」=光舉一個習慣來看。",
-        "id": "n1-47",
         "t_en": "～をとっても",
         "note_en": "“Take even just one example of…”"
       },
       {
         "t": "～ゆえに／～ゆえ",
         "note": "書面的原因表現。「壁の薄さゆえ」=因為牆薄。",
-        "id": "n1-30",
+        "id": "n1-23",
         "t_en": "～ゆえ(に)",
         "note_en": "A formal, written way to state a cause."
       },
       {
         "t": "～というより",
         "note": "與其說A不如說B。用來修正說法、把重點導向後項。",
-        "id": "n2-33",
         "t_en": "～というより",
         "note_en": "“Rather than A, it is B.”"
       },
       {
         "t": "裏を返せば",
         "note": "反過來說。用於把同一件事翻到另一面解讀。",
-        "id": "n1-66",
         "t_en": "裏を返せば",
         "note_en": "“Looked at the other way round…”"
       }
@@ -4413,28 +4407,28 @@ window.ARTICLES = [
       {
         "t": "へ(方向)",
         "note": "表示移動的方向,常接「行く」等動詞:「こうえんへ 行く」。",
-        "id": "n5-22",
+        "id": "n5-20",
         "t_en": "へ (direction)",
         "note_en": "Marks the direction of movement, often used with verbs like 行く: 「こうえんへ 行く」."
       },
       {
         "t": "た形+あと",
         "note": "動詞た形加「あと」表示「~之後」:「たべた あと、あそびました」。",
-        "id": "n5-23",
+        "id": "n5-54",
         "t_en": "た-form + あと",
         "note_en": "Adding あと to the plain past (た-form) means \"after doing ~\": 「たべた あと、あそびました」."
       },
       {
         "t": "~たり~たりする",
         "note": "列舉幾個動作或狀態:「バドミントンを したり、しゃしんを とったり しました」。",
-        "id": "n5-24",
+        "id": "n5-56",
         "t_en": "~たり~たりする",
         "note_en": "Used to list a few representative actions or states: 「バドミントンを したり、しゃしんを とったり しました」."
       },
       {
         "t": "も(也)",
         "note": "表示「也一樣」,接在名詞後面:「ともだちも おいしいと いいました」。",
-        "id": "n5-25",
+        "id": "n5-16",
         "t_en": "も (also)",
         "note_en": "Attached after a noun to mean \"also/too\": 「ともだちも おいしいと いいました」."
       }
@@ -4531,28 +4525,26 @@ window.ARTICLES = [
       {
         "t": "~てくれる",
         "note": "別人為自己做某事:「店員さんが 手伝って くれました」(店員幫了我)。",
-        "id": "n4-58",
+        "id": "n4-30",
         "t_en": "〜てくれる",
         "note_en": "Someone does something for you: 「店員さんが 手伝って くれました」(The clerk helped me)."
       },
       {
         "t": "~なくてもいい",
         "note": "表示不必做某事:「レジに ならばなくても いいです」(不用排隊也可以)。",
-        "id": "n4-59",
+        "id": "n4-15",
         "t_en": "〜なくてもいい",
         "note_en": "Expresses that something is not necessary: 「レジに ならばなくても いいです」(You don't have to line up)."
       },
       {
         "t": "~ずつ",
         "note": "表示「每~」平均分配的量:「一つずつ とりだす」(一件一件拿出來)。",
-        "id": "n4-60",
         "t_en": "〜ずつ",
         "note_en": "Indicates an equal amount \"each\": 「一つずつ とりだす」(take out one at a time)."
       },
       {
         "t": "~か~か",
         "note": "表示在兩者中選擇:「げんきんか カードか」(現金還是刷卡)。",
-        "id": "n4-61",
         "t_en": "〜か〜か",
         "note_en": "Indicates a choice between two options: 「げんきんか カードか」(cash or card)."
       }
@@ -4649,28 +4641,26 @@ window.ARTICLES = [
       {
         "t": "~と言われています",
         "note": "表示「大家都說~、據說~」,例:「報連相が大切だと言われています」(大家都說報連相很重要)。",
-        "id": "n3-01",
         "t_en": "〜と言われています",
         "note_en": "Expresses \"it is said that 〜,\" e.g. 「報連相が大切だと言われています」(\"It is said that hourensou is important.\")"
       },
       {
         "t": "~ことです",
         "note": "把動詞句名詞化,表示「就是~這件事」,例:「情報を伝えることです」(就是傳達資訊這件事)。",
-        "id": "n3-02",
         "t_en": "〜ことです",
         "note_en": "Turns a verb phrase into a noun phrase meaning \"it is the act of 〜,\" e.g. 「情報を伝えることです」(\"It is conveying information.\")"
       },
       {
         "t": "~ば",
         "note": "表示條件「如果~的話」,例:「相談すれば、失敗を防げます」(如果商量的話,就能防止失敗)。",
-        "id": "n4-15",
+        "id": "n4-54",
         "t_en": "〜ば",
         "note_en": "Conditional meaning \"if 〜,\" e.g. 「相談すれば、失敗を防げます」(\"If you consult, you can prevent failure.\")"
       },
       {
         "t": "~かもしれません",
         "note": "表示「或許~、也許~」的推測,例:「難しく感じられるかもしれません」(或許會覺得困難)。",
-        "id": "n4-20",
+        "id": "n4-3",
         "t_en": "〜かもしれません",
         "note_en": "Expresses the guess \"maybe 〜,\" e.g. 「難しく感じられるかもしれません」(\"It might feel difficult.\")"
       }
