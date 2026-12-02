@@ -468,7 +468,7 @@ const GrammarDrill = (() => {
     const eg = egOverride || (egOverride === undefined ? _curEg : null) || (g.eg && g.eg[0]);   // 跟題目同一句(以前固定拿第一句,題目挑的是有挖空的那句,會對不上)
     const FR = x => (window.furiganaHTMLRich ? window.furiganaHTMLRich(x) : E(x));
     const full = eg ? String(eg.j).split(/(<em>.*?<\/em>)/).map(x => /^<em>/.test(x) ? '<b style="color:var(--ac)">' + FR(x.replace(/<[^>]+>/g, '')) + '</b>' : FR(x.replace(/<[^>]+>/g, ''))).join('')
-      + '<button type="button" onclick="GrammarDrill.sayEg(' + (wi == null ? '' : wi) + ')" style="border:none;background:none;cursor:pointer;padding:0 0 0 6px;vertical-align:middle;color:var(--ac2)" aria-label="' + _E('播放例句', 'Play') + '"><i data-ic=volume></i></button>' : '';
+      + '<button type="button" onclick="GrammarDrill.sayEg(' + (wi == null ? '' : wi) + ')" style="border:none;background:none;cursor:pointer;position:relative;padding:11px;margin:-11px -11px -11px -5px;vertical-align:middle;color:var(--ac2)" aria-label="' + _E('播放例句', 'Play') + '"><i data-ic=volume></i></button>' : '';
     let h = '<div style="background:var(--bg3);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.9;text-align:left">';
     h += '<div style="font-weight:800;font-size:15px">' + E(g.t) + '</div>';
     if (g.p) h += '<div style="color:var(--ac);font-size:12.5px;margin-top:2px">' + E(g.p) + '</div>';
