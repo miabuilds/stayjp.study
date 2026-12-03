@@ -821,6 +821,9 @@
       + '.quiz-bg.pt-full .qhd .srs-seg button{flex:1;justify-content:center;min-height:38px;border-radius:9px;background:transparent;color:var(--tx2);font-size:14px;font-weight:600;gap:6px}'
       + '.quiz-bg.pt-full .qhd .srs-seg button.on{background:var(--bg2);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}'
       + '.quiz-bg.pt-full .qhd .srs-seg button i{width:15px;height:15px}'
+      // 2026-12-03:外語+特大字(越/印/泰)三顆塞不下,第一顆被推出框外 → 按鈕可縮、字可換行
+      + '.quiz-bg.pt-full .qhd .srs-seg button{min-width:0;white-space:normal;overflow-wrap:break-word;line-height:1.2;text-align:center}.quiz-bg.pt-full .qhd .srs-seg button i{flex:none}'
+      + 'html[data-fs=large] .quiz-bg.pt-full .qhd .srs-seg button,html[data-fs=xlarge] .quiz-bg.pt-full .qhd .srs-seg button{flex-direction:column;gap:2px;padding:5px 4px}'
       + '.quiz-bg.pt-full .qhd .qclose{margin-left:auto !important}'
       // 2026-11-30:關閉鈕原本 38×24,手指不好按 → 40px 圓鈕(layout-check.mjs 抓到的)
       + '.quiz-bg.pt-full .qhd .qclose{flex:none;width:40px !important;height:40px;padding:0 !important;border-radius:50%;display:grid;place-items:center}.quiz-bg.pt-full #qDunno{min-height:38px;padding:0 16px !important;font-size:13px !important}'
