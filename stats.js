@@ -123,6 +123,10 @@ const Stats = (() => {
       border:1px solid var(--bd);background:var(--bg2);color:var(--tx2);
       border-radius:999px;padding:10px 2px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px 0 var(--bd);display:flex;align-items:center;justify-content:center;gap:5px}
     .stat-tab>i,.stat-tab em{flex:none}
+    /* 2026-12-03:外語或大字時藥丸形被撐成三行很醜 → 改圓角方塊、圖示在上、字最多兩行 */
+    html:not([lang^=zh]):not([lang=ja]) .stat-tab,html[data-fs=large] .stat-tab,html[data-fs=xlarge] .stat-tab{
+      flex-direction:column;gap:4px;border-radius:14px;padding:9px 6px;font-size:13px;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:auto}
+    html:not([lang^=zh]):not([lang=ja]) .stat-tab>i,html[data-fs=large] .stat-tab>i,html[data-fs=xlarge] .stat-tab>i{display:block;width:18px;height:18px}
     .stat-tab em{font-style:normal;font-size:11px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--ac);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
     .stat-tab.on em{background:#fff;color:var(--ac)}
     @media (max-width:360px){.stat-tab{font-size:13px}.stat-tab>i{display:none}}
