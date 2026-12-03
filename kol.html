@@ -109,7 +109,7 @@
   const HQ = 'https://staytw.pages.dev/hq/api/partner/stats';
   const q = new URLSearchParams(location.search);
   const code = (q.get('code') || '').toUpperCase();
-  const t = q.get('t') || '';
+  const tok = q.get('t') || '';   // 原本叫 t,跟 i18n.js 的全域 t 撞名 → i18n.js 整支載入失敗、這頁的外語翻譯一直沒生效(2026-12-03 發現)
   const title = document.getElementById('title');
   const kolEl = document.getElementById('kol');
   const body = document.getElementById('body');
@@ -129,15 +129,15 @@
   function isOther(r) { const n = String(r.plan || ''); return OTHER_NAMES.indexOf(n) >= 0 || !!(HQD && HQD.products.some(p => p.key !== 'stayjp' && p.name === n)); }
   let APPS = [];
 
-  if (!code || !t) {
+  if (!code || !tok) {
     title.textContent = '連結不完整';
     body.innerHTML = '<div class="err">這個查詢連結缺少參數,請使用主辦方提供的完整連結。</div>';
   } else {
     const now = new Date();
     // StayJP:一次把全部期間的分潤明細拿回來(算累計與本月);其他 App 由總部統計(總部會回頭向 StayJP 驗這條連結)
-    const pJp = fetch(FN + '?code=' + encodeURIComponent(code) + '&t=' + encodeURIComponent(t) + '&from=2024-01-01&to=' + iso(now))
+    const pJp = fetch(FN + '?code=' + encodeURIComponent(code) + '&t=' + encodeURIComponent(tok) + '&from=2024-01-01&to=' + iso(now))
       .then(r => r.json().then(d => ({ ok: r.ok, d })));
-    const pHq = fetch(HQ + '?c=' + encodeURIComponent(code) + '&t=' + encodeURIComponent(t))
+    const pHq = fetch(HQ + '?c=' + encodeURIComponent(code) + '&t=' + encodeURIComponent(tok))
       .then(r => (r.ok ? r.json() : null)).catch(() => null);
     Promise.all([pJp, pHq]).then(([jp, hq]) => {
       if (!jp.ok || !jp.d.ok) {
@@ -208,6 +208,8 @@
           '<div class="tile"><div class="l">累計成交</div><div class="v num">' + sum('orders') + ' 筆</div></div>' +
         '</div></section>' +
 
+      '<section class="sec"><div class="sec-h"><h2>當期活動</h2><span>可以搭配宣傳的限時優惠</span></div>' + (window.KolCampaign ? KolCampaign.html() : '') + '</section>' +
+
       '<section class="sec"><div class="sec-h"><h2>各 App 成效與連結</h2><span>同一組碼 ' + esc(d.code) + '</span></div>' +
         '<div class="panel">' + shown.map(appHtml).join('') +
         '</div>' +
@@ -230,7 +232,7 @@
           return '<div class="pay"><div class="pay-top"><b>' + ds + ' 已匯款</b><span class="sub">' + sub + '</span><span class="amt num">NT$' + p.net_twd.toLocaleString() + '</span></div>' + pre + '</div>';
         }).join('') + '</div></section>' : '') +
 
-      '<a class="cta" href="kol-payout.html?code=' + encodeURIComponent(d.code) + '&t=' + encodeURIComponent(t) + '">我要領款（線上簽署佣金協議）</a>' +
+      '<a class="cta" href="kol-payout.html?code=' + encodeURIComponent(d.code) + '&t=' + encodeURIComponent(tok) + '">我要領款（線上簽署佣金協議）</a>' +
 
       '<section class="sec"><div class="sec-h"><h2>怎麼算</h2></div><div class="panel pad">' +
         '<div class="note">・只算讀者第一次真的付款，免費試用和之後的續訂不算。退費的那筆不計入。</div>' +
@@ -261,7 +263,7 @@
     if (!from || !to) { res.innerHTML = '<span style="color:#EF4444">請選擇起訖日期。</span>'; return; }
     if (from > to) { res.innerHTML = '<span style="color:#EF4444">起始日不能晚於結束日。</span>'; return; }
     btn.disabled = true; res.textContent = '查詢中…';
-    fetch(FN + '?code=' + encodeURIComponent(code) + '&t=' + encodeURIComponent(t) + '&from=' + from + '&to=' + to)
+    fetch(FN + '?code=' + encodeURIComponent(code) + '&t=' + encodeURIComponent(tok) + '&from=' + from + '&to=' + to)
       .then(r => r.json())
       .then(d => {
         btn.disabled = false;
@@ -288,6 +290,8 @@
       .catch(() => { btn.disabled = false; res.innerHTML = '<span style="color:#EF4444">連線失敗,請稍後再試。</span>'; });
   }
 </script>
+<script src="campaign.js?v=kc1"></script>
+<script src="kol-campaign.js?v=1"></script>
 <script src="icons.js"></script>
 <script src="i18n.js"></script>
 <script src="ui-map.js"></script>

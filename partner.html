@@ -78,6 +78,11 @@
     </div>
     <p class="muted">算法：實付金額 ×（1 − 手續費）× 10%。App 內購手續費 15%，網頁刷卡 2.75%，所以網頁成交的分潤會高一點。各 App 價格不同，實際金額以成效頁為準。<br><b>什麼時候可以領：</b>付款後 30 天退款期過了，該筆就轉為「可領」；這 30 天內退費的不計。可領金額滿 NT$1,000，到成效頁按「我要領款」線上簽署協議、填收款帳戶，每月結算、次月 15 日前匯款（台灣銀行帳戶；住在台灣以外的用 PayPal）。<br><b>稅務：</b>單次領款建議 NT$20,000 以內；單筆超過 NT$20,000 依法須預扣 10% 所得稅並開立扣繳憑單（佣金屬執行業務所得），不論金額年度所得均應列入申報。</p>
   </div>
+  <!-- 當期活動(讀 campaign.js;沒有活動時顯示一行說明) -->
+  <div class="card" id="kolCamp">
+    <h2>當期活動</h2>
+    <div id="kolCampBody"></div>
+  </div>
   <!-- 加入 / 我的連結 -->
   <div class="card" id="join">
     <h2>加入合作夥伴</h2>
@@ -100,6 +105,9 @@
   </footer>
 </div>
 
+<script src="campaign.js?v=kc1"></script>
+<script src="kol-campaign.js?v=1"></script>
+<script>try{document.getElementById("kolCampBody").innerHTML=KolCampaign.html({upcoming:false});}catch(e){}</script>
 <script src="icons.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
