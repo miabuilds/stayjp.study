@@ -20,6 +20,8 @@ for (const d of (await db.collection('transactions').get()).docs) {
   if (amt > 0 && (t.type === 'subscribe' || t.type === 'renew') && t.status === 'success') {
     x.paid_n++; x.gross_twd += amt; x.net_twd += amt * (1 - FEE(t.payment_method)); if (t.type === 'subscribe') x.new_paid_n++;
     x.extra.by_plan[t.plan || '?'] = (x.extra.by_plan[t.plan || '?'] || 0) + amt; x.extra.by_pm[t.payment_method || '?'] = (x.extra.by_pm[t.payment_method || '?'] || 0) + amt;
+    // 綠界月費(首期+每月續扣)另外記一格,總部「每月收入」表的「其中月費每月扣款」用(2026-12-03)
+    if (/ecpay/i.test(t.payment_method || '') && t.plan === 'monthly') x.extra.ecpay_monthly = (x.extra.ecpay_monthly || 0) + amt;
   } else if (amt < 0) { x.refund_n++; x.refund_twd += -amt; }
 }
 for (const d of (await db.collection('trial_used').get()).docs) { const ms = toMs(d.data().started_at); if (ms >= since) D(dayTW(ms)).trial_n++; }
