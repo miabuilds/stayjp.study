@@ -115,8 +115,27 @@ const SITE='https://stayjp.study';
 const area=document.getElementById('joinArea');
 const esc=s=>String(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 
+// Line / IG / Threads / FB 等 App 的內建瀏覽器裡,Google 登入會被擋(Google 不允許在內嵌瀏覽器登入)→ 按了沒反應或跳錯誤。
+// 2026-12-03 Mia:不是主流瀏覽器要提醒大家改用主流瀏覽器開。偵測到就不顯示登入鈕,改顯示怎麼換到 Safari / Chrome。
+const IN_APP=/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Twitter|TikTok|KAKAOTALK|NAVER|Barcelona|BytedanceWebview|; wv\)/i.test(navigator.userAgent||'');
+function inAppNotice(){
+  return '<div style="border:1px solid var(--bd,#e3ddd2);border-radius:12px;padding:16px;background:var(--bg3,#f7f3ec)">'
+    +'<div style="font-weight:800;margin-bottom:6px">請改用 Safari 或 Chrome 開啟這一頁</div>'
+    +'<div class="muted" style="line-height:1.7">你現在是在 App 的內建瀏覽器（Line、IG、Threads、Facebook 等）裡，Google 登入在這裡會被擋下來，沒辦法加入。</div>'
+    +'<ol style="margin:10px 0 12px;padding-left:20px;line-height:1.8"><li>點畫面右上或右下的「⋯」或「⋮」</li><li>選「以瀏覽器開啟」或「在 Safari／Chrome 中開啟」</li></ol>'
+    +'<div class="muted" style="margin-bottom:8px">找不到那個選項的話，把網址複製起來，貼到 Safari 或 Chrome：</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="padding:8px 10px;border-radius:8px;background:#fff;border:1px solid var(--bd,#e3ddd2);font-size:13px">stayjp.study/partner.html</code><button class="btn" id="copyUrlBtn" type="button" style="padding:9px 16px">複製網址</button><span id="copyUrlMsg" class="muted"></span></div></div>';
+}
+function wireCopy(){
+  const b=document.getElementById('copyUrlBtn'); if(!b) return;
+  b.onclick=async()=>{ const u='https://stayjp.study/partner.html', m=document.getElementById('copyUrlMsg');
+    try{ await navigator.clipboard.writeText(u); m.textContent='已複製'; }
+    catch(e){ try{ const t=document.createElement('textarea'); t.value=u; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); m.textContent='已複製'; }catch(e2){ m.textContent='請長按上面的網址複製'; } } };
+}
+
 auth.onAuthStateChanged(async user=>{
   if(!user){
+    if(IN_APP){ area.innerHTML=inAppNotice(); wireCopy(); return; }
     area.innerHTML='<div class="center"><button class="btn" id="loginBtn">用 Google 登入開始</button><div class="muted" style="margin-top:10px">登入後即可取得你的專屬推薦連結。</div></div>';
     document.getElementById('loginBtn').onclick=()=>{ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'}); auth.signInWithPopup(p).catch(e=>{ if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return; area.insertAdjacentHTML('beforeend','<div class="err" style="margin-top:8px">登入失敗:'+esc(e.message)+'</div>'); }); };
     return;
