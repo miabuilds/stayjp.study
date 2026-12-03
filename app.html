@@ -1943,6 +1943,11 @@ html[data-fs="xlarge"] .gc .ex .z,html[data-fs="xlarge"] .gc .nt{font-size:17px}
    zoom 會連框一起放大 → 同步用 calc 縮小框寬高,讓框維持原尺寸、只有內容變大,不溢出螢幕。 ---- */
 html[data-fs="large"] .quiz-box{zoom:1.15;max-height:calc(85vh/1.15)}
 html[data-fs="xlarge"] .quiz-box{zoom:1.28;max-height:calc(85vh/1.28)}
+/* 平板(觸控、短邊 ≥700px):面板只佔畫面中間一塊、字卻跟手機一樣大,平板拿得比較遠 → 看起來很小。
+   2026-12-03 iPad 用戶回饋「字真的太小了,沒辦法放大」。平板上每一級都再放大一階(標準就比手機的「大」還大)。 */
+html.tablet .quiz-box{zoom:1.25;max-height:calc(85vh/1.25)}
+html.tablet[data-fs="large"] .quiz-box{zoom:1.4;max-height:calc(85vh/1.4)}
+html.tablet[data-fs="xlarge"] .quiz-box{zoom:1.55;max-height:calc(85vh/1.55)}
 
 /* ── 字級 +1px 後的窄螢幕收斂(2026-08) ─────────────────────────────
    放大字級後兩處變擠:
@@ -2214,7 +2219,7 @@ try {
 <script src="path-merge.js"></script>
 <script src="grammar-kanji-readings.js"></script>
 <script src="report-form.js" defer></script>
-<script src="ux-extras.js?v=4"></script>
+<script src="ux-extras.js?v=5"></script>
 <script src="ex-furigana.js" defer></script><!-- 例句補讀音表(scripts/gen-ex-furigana.mjs 產生),furiganaHTML 留白處查這張 -->
 <script src="conjugate.js"></script>
 
@@ -6458,6 +6463,8 @@ applyFabMode();
 const FS_LEVELS = ['normal', 'large', 'xlarge'];
 const FS_LABEL = { normal: 'A', large: 'A+', xlarge: 'A++' };
 const FS_NAME = { normal: '標準', large: '大', xlarge: '特大' };
+// 平板判斷:有觸控、而且螢幕短邊 ≥700(iPad mini 是 744)。電腦不算(沒觸控),手機不算(短邊小)。
+try { if ((navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width, screen.height) >= 700) document.documentElement.classList.add('tablet'); } catch (e) {}
 function applyFontSize() {
   let fs = 'normal';
   try { fs = localStorage.getItem('fontSize') || 'normal'; } catch (e) {}

@@ -52,7 +52,7 @@ try { ({ webkit } = require('playwright-core')); } catch (e) {
 const SIZES = [
   ['320x520', 'iPhone SE 一代 App'], ['375x603', 'iPhone SE/8 App'], ['393x759', 'iPhone 15 Pro App'],
   ['430x839', 'iPhone Pro Max App'], ['360x700', 'Android 小螢幕'], ['412x840', 'Android 大螢幕'],
-  ['768x954', 'iPad 直'], ['1280x720', '電腦']
+  ['744x1053', 'iPad mini 直'], ['768x954', 'iPad 直'], ['1180x750', 'iPad 橫'], ['1280x720', '電腦']
 ].filter(s => !ONLY || s[0] === ONLY);
 const FONT = ['', 'large', 'xlarge'];   // 文字大小:標準 / 大 / 特大(12/1:大字體問題最多,三種都跑)
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
@@ -198,6 +198,8 @@ for (const [size, label] of SIZES) {
     await p.waitForTimeout(2200);
     await p.evaluate(() => { document.querySelectorAll('.hg-intro-mask, .ob-mask, .cc-mask.on, [id*=intro i], [id*=welcome i]').forEach(e => { const b = [...e.querySelectorAll('button')].pop(); if (b) b.click(); }); }).catch(() => {});
     for (const tx of ['知道了，開始今天的三步', '先逛逛,跳過']) { try { await p.getByText(tx).click({ timeout: 1500 }); await p.waitForTimeout(300); } catch (e) {} }
+    // 平板(iPad 直/橫)會多放大一階(html.tablet);無頭瀏覽器的觸控判斷不可靠,這裡直接照尺寸掛上
+    await p.evaluate(on => { document.documentElement.classList.toggle('tablet', on); dispatchEvent(new Event('resize')); }, /iPad/.test(label));
     if (fs_) await p.evaluate(v => { document.documentElement.setAttribute('data-fs', v); dispatchEvent(new Event('resize')); }, fs_);
     let problems = 0, n = 0;
     for (const [name, open, keep, pageSel] of SCREENS) {
