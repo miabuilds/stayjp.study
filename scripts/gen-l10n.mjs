@@ -263,10 +263,17 @@ function extractPairs() {
     }
   }
   for (const f of files) {
-    const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    // cvt('繁中') 包在 enOr 第一個參數裡的寫法(enOr(cvt('單元測驗'),'Unit quiz'))以前抽不到 → 外語查不到只能退英文(2026-12-03)。先把 cvt('…') 拆成 '…' 再抽
+    const s = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\bcvt\(\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")\s*\)/g, '$1');
     let m; while ((m = re.exec(s))) { const zh = lit(m[1]), en = lit(m[2]); if (zh && en && CJK.test(zh)) pairs[zh.trim()] = en.trim(); }
     while ((m = reT.exec(s))) { if (!m[1].includes('${')) continue; const zh = tpl(m[1]), en = tpl(m[2]); if (CJK.test(zh) && !/[`$]/.test(zh)) pairs[zh.trim()] = en.trim(); }
     concatPairs(s, pairs);
+  }
+  // JS 樣板裡直接寫死的中文文字節點(`<button data-v="new">還沒學過</button>` 這種沒包 enOr 的):畫面上是靠 translate-layer 逐字查表換的,
+  // 表裡沒有就一直是中文(2026-12-03:英文介面的測驗設定、韓越印泰的「今日學習」)。只收「標籤之間、純文字、有中文沒假名」的短字串。
+  for (const f of files.filter(x => /\.js$/.test(x) && !/^(vocab-n|grammar-n|grammar-detail|path-skit-n|jlpt-questions|jlpt-q-trans|articles|article-|ex-furigana|listening-items|reading-passages|confusables|lang\/)/.test(x))) {
+    const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    for (const m of s.matchAll(/>\s*([^<>`'"{}$\\\n]{1,60}?)\s*</g)) { const t = m[1].replace(/\s+/g, ' ').trim(); if (t.length >= 2 && CJK.test(t) && !KANA.test(t) && !/[=;()]/.test(t) && pairs[t] === undefined && !(t in pairs)) pairs[t] = undefined; }
   }
   // 人工補的缺口(瀏覽器掃出來還是中文的字串):scripts/out/l10n/ui-extra.json = ["繁中", …]
   try { for (const zh of JSON.parse(fs.readFileSync(path.join(OUTDIR, 'ui-extra.json'), 'utf8'))) if (CJK.test(zh) && !pairs[zh]) pairs[zh] = undefined; } catch (_) {}

@@ -97,7 +97,7 @@ const MEASURE = async (pageSel) => {
       if (tr.width && (tr.left - r1.left < 4 || r1.right - tr.right < 4)) out.push('按鈕「' + name + '」字頂到邊框');
     }
     // 按鈕完全沒吃到樣式(2026-12-01:小劇場和送出鈕的 <style> 用了同一個 id,後載的那份被跳過 → 送出鈕變成一條灰灰扁扁的原生按鈕)
-    if (e.tagName === 'BUTTON' && e.textContent.trim() && r.width > 120) { const cs = getComputedStyle(e); if (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) === 0 && r.height < 28) out.push('按鈕「' + name + '」沒吃到樣式(高 ' + Math.round(r.height) + '、沒有內距;檢查 <style> id 有沒有跟別支撞名)'); }
+    if (e.tagName === 'BUTTON' && e.textContent.trim() && r.width > 120) { const cs = getComputedStyle(e); const linkLike = (cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent') && parseFloat(cs.borderTopWidth) === 0;   /* 刻意做成文字連結的按鈕(透明底、沒邊框)不算 */ if (!linkLike && parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) === 0 && r.height < 28) out.push('按鈕「' + name + '」沒吃到樣式(高 ' + Math.round(r.height) + '、沒有內距;檢查 <style> id 有沒有跟別支撞名)'); }
     // 大按鈕黏在上一顆按鈕上(同層或上一個區塊的最後一顆),中間要留空
     if (e.tagName === 'BUTTON' && r.width > br.width * 0.5) { const pv = e.previousElementSibling; const pb = pv && (pv.tagName === 'BUTTON' ? pv : (pv.lastElementChild && pv.lastElementChild.tagName === 'BUTTON' ? pv.lastElementChild : null)); if (pb && !(pv.tagName === 'BUTTON' && pv.parentElement === e.parentElement && pv.className === e.className)) { const p2 = rectOf(pb); if (p2.width > br.width * 0.5 && p2.height > 0 && r.top - p2.bottom < 6 && r.top - p2.bottom > -4) out.push('按鈕「' + name + '」黏在上一顆按鈕上(間距 ' + Math.round(r.top - p2.bottom) + 'px)'); } }
     if (r.height < 32 || r.width < 32) out.push('~按鈕「' + name + '」偏小(' + Math.round(r.width) + '×' + Math.round(r.height) + ')');   // ~ 開頭=提醒,不算失敗
