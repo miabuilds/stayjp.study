@@ -93,10 +93,18 @@ export async function audioQuery(text, speaker = SPEAKER) {
       kana,
     };
   }
+  // "clear:<文字>" 模式(2026-12-03 用戶回報「永遠」聽打時發音不清楚):整個字只有母音和ん的詞(えいえん、おおい、いいん…)
+  // 正常語速下幾個母音連在一起,學習者聽不出有幾拍。照常分析重音後放慢一點、每拍拉長、尾巴的ん拉到聽得見。
+  const clear = text.startsWith('clear:'); if (clear) text = text.slice(6);
   const url = `${ENGINE}/audio_query?text=${encodeURIComponent(text)}&speaker=${speaker}`;
   const res = await fetchT(url, { method: 'POST' });
   if (!res.ok) throw new Error(`audio_query ${res.status}: ${await res.text()}`);
-  return res.json();
+  const q = await res.json();
+  if (clear) {
+    for (const p of q.accent_phrases || []) for (const m of p.moras || []) { m.vowel_length = (m.vowel_length || 0.1) * 1.3; if (m.text === 'ン' && m.vowel_length < 0.18) m.vowel_length = 0.18; }
+    q.speedScale = 0.9; q.prePhonemeLength = Math.max(q.prePhonemeLength || 0, 0.15); q.postPhonemeLength = Math.max(q.postPhonemeLength || 0, 0.15);
+  }
+  return q;
 }
 
 // 四国めたん(speaker 2)的字首「シュ」子音只有 0.03s,聽起來像つ/す(2026-11-03 用戶回報 宿題 句子發音怪、whisper 也聽成つくだい;趣味→すみ 同病)。
