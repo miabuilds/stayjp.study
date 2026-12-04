@@ -339,7 +339,7 @@ if(lang()==='zh-CN') ensureOpenCC().then(render);
 // 從跟讀頁回來(整頁重載的情況):接回那集那句
 try{ const r=takeRet(); if(r) resumeAt(r); else { const q=+new URLSearchParams(location.search).get('ep'); if(q && EPS.some(e=>e.n===q)) openEp(q,false); } }catch(e){}
 </script>
-<script src="font-scale.js"></script>
+<script src="font-scale.js?v=2"></script>
 <script src="back-to-top.js"></script>
 <script defer src="newbie-offer.js"></script>
 <script defer src="acq.js"></script>

@@ -20,8 +20,11 @@
   body{background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
   .wrap{max-width:640px;margin:0 auto;padding:0 18px}
   header{display:flex;align-items:center;gap:10px;padding:16px 0}
+  /* 放大字級時頂欄四顆(返回/站名/關於/EN)塞不下會直排 → 頂欄維持原大小,內容照樣放大 */
+  html[data-fs="large"] .wrap>header,html[data-fs="xlarge"] .wrap>header,html.tablet .wrap>header{zoom:calc(1/var(--fz,1))}
   header .logo{font-family:var(--serif);font-weight:700;font-size:17px}
   header .sp{flex:1}
+  header>a,header>button{white-space:nowrap;flex-shrink:0} header .logo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   header a,.langbtn{color:var(--tx2);text-decoration:none;font-size:14px;background:none;border:0;cursor:pointer;font-family:inherit}
   .langbtn{border:1.5px solid var(--ac);border-radius:999px;padding:5px 13px;color:var(--ac);font-weight:600}
   .hero{text-align:center;padding:26px 0 10px}
@@ -74,7 +77,7 @@
 <script src="accent.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WP4D34LE3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-2WP4D34LE3',{'app_platform':(window.STAYJP_NATIVE&&window.STAYJP_NATIVE.isNativeApp)?'app':'web'});</script>
-<script src="ui-modal.js"></script>
+<script src="ui-modal.js?v=2"></script>
 </head>
 <body data-lang="zh">
 <div class="wrap">
@@ -573,7 +576,7 @@ if(window.speechSynthesis) speechSynthesis.getVoices();
 <script src="i18n.js"></script>
 <script src="translate-layer.js"></script>
 <script src="bilingual-sync.js"></script>
-<script src="font-scale.js"></script>
+<script src="font-scale.js?v=2"></script>
 <script src="back-to-top.js"></script>
 <script defer src="newbie-offer.js"></script>
 <script defer src="acq.js"></script>

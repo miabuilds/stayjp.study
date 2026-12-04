@@ -733,7 +733,7 @@ const Stats = (() => {
       <div style="${box}">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="font-size:16px"><i data-ic=book></i></span><span style="font-weight:600;color:var(--tx)">文字大小</span></div>
         <div style="${seg}">
-          ${FS_OPTS.map(o=>`<button style="${chip(fs===o.k)}" onclick="Stats._setFont('${o.k}',this)">${o.n}</button>`).join('')}
+          ${FS_OPTS.map(o=>`<button style="${chip(fs===o.k).replace('min-width:72px;','min-width:0;flex-basis:0;white-space:nowrap;').replace('padding:9px 10px','padding:9px 0').replace('font-size:13px','font-size:12.5px;letter-spacing:-.3px')}" onclick="Stats._setFont('${o.k}',this)">${o.n}</button>`).join('')}
         </div>
       </div>
       <div style="${box}">

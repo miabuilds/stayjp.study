@@ -47,7 +47,7 @@
   .grid{display:grid;gap:8px}
   .g5{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
   .g3{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
-  .g2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}   /* min(100%,…):放大字級/窄螢幕時欄寬不超過容器,不會撐出橫向捲動 */
   .cell{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .12s,transform .07s;display:flex;align-items:baseline;gap:8px}
   .cell:hover{border-color:var(--ac)} .cell:active{transform:scale(.98)}
   .cell .form{font-weight:800;font-size:16px;color:var(--tx);flex-shrink:0}
@@ -291,7 +291,7 @@ if(I18n.getLang()==='zh-CN') ensureOpenCC().then(()=>{ render(); staticI18n(); }
 // 改用 essentials-lessons.js 的同一套出題/作答(選 → 送出 → 詳解 → 自己按下一題,錯題進錯題本)。
 // 這裡是總表頁的自由練習,不算進「日語從頭學」的打勾(打勾=小課最後的綜合測驗)。
 </script>
-<script src="font-scale.js"></script>
+<script src="font-scale.js?v=2"></script>
 <script src="back-to-top.js"></script>
 <script defer src="newbie-offer.js"></script>
 <script defer src="acq.js"></script>

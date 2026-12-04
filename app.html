@@ -1948,6 +1948,24 @@ html[data-fs="xlarge"] .quiz-box{zoom:1.28;max-height:calc(85vh/1.28)}
 html.tablet .quiz-box{zoom:1.25;max-height:calc(85vh/1.25)}
 html.tablet[data-fs="large"] .quiz-box{zoom:1.4;max-height:calc(85vh/1.4)}
 html.tablet[data-fs="xlarge"] .quiz-box{zoom:1.55;max-height:calc(85vh/1.55)}
+/* ---- 全域字級(2026-12-04):面板、我的、闖關地圖、更多選單 也跟著文字大小整塊等比放大。
+   原本只有單字卡/文法卡/測驗會變大,Mia:「很多頁面點進去還是沒有變大,面板的字也沒有」。
+   用 zoom(字、圖示、間距一起放大,排版比例不變 → 不容易破版);內容寬度會自動變窄重排,等同在比較小的手機上看。
+   窄螢幕(<360)放大倍率收斂,避免卡片擠到換行破版。頂欄不放大(九顆分頁塞不下)。 ---- */
+html[data-fs="large"]{--fz:1.12}
+html[data-fs="xlarge"]{--fz:1.25}
+@media(max-width:359px){html[data-fs="large"]{--fz:1.08}html[data-fs="xlarge"]{--fz:1.16}}
+html.tablet{--fz:1.15}
+html.tablet[data-fs="large"]{--fz:1.3}
+html.tablet[data-fs="xlarge"]{--fz:1.45}
+.mn>.hub,.mn>.pf2,.pt-mapin{zoom:var(--fz,1)}
+#moreMenu{zoom:var(--fz,1);max-height:calc((100vh - 76px)/var(--fz,1)) !important}
+/* 浮層:用聽的背單字、小狸助教 也跟著放大;固定高度上限除回去,不超出螢幕 */
+.vl-wrap{zoom:var(--fz,1)}
+#tutorPanel{zoom:var(--fz,1);max-height:calc(86vh/var(--fz,1)) !important}
+@media (min-width:900px){#tutorPanel{max-height:calc(min(680px,88vh)/var(--fz,1)) !important}}
+html[data-fs="large"] .ftb-btn span{font-size:12px}
+html[data-fs="xlarge"] .ftb-btn span{font-size:13px}
 
 /* ── 字級 +1px 後的窄螢幕收斂(2026-08) ─────────────────────────────
    放大字級後兩處變擠:
@@ -2194,7 +2212,7 @@ try {
 <script src="accent.js"></script>
 <script src="icons.js"></script>
 <script src="pick-submit.js?v=2"></script>
-<script src="ui-modal.js"></script>
+<script src="ui-modal.js?v=2"></script>
 <script src="grammar-song.js?v=2"></script>
 <script>
 // 本機儲存滿了的防呆(2026-11-19 回報:背了四千多字的人,字卡按「記得/不熟/不會」完全沒反應)。
@@ -6641,7 +6659,7 @@ function toggleDetail(btn) {
 <script src="placement.js"></script>
 <script src="vocab-listen.js?v=3"></script>
 <script src="staytw-card.js"></script>
-<script src="stats.js?v=10"></script>
+<script src="stats.js?v=11"></script>
 <script src="grammar-glossary.js"></script>
 <script src="grammar-drill.js?v=6"></script>
 <script src="mock-exam.js"></script>

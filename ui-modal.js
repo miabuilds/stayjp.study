@@ -26,7 +26,8 @@
     border:1px solid var(--line,var(--bd,#e5e0d8));background:none;color:var(--ink,var(--tx,#222))}
   .aui-btn.pri{background:var(--accent,var(--ac,#C6553B));border-color:var(--accent,var(--ac,#C6553B));color:#fff}
   /* 字級放大 → 彈窗寬度等比放大(固定 px 寬會讓大字擠成一團);涵蓋全站各彈窗卡 */
-  html[data-fs="large"] .aui-card{max-width:min(92vw,450px)}html[data-fs="xlarge"] .aui-card{max-width:min(92vw,500px)}
+  /* 文字大小:整張卡等比放大(--fz 由 app.html / font-scale.js 依字級設定;沒設就是 1)。高度上限跟著除回去,不超出螢幕 */
+  .aui-card{zoom:var(--fz,1);max-height:calc(82vh/var(--fz,1))}
   html[data-fs="large"] .hm-card{max-width:min(92vw,473px)}html[data-fs="xlarge"] .hm-card{max-width:min(92vw,525px)}
   html[data-fs="large"] .onb-card{max-width:min(92vw,428px)}html[data-fs="xlarge"] .onb-card{max-width:min(92vw,475px)}
   html[data-fs="large"] .modal{max-width:min(92vw,540px)}html[data-fs="xlarge"] .modal{max-width:min(92vw,600px)}

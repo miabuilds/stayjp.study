@@ -69,7 +69,13 @@ const MEASURE = async (pageSel) => {
   const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;zoom:2;visibility:hidden'; document.body.appendChild(pr);
   const legacy = pr.getBoundingClientRect().width < 15; pr.remove();
   const zoomOf = el => { let z = 1; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const v = parseFloat(getComputedStyle(n).zoom); if (v && v !== 1) z *= v; } return z; };
-  const rectOf = el => { const r0 = el.getBoundingClientRect(); const z = legacy ? zoomOf(el) : 1; return { top: r0.top * z, bottom: r0.bottom * z, left: r0.left * z, right: r0.right * z, width: r0.width * z, height: r0.height * z }; };
+  // 整頁型畫面(我的、面板)被 zoom 的是「會跟著頁面捲動的內容區」:舊引擎回報的座標是沒放大的版面位置,
+  // 捲下去之後直接乘 zoom 會差很多(2026-12-04 全域字級上線前,設定頁每顆按鈕都被誤判成「捲不進畫面」)。
+  // 正確換算:以最外層被 zoom 的那塊為原點,原點不動、裡面的距離乘 zoom。
+  const zRoot = el => { let zr = null; for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const v = parseFloat(getComputedStyle(n).zoom); if (v && v !== 1) zr = n; } return zr; };
+  const rectOf = el => { const r0 = el.getBoundingClientRect(); const z = legacy ? zoomOf(el) : 1;
+    if (pageSel && legacy && z !== 1) { const zr = zRoot(el), o = zr.getBoundingClientRect(); const X = v => o.left + (v - o.left) * z, Y = v => o.top + (v - o.top) * z; return { top: Y(r0.top), bottom: Y(r0.bottom), left: X(r0.left), right: X(r0.right), width: r0.width * z, height: r0.height * z }; }
+    return { top: r0.top * z, bottom: r0.bottom * z, left: r0.left * z, right: r0.right * z, width: r0.width * z, height: r0.height * z }; };
   // 畫面上直接印出程式碼(圖示標籤被當成文字顯示;2026-12-02 刷題紀錄印出 <i data-ic=edit></i>)
   { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let nd; while ((nd = tw.nextNode())) { const tx = nd.nodeValue; if (/<\/?[a-z]+[ >]|data-ic=|&lt;|&amp;[a-z]+;/.test(tx) && nd.parentElement && !/^(SCRIPT|STYLE|TEXTAREA|CODE|PRE)$/.test(nd.parentElement.tagName) && nd.parentElement.getBoundingClientRect().width > 0) { out.push('畫面上印出程式碼:「' + tx.trim().slice(0, 40) + '」'); break; } } }
   if (document.documentElement.scrollWidth > W + 1) out.push('整頁可以左右捲(' + document.documentElement.scrollWidth + ' > ' + W + ')');
