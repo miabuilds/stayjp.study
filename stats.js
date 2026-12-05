@@ -726,6 +726,7 @@ const Stats = (() => {
     const chip3 = (on)=>chip(on).replace('flex:1 1 auto;min-width:72px;','min-width:0;min-height:40px;').replace('padding:9px 10px','padding:8px 4px');
     const seg2 = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px';
     const chipG = (on)=>chip(on).replace('flex:1 1 auto;min-width:72px;max-width:100%;overflow-wrap:anywhere;line-height:1.3;','min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;').replace('padding:9px 10px','padding:9px 4px');
+    window.__repDraw = () => { const b = document.getElementById('ttsRepBox'); if (b && window.TtsRepeat) { b.innerHTML = _repRow(seg5, chipG); try { if (window.Icons && Icons.apply) Icons.apply(b); } catch (e) {} } };
     const chip = (on)=>'flex:1 1 auto;min-width:72px;max-width:100%;overflow-wrap:anywhere;line-height:1.3;text-align:center;padding:9px 10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid '+(on?'var(--ac)':'var(--bd)')+';background:'+(on?'var(--ac)':'transparent')+';color:'+(on?'#fff':'var(--tx)');
     const LVN=['none','n5','n4','n3','n2'], LVL={none:'零基礎',n5:'N5',n4:'N4',n3:'N3',n2:'N2'};
     const GLN=['n5','n4','n3','n2','n1'];
@@ -765,6 +766,7 @@ const Stats = (() => {
         <input type="range" id="ttsSpeedSlider" min="0.5" max="1.5" step="0.05" value="${speedVal}" style="width:100%;display:block" oninput="setTtsSpeed(this.value)">
         <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--tx3);margin-top:4px"><span>0.5x 慢</span><span>1.0x 標準</span><span>1.5x 快</span></div>
       </div>
+      ${window.TtsRepeat ? `<div style="${box}" id="ttsRepBox" data-nolang>${_repRow(seg5, chipG)}</div>` : ''}
       <div style="${box}">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:16px"><i data-ic=target></i></span><span style="font-weight:600;color:var(--tx)">我的程度</span></div>
         <div style="font-size:12px;color:var(--tx2);margin-bottom:10px">背單字會跳過你已學完的級數 · <button type="button" style="font:inherit;font-size:12px;font-weight:700;color:var(--ac);background:none;border:0;padding:5px 0;margin:-5px 0;cursor:pointer;text-decoration:underline" onclick="if(window.Placement)Placement.start()">不確定?3 分鐘測一下</button></div>
@@ -814,6 +816,13 @@ const Stats = (() => {
   // 就地把選取樣式套到這顆、同組其他顆還原(不整頁重畫→不跳走、不丟捲動位置,可連續設定多項)
   function _markChip(el){ if(!el||!el.parentNode)return; [...el.parentNode.children].forEach(b=>{ b.style.border='1px solid var(--bd)'; b.style.background='transparent'; b.style.color='var(--tx)'; }); el.style.border='1px solid var(--ac)'; el.style.background='var(--ac)'; el.style.color='#fff'; }
   function _setFont(k,el){ try{ localStorage.setItem('fontSize',k); }catch(e){} if(typeof applyFontSize==='function')applyFontSize(); _markChip(el); if(typeof showToast==='function')showToast('文字大小已更新'); }
+  // 按喇叭重複播放(文字用 app.html 的 TtsRepeat.tx,七語自帶,所以整塊 data-nolang 不進自動翻譯)
+  function _repRow(seg5, chipG){
+    const R = window.TtsRepeat, n = R.get();
+    return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:16px"><i data-ic=refresh></i></span><span style="font-weight:600;color:var(--tx)">${_esc(R.tx('label'))}</span></div>
+        <div style="${seg5.replace('repeat(5,','repeat(3,')}">${R.opts.map(v=>`<button style="${chipG(n===v)}" onclick="TtsRepeat.set(${v})">${_esc(v ? R.tx('t').replace('{n}', v) : R.tx('inf'))}</button>`).join('')}</div>
+        <div style="font-size:12px;color:var(--tx2);line-height:1.6;margin-top:10px">${_esc(R.tx('note'))}</div>`;
+  }
   function _setFab(k,el){ try{ localStorage.setItem('fab_mode',k); }catch(e){} if(typeof applyFabMode==='function')applyFabMode(); _markChip(el); if(typeof showToast==='function')showToast('已更新'); }
   function _setTheme(mode,el){ const isDark=document.documentElement.getAttribute('data-theme')==='dark'; if((mode==='dark')!==isDark && typeof toggleTheme==='function') toggleTheme(); _markChip(el); if(typeof showToast==='function')showToast('主題已切換'); }
   function _setLevel(kind,v,el){ try{ localStorage.setItem(kind==='base'?'base_level':'goal_level', v); }catch(e){} if(typeof saveAllCloud==='function')saveAllCloud(); _markChip(el); if(typeof showToast==='function')showToast(kind==='base'?'程度已更新':'目標考級已更新'); }
