@@ -120,7 +120,7 @@ const OB=(()=>{
         {v:'2026-12-06',ic:'',t:'今年 12 月(12/6)',d:'衝刺模式:每天進度會排緊一點'},
         {v:'2027-07-04',ic:'',t:'明年 7 月',d:'穩紮穩打,基礎打好'},
         {v:'',ic:'',t:'還沒決定',d:'先開始學,之後再設考試日'},
-      ].filter(function(o){ return !o.v || new Date(o.v+'T23:59:59+09:00').getTime() >= Date.now(); }),   // 考過的場次不再列(12/7 起只剩明年 7 月)
+      ].filter(function(o){ return !o.v || new Date(o.v+'T12:00:00+09:00').getTime() >= Date.now(); }),   // 考過的場次不再列(考試當天中午開考後就不列)
       key:'exam' },
     { id:'level', kick:'3 / 4・起點', h:'你現在的程度?', sub:'決定從哪裡開始,不浪費時間重學。',
       opts:[
@@ -156,7 +156,7 @@ const OB=(()=>{
       if(s.opts){
         inner='<div class="kick">'+s.kick+'</div><h1>'+s.h+'</h1><div class="sub">'+s.sub+'</div>'+
           '<div class="opts">'+s.opts.map(o=>
-            '<button class="opt" onclick="OB.pick(this,\''+s.key+'\',\''+o.v+'\')"><span class="ic">'+o.ic+'</span><span><span class="t">'+o.t+'</span><div class="d">'+o.d+'</div></span><span class="chk"><i data-ic=check></i></span></button>').join('')+'</div>';
+            '<button class="opt" onclick="OB.pick(this,\''+s.key+'\',\''+o.v+'\')">'+(o.ic?'<span class="ic">'+o.ic+'</span>':'')+'<span><span class="t">'+o.t+'</span><div class="d">'+o.d+'</div></span><span class="chk"><i data-ic=check></i></span></button>').join('')+'</div>';
       }
       return '<div class="slide'+(i===0?' on':'')+'" id="sl'+i+'">'+inner+'</div>';
     }).join('');

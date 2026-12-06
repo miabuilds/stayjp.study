@@ -225,6 +225,7 @@ const HubGuide = (() => {
   // ── 改版說明(第一次進引導版自動跳一次;探索最下面可以重看)──
   function intro(force) {
     if (!force && ls('hg_intro')) return;
+    if (!force && window.__obStarting) return;   // 剛從新手引導按「開始今天的 N 個」進來:先讓他上第一課,回到首頁再說明
     if (document.getElementById('hgIntro')) return;
     const old = Object.keys(lsJson('study_log', {})).some((k) => k < today());
     const row = (ic, t, d) => '<li><span class="hg-in-ic"><i data-ic=' + ic + '></i></span><span><b>' + t + '</b><small>' + d + '</small></span></li>';
@@ -238,8 +239,9 @@ const HubGuide = (() => {
       + '<ul>'
       + row('flag', L('每天三步，照著按就好', 'Three steps a day'), L('今天的關卡 → 複習到期的字 → 刷 5 題 JLPT。按最上面那顆「開始」，做完會自己接下一步。', 'Today’s level → review → 5 JLPT questions. Tap Start and it moves you along.'))
       + row('grid', L('其他功能都在「探索」', 'Everything else is in Explore'), L('單字、文法、AI 聊聊、YouTube 跟讀、文章…在底部第二顆「探索」，每個都寫了它是做什麼的。', 'Vocab, grammar, AI chat, YouTube, reading… second tab at the bottom.'))
-      + row('check', L('進度、收藏都沒動', 'Your progress is untouched'), L('學過的字、闖關進度、單字本、連續天數全部照舊。', 'Words, levels, notebook and streak are all the same.'))
-      + row('refresh', L('不習慣可以換回去', 'You can switch back'), L('到「探索」最下面按「換回舊版面板」。', 'Bottom of Explore → “Switch back to the old home”.'))
+      // 下面兩列是寫給改版前就在用的人看的;新用戶沒有「以前」,不顯示
+      + (old ? row('check', L('進度、收藏都沒動', 'Your progress is untouched'), L('學過的字、闖關進度、單字本、連續天數全部照舊。', 'Words, levels, notebook and streak are all the same.'))
+      + row('refresh', L('不習慣可以換回去', 'You can switch back'), L('到「探索」最下面按「換回舊版面板」。', 'Bottom of Explore → “Switch back to the old home”.')) : '')
       + '</ul>'
       + '<button type="button" class="hg-in-ok" onclick="HubGuide.introClose()">' + L('知道了，開始今天的三步', 'Got it') + '</button>'
       + '</div>';

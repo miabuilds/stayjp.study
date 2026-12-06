@@ -1488,7 +1488,7 @@ const VOCAB_N2 = [
 {w:"水産",r:"すいさん",m:"水產",c:"名",ex:{j:"この町は水産業が盛んで、新鮮な魚が安く手に入ります。",z:"這個城鎮漁業興盛,能以便宜的價格買到新鮮的魚。",e:"The fishing industry thrives in this town, so fresh fish is available cheaply."}},
 {w:"関税",r:"かんぜい",m:"關稅",c:"名",ex:{j:"輸入品に高い関税を課したことで、国内の物価が上昇し始めた。",z:"由於對進口商品課徵高額關稅,國內物價開始上漲。",e:"Because high tariffs were imposed on imported goods, domestic prices have begun to rise."}},
 {w:"輸出入",r:"ゆしゅつにゅう",m:"進出口",c:"名",ex:{j:"港湾の設備が老朽化し、輸出入の手続きに時間がかかっている。",z:"由於港口設備老化,進出口的手續花費了不少時間。",e:"As the port facilities have aged, import and export procedures are taking a long time."}},
-{w:"為替",r:"かわせ",m:"匯率",c:"名",ex:{j:"為替相場の急激な変動により、輸出企業の利益は大きく左右される。",z:"由於匯率的劇烈波動,出口企業的利潤受到很大的左右。",e:"Due to sharp fluctuations in the exchange rate, the profits of export companies are greatly affected."}},
+{w:"為替",r:"かわせ",m:"匯兌、外匯",c:"名",ex:{j:"為替相場の急激な変動により、輸出企業の利益は大きく左右される。",z:"由於匯率的劇烈波動,出口企業的利潤受到很大的左右。",e:"Due to sharp fluctuations in the exchange rate, the profits of export companies are greatly affected."}},
 {w:"円高",r:"えんだか",m:"日圓升值",c:"名",ex:{j:"急速な円高が進み、海外旅行者にとっては割安感が増している。",z:"日圓迅速升值,對出國旅遊者來說划算感更強了。",e:"With the rapid appreciation of the yen, overseas travelers increasingly feel that things are a bargain."}},
 {w:"円安",r:"えんやす",m:"日圓貶值",c:"名",ex:{j:"円安の影響で輸入原料が高騰し、多くのメーカーが値上げを迫られた。",z:"受日圓貶值影響,進口原料價格飆漲,許多廠商被迫漲價。",e:"Due to the weak yen, imported raw materials have soared, forcing many manufacturers to raise prices."}},
 {w:"停電",r:"ていでん",m:"停電",c:"名",ex:{j:"台風の影響で、昨夜は三時間ほど停電しました。",z:"受颱風影響,昨晚停電了大約三個小時。",e:"Because of the typhoon, the power was out for about three hours last night."}},

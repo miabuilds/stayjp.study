@@ -376,6 +376,11 @@
       document.body.appendChild(bar);
     } catch (e) {}
   }
+  let qbTimer = 0;
+  function qbOpen(badge) {
+    badge.classList.remove('qb-min'); clearTimeout(qbTimer);
+    qbTimer = setTimeout(() => { const b = document.getElementById('quotaBadge'); if (b) b.classList.add('qb-min'); }, 6000);
+  }
   function refreshBadge() {
     maybeExpiryBanner();
     let badge = document.getElementById('quotaBadge');
@@ -389,8 +394,23 @@
       // bottom 要避開底部導覽列(.ftb,高度 var(--btm))+ 瀏海安全區,否則手機上會蓋住「學習」tab
       badge.style.cssText = 'position:fixed;bottom:calc(var(--btm, 56px) + env(safe-area-inset-bottom) + 12px);left:14px;background:rgba(0,0,0,.78);color:#fff;padding:8px 12px;border-radius:10px;font-size:11px;font-family:-apple-system,sans-serif;line-height:1.5;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:pointer;max-width:220px';
       badge.title = '免費版每日額度。點擊查看訂閱方案。';
-      badge.onclick = () => goToPlans();
+      // 2026-12-06 實測:這塊常駐會蓋住五十音表、探索頁標題、課名 → 顯示 6 秒後自己縮成一顆小標;
+      // 點小標先展開(再 6 秒),展開時再點才去方案頁。全螢幕的五十音頁整個收掉。
+      badge.onclick = () => { if (badge.classList.contains('qb-min')) { qbOpen(badge); return; } goToPlans(); };
+      if (!document.getElementById('qbCss')) {
+        const st = document.createElement('style'); st.id = 'qbCss';
+        st.textContent = '#quotaBadge.qb-min{padding:2px 9px 2px 8px!important;border-radius:0 9px 0 0!important;background:rgba(0,0,0,.5)!important;box-shadow:none!important;font-size:10px!important;line-height:1.5!important;left:0!important;bottom:calc(var(--btm, 56px) + env(safe-area-inset-bottom))!important}'   // 縮小後貼在底部導覽列左上角,只佔一小角
+          + '#quotaBadge.qb-min>*{display:none!important}#quotaBadge.qb-min::before{content:attr(data-short)}'
+          + 'body:has(#kanaMask) #quotaBadge,body:has(#jrMask) #quotaBadge.qb-min{display:none!important}';
+        document.head.appendChild(st);
+      }
       document.body.appendChild(badge);
+      qbOpen(badge);
+    }
+    {
+      const l = uiLang(), fgn = isFg();
+      badge.dataset.short = trial ? (fgn ? pk('試用中', 'Trial') : (l === 'zh-CN' ? '试用中' : '試用中'))
+        : (fgn ? pk('免費版', 'Free plan') : (l === 'zh-CN' ? '免费版' : '免費版'));
     }
     if (trial) {
       const daysLeft = trialDaysLeft();

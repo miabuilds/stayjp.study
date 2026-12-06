@@ -24,6 +24,7 @@ window.Kana = (function () {
     st.textContent = [
       '#kanaMask{position:fixed;inset:0;z-index:9000;background:var(--bg,#faf9f6);overflow-y:auto;-webkit-overflow-scrolling:touch}',
       '.kana-wrap{max-width:560px;margin:0 auto;padding:14px 16px 90px}',
+      'body:has(#kanaMask) #tutorFab,body:has(#kanaMask) #tutorHint{display:none!important}',   // 全螢幕的五十音表:右下 AI 小狸會蓋住「ほ」那一欄
       '.kana-top{position:sticky;top:0;background:var(--bg,#faf9f6);display:flex;align-items:center;gap:10px;padding:8px 0 10px;border-bottom:1px solid var(--bd,#e8e5e0);z-index:2}',
       '.kana-tk{width:44px;height:auto;flex-shrink:0}',
       '.kana-ti{display:flex;flex-direction:column;gap:1px;min-width:0}',
@@ -73,6 +74,18 @@ window.Kana = (function () {
       '.kq-prompt{font-size:72px;font-weight:700;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif;color:var(--tx,#2c2c2c);margin:10px 0 24px}',
       '.kq-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px;margin:0 auto}',
       '.kq-opt{border:1px solid var(--bd,#ddd);background:var(--bg2,#fff);color:var(--tx,#333);border-radius:12px;padding:15px;font-size:18px;font-weight:600;cursor:pointer}',
+      '.kq-opt.sel{border-color:var(--ac,#d4654a);box-shadow:0 0 0 2px var(--ac,#d4654a) inset}',
+      '.kq-opt:disabled{cursor:default;opacity:1}',
+      '.kq-go{display:block;width:100%;max-width:360px;margin:18px auto 0;border:none;background:var(--ac,#d4654a);color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}',
+      '.kq-go:disabled{opacity:.4;cursor:default}',
+      '.kq-why{max-width:360px;margin:16px auto 0;padding:13px 14px;border-radius:12px;text-align:left;font-size:14px;line-height:1.6;border:1px solid var(--bd,#ddd);background:var(--bg2,#fff);color:var(--tx,#333)}',
+      '.kq-why.ok{border-color:#16a34a}.kq-why.ng{border-color:#ef4444}',
+      '.kq-why b{display:block;margin-bottom:4px}.kq-why.ok b{color:#16a34a}.kq-why.ng b{color:#ef4444}',
+      '.kq-why-m{margin-top:6px;font-size:13px;color:var(--tx2,#777)}',
+      '.kq-wl{max-width:360px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}',
+      '.kq-wl-h{width:100%;font-size:13px;color:var(--tx2,#777);margin-bottom:4px}',
+      '.kq-wl-i{border:1px solid var(--bd,#ddd);background:var(--bg2,#fff);color:var(--tx,#333);border-radius:10px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px}',
+      '.kq-wl-i b{font-size:20px}.kq-wl-i span{font-size:12px;color:var(--tx3,#aaa)}',
       '.kq-opt.ok{background:#16a34a;color:#fff;border-color:#16a34a}',
       '.kq-opt.ng{background:#ef4444;color:#fff;border-color:#ef4444}',
       '.kq-prog{color:var(--tx2,#888);font-size:13px}'
@@ -247,7 +260,7 @@ window.Kana = (function () {
     ensureCss(); qMode = mode || 'read';
     var pool = allCells();
     if (qMode === 'stroke') { var S = window.KANA_STROKES || {}; pool = pool.filter(function (c) { var ch = (script === 'k') ? c.k : c.h; return S[ch]; }); }
-    qList = shuffle(pool.slice()).slice(0, 10); qIdx = 0; qScore = 0; renderQ();
+    qList = shuffle(pool.slice()).slice(0, 10); qIdx = 0; qScore = 0; qWrong = []; renderQ();
   }
   function renderQ() {
     var w = wrapEl(); if (!w) { open(); w = wrapEl(); }
@@ -256,6 +269,7 @@ window.Kana = (function () {
       w.innerHTML = '<div class="kana-top"><b><i data-ic=edit></i> ' + enOr('測驗結果', 'Result') + '</b><span class="kana-x" onclick="Kana.close()"><i data-ic=x></i></span></div>' +
         '<div class="kq-box"><div style="margin:16px 0"><img src="images/mascot/' + (qScore >= 8 ? 'tanuki-p06' : qScore >= 5 ? 'tanuki-p08' : 'tanuki-p07') + '.png" alt="" style="width:84px;height:auto"></div>' +
         '<div style="font-size:22px;font-weight:700">' + qScore + ' / ' + qList.length + '</div>' +
+        (qWrong.length ? '<div class="kq-wl"><div class="kq-wl-h">' + enOr('這次答錯的,再看一眼', 'Missed this time') + '</div>' + qWrong.map(function (x) { return '<button class="kq-wl-i" onclick="Kana.play(\'' + x.h + '\')"><b>' + ((script === 'k') ? x.k : x.h) + '</b><span>' + x.r + '</span></button>'; }).join('') + '</div>' : '') +
         '<div style="margin-top:24px"><button class="kana-quiz-btn" onclick="Kana.quiz(\'' + qMode + '\')">' + enOr('再測一次', 'Again') + '</button> <button class="kana-tab" style="display:inline-block;width:auto;padding:9px 16px" onclick="Kana.open()">' + enOr('回五十音表', 'Back to chart') + '</button></div></div>';
       return;
     }
@@ -276,17 +290,48 @@ window.Kana = (function () {
       hint = enOr('選出正確的羅馬拼音', 'Pick the correct romaji');
     }
     w.innerHTML = head + '<div class="kq-box"><div class="kq-prompt" onclick="Kana.play(\'' + c.h + '\')">' + showChar + '</div>' +
-      '<div class="kq-opts">' + opts.map(function (o) { return '<button class="kq-opt" onclick="Kana.answer(this,\'' + o + '\',\'' + correct + '\',\'' + c.h + '\')">' + (qMode === 'stroke' ? o + ' ' + enOr('畫', '') : o) + '</button>'; }).join('') + '</div>' +
-      '<div style="margin-top:16px;font-size:12px;color:var(--tx3,#aaa)">' + hint + '</div></div>';
+      '<div class="kq-opts">' + opts.map(function (o) { return '<button class="kq-opt" data-v="' + o + '" onclick="Kana.pick(this)">' + (qMode === 'stroke' ? o + ' ' + enOr('畫', '') : o) + '</button>'; }).join('') + '</div>' +
+      '<div id="kqHint" style="margin-top:16px;font-size:12px;color:var(--tx3,#aaa)">' + hint + '</div>' +
+      '<div id="kqWhy" class="kq-why" style="display:none"></div>' +
+      '<button id="kqGo" class="kq-go" disabled onclick="Kana.submit()">' + enOr('送出', 'Check') + '</button></div>';
+    qCur = { correct: String(correct), h: c.h, k: c.k, r: c.r, chosen: null, done: false };
   }
-  function answer(btn, chosen, correct, h) {
-    play(h);
-    var opts = btn.parentElement.querySelectorAll('.kq-opt');
-    opts.forEach(function (o) { o.onclick = null; if (o.getAttribute('data-v') === correct || o.textContent.trim().split(' ')[0] === correct) o.classList.add('ok'); });
-    if (String(chosen) === String(correct)) { qScore++; } else { btn.classList.add('ng'); }
+  // 做題流程:點選項只是選取 → 按「送出」才判 → 顯示對錯與讀音 → 自己按「下一題」(不自動跳題)
+  var qCur = null, qWrong = [];
+  function pick(btn) {
+    if (!qCur || qCur.done) return;
+    btn.parentElement.querySelectorAll('.kq-opt').forEach(function (o) { o.classList.remove('sel'); });
+    btn.classList.add('sel'); qCur.chosen = btn.getAttribute('data-v');
+    var go = document.getElementById('kqGo'); if (go) go.disabled = false;
+  }
+  function submit() {
+    if (!qCur) return;
+    if (qCur.done) { qIdx++; renderQ(); return; }
+    if (qCur.chosen == null) return;
+    qCur.done = true; play(qCur.h);
+    var ok = String(qCur.chosen) === qCur.correct;
+    document.querySelectorAll('#kanaMask .kq-opt').forEach(function (o) {
+      var v = o.getAttribute('data-v'); o.classList.remove('sel'); o.disabled = true;
+      if (v === qCur.correct) o.classList.add('ok'); else if (v === String(qCur.chosen)) o.classList.add('ng');
+    });
+    if (ok) qScore++; else qWrong.push({ h: qCur.h, k: qCur.k, r: qCur.r });
     try { if (window.Calendar && Calendar.logActivity) Calendar.logActivity('vocab'); else if (window.StayDaily) StayDaily.log('vocab'); } catch (e) {}   // 假名測驗答一題=今日目標
-    setTimeout(function () { qIdx++; renderQ(); }, 800);
+    var why = document.getElementById('kqWhy'), hint = document.getElementById('kqHint');
+    if (hint) hint.style.display = 'none';
+    if (why) {
+      var body = (qMode === 'stroke')
+        ? enOr('「' + ((script === 'k') ? qCur.k : qCur.h) + '」一共 ' + qCur.correct + ' 畫,讀作 ' + qCur.r, '"' + ((script === 'k') ? qCur.k : qCur.h) + '" has ' + qCur.correct + ' strokes and is read "' + qCur.r + '"')
+        : enOr('「' + qCur.h + '」讀作 ' + qCur.r + '(片假名寫成 ' + qCur.k + ')', '"' + qCur.h + '" is read "' + qCur.r + '" (katakana: ' + qCur.k + ')');
+      var mine = ok ? '' : '<div class="kq-why-m">' + (qMode === 'stroke' ? enOr('你選的是 ' + qCur.chosen + ' 畫', 'You chose ' + qCur.chosen) : enOr('你選的 ' + qCur.chosen + ' 是「' + kanaOf(qCur.chosen) + '」的讀音', 'Your answer "' + qCur.chosen + '" is the reading of "' + kanaOf(qCur.chosen) + '"')) + '</div>';
+      why.className = 'kq-why ' + (ok ? 'ok' : 'ng');
+      why.innerHTML = '<b>' + (ok ? '✓ ' + enOr('答對了', 'Correct') : '✕ ' + enOr('答錯了', 'Not quite')) + '</b><div>' + body + '</div>' + mine;
+      why.style.display = '';
+    }
+    var go = document.getElementById('kqGo');
+    if (go) { go.disabled = false; go.textContent = (qIdx + 1 < qList.length) ? enOr('下一題', 'Next') : enOr('看結果', 'See result'); }
   }
+  function kanaOf(r) { var hit = allCells().filter(function (x) { return x.r === r; })[0]; return hit ? ((script === 'k') ? hit.k : hit.h) : r; }
+  function answer(btn) { pick(btn); }   // 舊入口相容:只選取,不直接判
 
-  return { open: open, openStroke: openStroke, setMode: setMode, tap: tap, close: close, setScript: setScript, play: play, detail: detail, strokeMode: strokeMode, quizMenu: quizMenu, quiz: quiz, answer: answer };
+  return { open: open, openStroke: openStroke, setMode: setMode, tap: tap, close: close, setScript: setScript, play: play, detail: detail, strokeMode: strokeMode, quizMenu: quizMenu, quiz: quiz, answer: answer, pick: pick, submit: submit };
 })();

@@ -2274,11 +2274,11 @@ window.addEventListener('load', function () { setTimeout(window.ensureTTS, 300);
 <!-- i18n -->
 <script src="i18n.js"></script>
 <!-- 執行期 UI 中文→英文翻譯層(僅 lang=en 生效;學習內容由 content overlay 處理) -->
-<script src="ui-map.js"></script>
+<script src="ui-map.js?v=2"></script>
 <script src="translate-layer.js"></script>
 
 <!-- Firebase SDK -->
-<script src="hub-guide.js?v=4"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
+<script src="hub-guide.js?v=5"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -5284,6 +5284,7 @@ function onbFinish() { localStorage.setItem('onboarding_done_v1', '1'); _onbRemo
     }
     if (localStorage.getItem('ob_start_today')) {
       localStorage.removeItem('ob_start_today');
+      window.__obStarting = 1;   // 剛走完新手引導、正要直接開始第一課:首頁那張「照三步走」說明先不要疊上來(hub-guide.js intro 會看這個)
       // 2026-11-24:引導頁那顆按鈕寫「開始今天的 N 個」,以前只是回首頁捲到卡片 → 四分之一的新註冊一題都沒做。
       // 改成真的開始:走面板「今天先做這個」同一套(StudyPlan.nextStep → go),等內容載好最多試 8 次,不行才退回原本的提示。
       var _obTries = 0;
@@ -6797,7 +6798,7 @@ function toggleDetail(btn) {
 <script src="skits-data.js"></script>
 <script src="kana.js"></script>
 <script src="kana-strokes.js"></script>
-<script src="kana-ui.js"></script>
+<script src="kana-ui.js?v=2"></script>
 <script src="essentials-data.js"></script>
 <script src="shadow-core.js"></script>
 <script src="essentials-lessons.js"></script>
@@ -6848,7 +6849,7 @@ function toggleDetail(btn) {
 })();
 </script>
 <script src="tour.js"></script>
-<script src="tool-quota.js"></script>
+<script src="tool-quota.js?v=2"></script>
 <script src="ai-consent.js"></script>
 <script src="quick-parse.js"></script>
 <script src="my-vocab.js"></script>
