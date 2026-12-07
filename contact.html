@@ -90,6 +90,10 @@ a:hover { text-decoration: underline; }
   background: var(--bg3);
 }
 .hd-links a:hover { color: var(--ac); background: var(--bg2); text-decoration: none; }
+/* 手機版頁首不超出畫面(2026-12-08):窄螢幕收掉「首頁」(站名本身就連回首頁),按鈕不折行 */
+.hd h1 { white-space: nowrap; flex: none; }
+.hd-links a, .hd-links button { white-space: nowrap; }
+@media (max-width: 480px) { .hd-links a[href="./"], .hd-links a[href="index.html"], .hd-links a[href="/"] { display: none; } }
 .theme-btn {
   background: none; border: none; cursor: pointer;
   color: var(--tx3); padding: 6px;

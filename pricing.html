@@ -37,6 +37,17 @@ a:hover{text-decoration:underline}
 .hd-links{display:flex;gap:8px;margin-left:auto;align-items:center;font-size:13px}
 .hd-links a{color:var(--tx2);padding:5px 10px;border-radius:8px;background:var(--bg3)}
 .hd-links a:hover{color:var(--ac);text-decoration:none}
+/* 手機版頁首不折行(2026-12-08:語言選單和登入鈕塞進來後,站名折成兩行、「學習／聯絡」直排) */
+.hd h1{white-space:nowrap;flex:none}
+.hd-links{flex-wrap:nowrap;min-width:0}
+.hd-links a,.hd-links button{white-space:nowrap}
+.hd-links select{max-width:92px}
+@media(max-width:480px){
+  .hd-inner{padding:0 12px;gap:8px}
+  .hd-links{gap:6px}
+  .hd-links a{padding:5px 8px}
+  .hd-links a[href="contact.html"]{display:none}   /* 聯絡在頁尾也有;窄螢幕先讓位給語言和登入 */
+}
 .main{max-width:960px;margin:0 auto;padding:calc(var(--hh) + 48px) 20px 80px;position:relative}
 .deco-tanuki{position:absolute;pointer-events:none;z-index:0;height:auto;opacity:.96}
 @media(max-width:900px){.deco-tanuki{display:none}.deco-tanuki.keep{display:block;width:84px!important}}
