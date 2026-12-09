@@ -94,6 +94,14 @@ a:hover { text-decoration: underline; }
 .hd h1 { white-space: nowrap; flex: none; }
 .hd-links a, .hd-links button { white-space: nowrap; }
 @media (max-width: 480px) { .hd-links a[href="./"], .hd-links a[href="index.html"], .hd-links a[href="/"] { display: none; } }
+/* 360px 以下登入鈕被擠出畫面(2026-12-09):收窄留白;還是放不下時由「學習工具」縮短成…,語言、深淺色、登入留在畫面內 */
+.hd-links { min-width: 0; }
+.hd-links a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hd-links select { flex: none; }
+@media (max-width: 480px) {
+  .hd-inner { padding: 0 12px; gap: 8px; }
+  .hd-links { gap: 4px; }
+}
 .theme-btn {
   background: none; border: none; cursor: pointer;
   color: var(--tx3); padding: 6px;
