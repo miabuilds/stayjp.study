@@ -48,6 +48,12 @@
   if (!C) return;
   booted = true;
   var END = C.end, CODE = C.code, LINK = C.link;
+  // 2026-12-11:訪客是帶 UTM 進來的(Threads／廣告／信),點橫幅去方案頁時沿用他原本的 UTM,
+  // 不要蓋成 utm_source=site —— 否則活動成交都算到「站內」,看不出是哪個來源帶來的。沒帶 UTM 的人照舊記 site。
+  try {
+    var _in = location.search.replace(/^\?/, '').split('&').filter(function (kv) { return /^utm_[a-z]+=/.test(kv); });
+    if (_in.length && /[?&]utm_source=site/.test(LINK)) LINK = LINK.split('?')[0] + '?' + _in.join('&');
+  } catch (e) {}
   var DISMISS_KEY = SALE_BAR ? 'promo_jlpt1207_off' : NEWBIE_BAR ? 'promo_newbie_off' : 'promo_tsukimi_off';
   var PRICED_BAR = SALE_BAR || NEWBIE_BAR;
   var NOW = function () { return (CP && CP.now) ? CP.now() : Date.now(); };
