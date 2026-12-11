@@ -4190,6 +4190,17 @@ const Shadow = (() => {
   let speed = 1.0; // 0.75 / 1 / 1.25
   let repeatWindow = true; // include shadow-repeat pause between plays
   let manualAdvance = false; // 手動換句:播完一句後等使用者按 ▶,不自動跳(給念得慢的人)
+  // 含例句(2026-12-11 用戶許願:「跟讀本頁」念完單字接著念它的例句,有例句背得比較快)。
+  // vocabBase = 這次從單字清單收集到的單字(各自帶 ex);不是從單字清單開的(文法/收藏/單句)就是 null,選項不顯示。
+  let vocabBase = null;
+  const EX_KEY = 'shadow_vocab_ex';
+  const exOn = () => { try { return localStorage.getItem(EX_KEY) !== '0'; } catch (e) { return true; } };
+  const EX_LABEL = { en: 'With examples', ko: '예문 포함', vi: 'Kèm câu ví dụ', id: 'Dengan contoh kalimat', th: 'พร้อมประโยคตัวอย่าง', 'zh-CN': '含例句' };
+  function vocabQueue() {
+    const on = exOn(), out = [];
+    (vocabBase || []).forEach(it => { out.push(it); if (on && it.exItem) out.push(it.exItem); });
+    return out;
+  }
   // 錄音對比(純本機:MediaRecorder → objectURL 回放,不上傳、不進 Firestore)
   let recStream = null, mediaRec = null, recChunks = [], recUrl = null, recAudio = null, recording = false;
   // 發音辨識(免費、不用 AI):瀏覽器用 Web Speech;App(WKWebView 無 Web Speech)→ STAYJP_NATIVE 橋接原生 SFSpeechRecognizer
@@ -4240,6 +4251,7 @@ const Shadow = (() => {
           <label class="sh-opt sh-opt-sel">速度 <select id="shadowSpeed"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label>
           <label class="sh-opt"><input type="checkbox" id="shadowRepeat" checked><span>跟讀停頓</span></label>
           <label class="sh-opt" title="念完自己按 ▶ 才換句,不會念到一半被切走"${queue.length > 1 ? '' : ' hidden'}><input type="checkbox" id="shadowManual"><span>手動換句</span></label>
+          <label class="sh-opt" data-nolang${vocabBase && vocabBase.some(x => x.exItem) ? '' : ' hidden'}><input type="checkbox" id="shadowEx"${exOn() ? ' checked' : ''}><span>${EX_LABEL[(typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : ''] || '含例句'}</span></label>
           <label class="sh-opt" title="錄下自己念的,和原音對比(只存本機,不上傳)"><input type="checkbox" id="shadowRec"><span>錄音對比</span></label>
         </div>
         <button class="sh-done" data-act="exit">${enOr('完成', 'Done')}</button>
@@ -4288,6 +4300,18 @@ const Shadow = (() => {
       if (!manualAdvance && stage === 5) { stage = 0; next(); }
       else if (manualAdvance && pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; setStatus('<i data-ic=mic></i> 念完按 ▶ 換下一句'); stage = 5; }
     });
+    { const exCb = document.getElementById('shadowEx'); if (exCb) exCb.addEventListener('change', e => {
+      try { localStorage.setItem(EX_KEY, e.target.checked ? '1' : '0'); } catch (err) {}
+      if (!vocabBase) return;
+      const cur = queue[idx] || {}, w = cur.w || '';      // 目前這句屬於哪個單字(例句那筆的 w 也是它在練的字)
+      clearTimer();
+      queue = vocabQueue();
+      const at = queue.findIndex(x => (x.w || x.j) === w && !x.ex);
+      idx = at >= 0 ? at : 0; stage = 0;
+      const tot = document.getElementById('shadowTotal'); if (tot) tot.textContent = queue.length;
+      const m = document.getElementById('shadowMask'); if (m) m.classList.remove('sh-end');
+      if (!paused) step(); else { paused = false; step(); }
+    }); }
     document.addEventListener('keydown', onKey);
   }
 
@@ -4563,7 +4587,8 @@ const Shadow = (() => {
     const m = document.getElementById('shadowMask'); if (m) m.classList.add('sh-end');
     track('shadow_complete', { count: queue.length, mode: currentMode, level: currentLevel });
   }
-  function start(items) {
+  function start(items, keepVocab) {
+    if (!keepVocab) vocabBase = null;   // 文法/收藏/單句跟讀:沒有「含例句」選項
     if (!items || !items.length) { AppUI.alert('沒有內容可跟讀'); return; }
     queue = items;
     idx = 0; stage = 0; paused = false;
@@ -4700,14 +4725,19 @@ const Shadow = (() => {
       else if (w && w !== text) z = w;
       else if (m) z = m;
       // 帶上 w/lv/m → 收藏走 word_notebook 統一收藏池
-      out.push({ j: text, z, w, lv, m });
+      const it = { j: text, z, w, lv, m };
+      // 例句(卡片上的 .vex):跟讀時接在單字後面。例句那筆照 shadowEx 的格式 { j:整句, w:在練的字, ex:true }
+      // (renderItem 看 item.ex 決定「整句＋這句在練：X」的排法、收藏走句子收藏)。單字這筆不能有 ex 欄,所以掛在 exItem。
+      const vex = vi.querySelector('.vex');
+      if (vex && vex.dataset.j) it.exItem = { j: vex.dataset.j, z: (vex.querySelector('.exz')?.textContent || '').trim(), w: w || text, ex: true };
+      out.push(it);
     });
     return out;
   }
 
   function startCurrent() {
-    const items = currentMode === 'vocab' ? collectVocabTexts() : collectGrammarTexts();
-    start(items);
+    if (currentMode === 'vocab') { const base = collectVocabTexts(); vocabBase = base; start(vocabQueue(), true); }
+    else start(collectGrammarTexts());
   }
 
   // 跟讀我的收藏：合併 shadow_favs（句子）+ word_notebook（單字），洗牌後播放
