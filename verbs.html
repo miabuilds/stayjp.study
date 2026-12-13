@@ -495,6 +495,8 @@ td.hl { color: var(--em-color); font-weight: 600; }
 </section>
 <style>
 #vlab { scroll-margin-top: 76px; }
+/* 題目的中文翻譯、動詞的中文意思目前只有中文，外語介面先不顯示 */
+html:not([lang^="zh"]) .vlab-zh { display: none; }
 .vlab-startrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--bd); margin-bottom: 16px; }
 .vlab-startinfo { flex: 1 1 120px; display: flex; flex-direction: column; gap: 3px; }
 .vlab-startinfo b { font-size: 15px; } .vlab-startinfo span { font-size: 12.5px; color: var(--tx2); }
@@ -1242,7 +1244,7 @@ const Drill = (() => {
   return { start, submit, next, reset, toggleRec, forms, kanjiOf };
 })();
 </script>
-<script src="verb-lab.js?v=1"></script>
+<script src="verb-lab.js?v=2"></script>
 
 <!-- ===== Section 5: Verb Pairs ===== -->
 <section class="sec" id="pairs">

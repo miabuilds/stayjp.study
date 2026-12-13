@@ -110,15 +110,15 @@
   }
   function renderTable() {
     var d = curVerb(), f = formsOf(d);
-    $('vlabHead').innerHTML = '<span class="vlab-word">' + ruby(d, d.r) + '</span><span class="vlab-mean">' + esc(d.m) + '</span><span class="vlab-tag">' + esc(GROUP[f.group] || '') + '</span>';
+    $('vlabHead').innerHTML = '<span class="vlab-word">' + ruby(d, d.r) + '</span><span class="vlab-mean vlab-zh" data-nolang>' + esc(d.m) + '</span><span class="vlab-tag">' + esc(GROUP[f.group] || '') + '</span>';
     $('vlabTable').innerHTML = ROWS.filter(function (r) { return f[r[0]]; }).map(function (r) {
       var kana = f[r[0]], kj = kanji(d, kana);
       return '<div class="vlab-tr"><span class="vlab-fn">' + esc(r[1]) + '</span><span class="vlab-fv" data-nolang>' + ruby(d, kana, r[0] !== 'dict') + '</span>' +
         '<button type="button" class="spk" data-say="' + esc(kj) + '" aria-label="發音">' + SPK + '</button></div>';
     }).join('');
-    $('vlabOne').textContent = '只練「' + d.w + '」';
+    $('vlabOne').textContent = '只練這個動詞';
   }
-  function renderStat() { $('vlabStat').textContent = save.t ? '累計答對 ' + save.c + ' / ' + save.t : '還沒練過'; }
+  function renderStat() { $('vlabStat').innerHTML = save.t ? '<span>累計答對</span> <span data-nolang>' + save.c + ' / ' + save.t + '</span>' : '還沒練過'; }
   function showBrowse() { quiz = null; $('vlabBrowse').style.display = ''; $('vlabQuiz').style.display = 'none'; renderChips(); renderTable(); renderStat(); }
 
   // ── 畫面：練習 ──
@@ -147,8 +147,8 @@
       '<div class="vlab-qtop"><button type="button" class="vlab-x" id="vlabQuit" aria-label="結束練習">✕</button>' +
       '<div class="vlab-bar"><i style="width:' + Math.round(quiz.i / n * 100) + '%"></i></div><span class="vlab-cnt">' + quiz.i + '/' + n + '</span></div>' +
       '<div class="vlab-qform">' + esc(NAME[q.form]) + '</div>' +
-      '<div class="vlab-qcard"><div class="vlab-qzh">' + esc(q.tpl[1].replace(/\{zh\}/g, q.verb.m)) + '</div><div class="vlab-qjp" data-nolang>' + jp + '</div>' +
-      '<div class="vlab-qhint"><span>辭書形</span><b data-nolang>' + ruby(q.verb, q.verb.r) + '</b><span>' + esc(q.verb.m) + '</span></div></div>' +
+      '<div class="vlab-qcard"><div class="vlab-qzh vlab-zh" data-nolang>' + esc(q.tpl[1].replace(/\{zh\}/g, q.verb.m)) + '</div><div class="vlab-qjp" data-nolang>' + jp + '</div>' +
+      '<div class="vlab-qhint"><span>辭書形</span><b data-nolang>' + ruby(q.verb, q.verb.r) + '</b><span class="vlab-zh" data-nolang>' + esc(q.verb.m) + '</span></div></div>' +
       '<div class="vlab-opts" id="vlabOpts">' + q.opts.map(function (o, i) {
         return '<button type="button" class="vlab-opt" data-i="' + i + '" data-nolang>' + ruby(q.verb, o.kana) + '</button>';
       }).join('') + '</div>' +
@@ -172,11 +172,13 @@
     Array.prototype.forEach.call($('vlabOpts').children, function (b, k) { b.disabled = true; if (q.opts[k].ok) b.classList.add('ok'); else if (k === quiz.picked) b.classList.add('ng'); });
     var blank = $('vlabBlank'); if (blank) { blank.innerHTML = ruby(q.verb, q.kana); blank.classList.add('done'); }
     var why = '';
-    if (!ok) why = '<p>你選的「' + esc(kanji(q.verb, o.kana)) + '」' + (o.fake ? '是套錯規則的寫法，沒有這個形。' : '是' + esc(NAME[o.form]) + '，不是' + esc(NAME[q.form]) + '。') + '</p>';
+    // 每個文字節點都是一句完整的固定字串（外語介面靠整句對照表翻譯，不能把句子切成碎片）
+    if (!ok) why = '<p><span>你選的</span><span data-nolang>：' + esc(kanji(q.verb, o.kana)) + '　</span>' + (o.fake ? '<span>這是套錯規則的寫法，沒有這個形。</span>' : '<span>' + esc(NAME[o.form]) + '</span>') + '</p>';
     $('vlabExp').className = 'vlab-exp show ' + (ok ? 'ok' : 'ng');
     $('vlabExp').innerHTML = '<div class="vlab-res">' + (ok ? '答對了' : '答錯了') +
       '<button type="button" class="spk" data-say="' + esc(q.tpl[0].replace(/\[[ぁ-ん]+\]/g, '').replace('＿＿', kanji(q.verb, q.kana))) + '" aria-label="聽整句">' + SPK + '</button></div>' +
-      '<p><span data-nolang>' + ruby(q.verb, q.verb.r) + '</span>（' + esc(GROUP[formsOf(q.verb).group] || '') + '）的' + esc(NAME[q.form]) + '是 <b data-nolang>' + ruby(q.verb, q.kana) + '</b>。</p>' +
+      '<p><span data-nolang>' + ruby(q.verb, q.verb.r) + '　</span><span>' + esc(GROUP[formsOf(q.verb).group] || '') + '</span></p>' +
+      '<p><span>' + esc(NAME[q.form]) + '</span><span data-nolang>：</span><b data-nolang>' + ruby(q.verb, q.kana) + '</b></p>' +
       '<p>' + esc(rule(q.verb, q.form)) + '</p>' + why;
     var b = $('vlabSubmit'); b.textContent = quiz.i + 1 >= quiz.qs.length ? '看結果' : '下一題'; b.disabled = false;
   }
@@ -187,12 +189,12 @@
   }
   function finish() {
     var n = quiz.qs.length, w = quiz.wrong;
-    $('vlabQuiz').innerHTML = '<div class="vlab-done"><h3>這一輪答對 ' + quiz.correct + ' / ' + n + '</h3>' +
+    $('vlabQuiz').innerHTML = '<div class="vlab-done"><h3><span>這一輪答對</span> <span data-nolang>' + quiz.correct + ' / ' + n + '</span></h3>' +
       (w.length ? '<p>答錯的這幾個再看一次：</p><div class="vlab-wlist">' + w.map(function (x) {
         var k = formsOf(x.verb)[x.form];
-        return '<div class="vlab-tr"><span class="vlab-fn">' + esc(x.verb.w) + '　' + esc(NAME[x.form]) + '</span><span class="vlab-fv" data-nolang>' + ruby(x.verb, k, true) + '</span><button type="button" class="spk" data-say="' + esc(kanji(x.verb, k)) + '" aria-label="發音">' + SPK + '</button></div>';
+        return '<div class="vlab-tr"><span class="vlab-fn"><span data-nolang>' + esc(x.verb.w) + '　</span><span>' + esc(NAME[x.form]) + '</span></span><span class="vlab-fv" data-nolang>' + ruby(x.verb, k, true) + '</span><button type="button" class="spk" data-say="' + esc(kanji(x.verb, k)) + '" aria-label="發音">' + SPK + '</button></div>';
       }).join('') + '</div>' : '<p>全部答對，這一輪沒有要補的。</p>') +
-      '<div class="vlab-acts">' + (w.length ? '<button type="button" class="vlab-go" id="vlabRedo">只練答錯的 ' + w.length + ' 題</button>' : '') +
+      '<div class="vlab-acts">' + (w.length ? '<button type="button" class="vlab-go" id="vlabRedo">只練答錯的題目</button>' : '') +
       '<button type="button" class="vlab-go' + (w.length ? ' ghost' : '') + '" id="vlabAgain">再來一輪</button><button type="button" class="vlab-go ghost" id="vlabBack">回變化表</button></div></div>';
     quiz.done = true;
   }
@@ -214,5 +216,17 @@
   });
   Array.prototype.forEach.call(document.querySelectorAll('.vlab-lv'), function (b) { b.classList.toggle('on', b.dataset.lv === save.lv); });
   showBrowse();
-  window.VerbLab = { start: function () { lastScope = list(); startQuiz(lastScope); } };
+  // 畫面上所有固定的中文字串（給 gen-l10n 的 ui-extra 用；新增字串後重跑一次把清單補進去）
+  function strings() {
+    var out = {}, add = function (s) { if (s) out[s] = 1; };
+    ROWS.forEach(function (r) { add(r[1]); }); Object.keys(GROUP).forEach(function (k) { add(GROUP[k]); });
+    var mk = function (w, r) { return { w: w, r: r, m: '', lv: 'n5' }; };
+    var samples = [mk('食べる', 'たべる'), mk('する', 'する'), mk('行く', 'いく')];
+    [['買う', 'かう'], ['待つ', 'まつ'], ['作る', 'つくる'], ['死ぬ', 'しぬ'], ['遊ぶ', 'あそぶ'], ['飲む', 'のむ'], ['書く', 'かく'], ['泳ぐ', 'およぐ'], ['話す', 'はなす']].forEach(function (x) { samples.push(mk(x[0], x[1])); });
+    samples.forEach(function (d) { QFORMS.forEach(function (f) { try { add(rule(d, f)); } catch (e) {} }); });
+    ['還沒練過', '累計答對', '只練這個動詞', '這個條件沒有可以出的題目，換一個變化形試試。', '辭書形', '送出', '下一題', '看結果', '答對了', '答錯了', '你選的', '這是套錯規則的寫法，沒有這個形。',
+      '這一輪答對', '答錯的這幾個再看一次：', '全部答對，這一輪沒有要補的。', '只練答錯的題目', '再來一輪', '回變化表', '結束練習', '發音', '聽整句'].forEach(add);
+    return Object.keys(out);
+  }
+  window.VerbLab = { start: function () { lastScope = list(); startQuiz(lastScope); }, strings: strings };
 })();
