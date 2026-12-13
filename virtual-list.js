@@ -19,6 +19,7 @@ const VirtualList = (() => {
   let offsets = [];        // 累積頂端位置,長度 items.length + 1
   let rendered = new Map(); // index -> DOM 元素(目前掛著的)
   let lastRange = '';
+  let lastW = 0;           // 上次量測時的視窗寬度(只有寬度變才需要重量測)
 
   // 依 heights(未量測用 estH)重算 offsets + spacer 總高
   function rebuildOffsets() {
@@ -57,6 +58,7 @@ const VirtualList = (() => {
     heights = new Array(items.length);
     rendered = new Map();
     lastRange = '';
+    lastW = window.innerWidth;
     rebuildOffsets();
 
     scrollParent.addEventListener('scroll', onScroll, { passive: true });
@@ -77,12 +79,28 @@ const VirtualList = (() => {
     rafId = requestAnimationFrame(() => { rafId = null; render(); });
   }
 
-  // 視窗變寬變窄 → 高度全變,清空重量測
+  // 視窗「寬度」變了(轉向、桌機拉視窗)卡片高度才會變 → 清空重量測。
+  // 2026-12-13 用戶回饋「單字點全部後滑動會閃爍」:手機捲動時網址列/工具列收合展開也會發 resize(只有高度變),
+  // 舊版每次都把量好的高度丟掉、整批用估計值重排,而且畫面上的卡片不會重量 → 同一個捲動位置突然換成別張卡。
+  // 只有高度變:卡片高度沒變,什麼都不用丟,補畫一次(可視範圍變大/變小)就好。
   function onResize() {
-    heights = new Array(items.length);
-    lastRange = '';
-    rebuildOffsets();
-    render();
+    const w = window.innerWidth;
+    if (w === lastW) { onScroll(); return; }
+    lastW = w;
+    // 寬度真的變了:記住目前最上面那張卡和它露出多少,重量測後捲回同一張,不要跳到別的地方
+    let anchor = -1, into = 0, sp = 0, containerDocTop = 0;
+    if (container && items.length && scrollParent === window) {
+      const topY = Math.max(0, -container.getBoundingClientRect().top);
+      anchor = indexAt(topY);
+      into = topY - offsets[anchor];
+      sp = window.scrollY || window.pageYOffset || 0;
+      containerDocTop = container.getBoundingClientRect().top + sp;
+    }
+    remeasure();
+    if (anchor >= 0 && container) {
+      const want = containerDocTop + offsets[anchor] + Math.max(0, Math.min(into, (heights[anchor] || estH) - 1));
+      if (sp > containerDocTop && Math.abs(want - sp) > 1) { window.scrollTo(0, want); render(); }
+    }
   }
 
   function render() {
