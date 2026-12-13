@@ -443,7 +443,8 @@ td.hl { color: var(--em-color); font-weight: 600; }
     <a href="app.html" class="backbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg> <span data-i18n="quiz_back">返回</span></a>
     <h1><a href="./" style="color:inherit;text-decoration:none"><span data-i18n="site_name">日本再留計劃</span></a><span data-i18n="verb_conjugation">動詞變化</span></h1>
     <nav class="nav-pills">
-      <a href="#groups" class="on">分類</a>
+      <a href="#vlab" class="on">練習台</a>
+      <a href="#groups">分類</a>
       <a href="#conjugation">變化表</a>
       <a href="#te-form">て形</a>
       <a href="#quiz">練習</a><a href="#drill">填空</a>
@@ -468,6 +469,85 @@ td.hl { color: var(--em-color); font-weight: 600; }
     <span>互動練習</span>
   </div>
 </div>
+
+<!-- ===== 練習台（2026-12-13）：選動詞看變化表＋四選一練習，程式在 verb-lab.js ===== -->
+<section class="sec" id="vlab">
+  <h2><span class="icon"><i data-ic=refresh></i></span> 動詞變化練習台</h2>
+  <div class="quiz-panel">
+    <div id="vlabBrowse">
+      <div class="vlab-startrow">
+        <div class="vlab-startinfo"><b>四選一練習</b><span id="vlabStat">還沒練過</span></div>
+        <select id="vlabForm" aria-label="要練的變化形">
+          <option value="basic">基本四形（ます・て・た・ない）</option><option value="te">只練て形</option><option value="masu">只練ます形</option><option value="ta">只練た形</option><option value="nai">只練ない形</option>
+          <option value="potential">只練可能形</option><option value="volitional">只練意向形</option><option value="passive">只練受身形</option><option value="causative">只練使役形</option><option value="all">全部變化形</option>
+        </select>
+        <button type="button" class="vlab-go" id="vlabStart">開始練習</button>
+      </div>
+      <p class="vlab-msg" id="vlabMsg"></p>
+      <div class="vlab-lvrow"><button type="button" class="vlab-lv" data-lv="n5">N5 常用動詞</button><button type="button" class="vlab-lv" data-lv="n4">N4 常用動詞</button><span class="vlab-tip">點一個動詞看它怎麼變，點喇叭聽發音</span></div>
+      <div class="vlab-chips" id="vlabChips" data-nolang></div>
+      <div class="vlab-head" id="vlabHead"></div>
+      <div class="vlab-table" id="vlabTable"></div>
+      <button type="button" class="vlab-go ghost" id="vlabOne" style="margin-top:14px"></button>
+    </div>
+    <div id="vlabQuiz" style="display:none"></div>
+  </div>
+</section>
+<style>
+#vlab { scroll-margin-top: 76px; }
+.vlab-startrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--bd); margin-bottom: 16px; }
+.vlab-startinfo { flex: 1 1 120px; display: flex; flex-direction: column; gap: 3px; }
+.vlab-startinfo b { font-size: 15px; } .vlab-startinfo span { font-size: 12.5px; color: var(--tx2); }
+.vlab-startrow select { flex: 1 1 180px; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bd); background: var(--bg); color: var(--tx); font: inherit; font-size: 14px; }
+.vlab-go { appearance: none; border: 0; border-radius: 12px; background: var(--ac2); color: #fff; font: inherit; font-size: 15px; font-weight: 700; padding: 12px 20px; cursor: pointer; min-height: 44px; }
+.vlab-go:disabled { opacity: .4; cursor: default; }
+.vlab-go.ghost { background: transparent; color: var(--ac2); border: 1px solid var(--ac2); }
+.vlab-msg { font-size: 13px; color: var(--ac); margin: 0 0 8px; } .vlab-msg:empty { display: none; }
+.vlab-lvrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.vlab-lv { appearance: none; border: 1px solid var(--bd); background: var(--bg); color: var(--tx2); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.vlab-lv.on { background: var(--ac2); border-color: var(--ac2); color: #fff; }
+.vlab-tip { font-size: 12px; color: var(--tx2); }
+.vlab-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; border-bottom: 1px solid var(--bd); }
+.vlab-chip { appearance: none; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 58px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--bd); background: var(--bg); color: var(--tx); font: inherit; cursor: pointer; }
+.vlab-chip b { font-size: 16px; font-weight: 700; white-space: nowrap; } .vlab-chip small { font-size: 10.5px; color: var(--tx2); white-space: nowrap; }
+.vlab-chip.on { background: var(--ac2); border-color: var(--ac2); color: #fff; } .vlab-chip.on small { color: rgba(255,255,255,.85); }
+.vlab-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 16px 0 6px; }
+.vlab-word { font-size: 26px; font-weight: 700; line-height: 1.9; } .vlab-word rt { font-size: 11px; font-weight: 400; color: var(--tx2); }
+.vlab-mean { font-size: 14px; color: var(--tx2); }
+.vlab-tag { font-size: 12px; color: var(--ac2); border: 1px solid var(--ac2); border-radius: 999px; padding: 2px 10px; }
+.vlab-tr { display: grid; grid-template-columns: minmax(92px, 34%) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--bd); }
+.vlab-tr:last-child { border-bottom: 0; }
+.vlab-fn { font-size: 13px; color: var(--tx2); line-height: 1.4; }
+.vlab-fv { font-size: 18px; font-weight: 600; line-height: 1.9; overflow-wrap: anywhere; } .vlab-fv rt { font-size: 10px; font-weight: 400; color: var(--tx2); }
+.vlab-chg { color: var(--ac); }
+.vlab-tr .spk, .vlab-res .spk { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; opacity: 1; }
+.vlab-qtop { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.vlab-x { appearance: none; border: 0; background: none; color: var(--tx2); font-size: 20px; width: 40px; height: 40px; cursor: pointer; flex: none; }
+.vlab-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--bd); overflow: hidden; } .vlab-bar i { display: block; height: 100%; background: var(--ac2); border-radius: 999px; }
+.vlab-cnt { font-size: 13px; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.vlab-qform { font-size: 14px; font-weight: 700; color: var(--ac2); margin-bottom: 10px; }
+.vlab-qcard { border: 1px solid var(--bd); border-radius: 14px; padding: 16px; background: var(--bg); margin-bottom: 14px; }
+.vlab-qzh { font-size: 15px; color: var(--tx2); margin-bottom: 8px; }
+.vlab-qjp { font-size: 22px; font-weight: 600; line-height: 2.1; } .vlab-qjp rt { font-size: 10px; font-weight: 400; color: var(--tx2); }
+.vlab-blank { display: inline-block; min-width: 4.2em; min-height: 1.5em; vertical-align: middle; border: 2px solid var(--ac2); border-radius: 8px; margin: 0 4px; text-align: center; padding: 0 6px; }
+.vlab-blank.done { border-style: solid; color: var(--ac2); }
+.vlab-qhint { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; font-size: 13px; color: var(--tx2); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--bd); }
+.vlab-qhint b { font-size: 16px; color: var(--tx); } .vlab-qhint rt { font-size: 9px; }
+.vlab-opts { display: grid; gap: 12px; margin-bottom: 14px; }
+.vlab-opt { appearance: none; border: 2px solid var(--bd); background: var(--bg); color: var(--tx); border-radius: 14px; padding: 10px 14px; font: inherit; font-size: 20px; font-weight: 600; line-height: 2; cursor: pointer; min-height: 56px; }
+.vlab-opt rt { font-size: 10px; font-weight: 400; color: var(--tx2); }
+.vlab-opt.sel { border-color: var(--ac2); }
+.vlab-opt.ok { border-color: #2E9E6B; background: rgba(46,158,107,.1); }
+.vlab-opt.ng { border-color: var(--ac); background: rgba(212,101,74,.1); }
+.vlab-opt:disabled { cursor: default; color: var(--tx); opacity: 1; }
+.vlab-exp { display: none; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; line-height: 1.8; border: 1px solid var(--bd); }
+.vlab-exp.show { display: block; } .vlab-exp p { margin: 4px 0 0; } .vlab-exp rt { font-size: 9px; }
+.vlab-exp.ok { border-color: #2E9E6B; } .vlab-exp.ng { border-color: var(--ac); }
+.vlab-res { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+#vlabSubmit { width: 100%; }
+.vlab-done h3 { font-size: 20px; margin-bottom: 10px; } .vlab-done p { font-size: 14px; color: var(--tx2); margin-bottom: 8px; }
+.vlab-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .vlab-acts .vlab-go { flex: 1 1 140px; }
+</style>
 
 <!-- ===== Section 1: 動詞分類 ===== -->
 <section class="sec" id="groups">
@@ -1162,6 +1242,7 @@ const Drill = (() => {
   return { start, submit, next, reset, toggleRec, forms, kanjiOf };
 })();
 </script>
+<script src="verb-lab.js?v=1"></script>
 
 <!-- ===== Section 5: Verb Pairs ===== -->
 <section class="sec" id="pairs">
