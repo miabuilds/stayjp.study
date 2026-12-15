@@ -147,6 +147,7 @@ const HubGuide = (() => {
       + hero
       + ((window.Starter5 && Starter5.hubHtml) ? Starter5.hubHtml() : '')
       + route
+      + ((!z && window.ExamPlan && ExamPlan.hubHtml) ? ExamPlan.hubHtml() : '')   // 考試計畫卡(exam-plan.js):倒數 + 今日任務;還在五十音階段的人先不放
       + '<div class="hg-week"><div class="hg-week-h"><b>' + L('本週', 'This week') + '</b><small>' + L('今天 ' + ctx.done + ' / ' + ctx.GOAL, 'Today ' + ctx.done + ' / ' + ctx.GOAL) + '</small></div>' + weekHtml(ctx.done, ctx.GOAL)
         + '<div class="hg-week-say"><img src="images/mascot/tanuki-cheer.png" alt=""><span>' + (ctx.done >= ctx.GOAL ? L('今天的目標達成了，火點起來了！', 'Goal reached today!') : ctx.done > 0 ? L('再 ' + (ctx.GOAL - ctx.done) + ' 個就達標，今天的火就點起來了', (ctx.GOAL - ctx.done) + ' more to hit today’s goal') : L('做完第一步，今天的火就會亮起來', 'Finish step one to light today’s flame')) + '</span></div></div>'
       + extra
@@ -295,7 +296,7 @@ const HubGuide = (() => {
     syncNav();
     if (!ready()) { skeleton(mn, ctx); return; }
     const sig = [view, today(), ctx.streak, ctx.done, ctx.GOAL, ctx.greet, zero() ? 'z' : JSON.stringify(steps().map((x) => [x.done, x.t, x.s])),
-      (window.Starter5 && Starter5.sig) ? Starter5.sig() : '', (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : ''].join('|');
+      (window.Starter5 && Starter5.sig) ? Starter5.sig() : '', (window.ExamPlan && ExamPlan.sig) ? ExamPlan.sig() : '', (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : ''].join('|');
     syncNav();
     if (sig === sigLast && mn.querySelector('.hg')) return;
     sigLast = sig;
