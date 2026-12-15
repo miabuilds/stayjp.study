@@ -64,10 +64,20 @@ export const newsletterSubscribe = https.onRequest(
       if (!allowed) { res.status(429).json({ ok: false, err: "rate_limited" }); return; }
     }
 
+    // 來源(哪個頁面／哪個活動帶來的):是訪客端送來的字,只收小寫英數、底線、連字號,最長 40 字,不合就當一般訂閱。
+    // 之後不管在哪裡顯示這個欄位,都要當成不可信的字串處理(跳脫後再顯示)。
+    const rawSrc = String(body.source || "");
+    const source = /^[a-z0-9_-]{1,40}$/.test(rawSrc) ? rawSrc : "letters";
+
     const id = idOf(email), ref = db.doc(`newsletter_subs/${id}`);
     const snap = await ref.get();
     const cur = snap.data() || {};
-    if (cur.status === "active") { res.json({ ok: true, already: true }); return; }
+    if (cur.status === "active") {
+      // 已經訂閱的人從別的入口再留一次:不重寄信,只把這個來源記上去。最多記 10 個,避免被灌大。
+      const had: string[] = Array.isArray(cur.sources) ? cur.sources : [];
+      if (!had.includes(source) && had.length < 10) await ref.set({ sources: FieldValue.arrayUnion(source) }, { merge: true }).catch(() => {});
+      res.json({ ok: true, already: true }); return;
+    }
     // 同一信箱 10 分鐘內只寄一次歡迎信(防灌)
     if (cur.confirmSentAt && Date.now() - cur.confirmSentAt.toMillis() < 10 * 60e3) { res.json({ ok: true }); return; }
 
@@ -84,7 +94,7 @@ export const newsletterSubscribe = https.onRequest(
     // 保護:歡迎信底部一鍵退訂(被亂填的人退得掉)、前端擋常見打錯字網域、歡迎信寄失敗就標 bounced 不再寄(runNewsletter 開頭處理)。
     const token = cur.token || newToken();
     await ref.set({
-      email, token, status: "active", source: String(body.source || "letters").slice(0, 40),
+      email, token, status: "active", source, sources: FieldValue.arrayUnion(source),
       createdAt: cur.createdAt || FieldValue.serverTimestamp(), confirmedAt: FieldValue.serverTimestamp(), confirmSentAt: FieldValue.serverTimestamp(),
     }, { merge: true });
     const unsub = `${FN}/newsletterUnsub?t=${token}`, prefs = `${SITE}/letters/prefs.html?t=${encodeURIComponent(token)}`;
