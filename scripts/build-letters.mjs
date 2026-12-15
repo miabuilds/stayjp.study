@@ -237,6 +237,9 @@ const SUB_BOX = (source) => `<div class="prompt" id="sub">
   <div class="msg" role="status"></div>
 </div>`;
 
+// nlSrc:從別的頁面帶 utm_campaign 進來訂閱(例如從作品連結頁的按鈕過來)→ 用它當來源,才分得出是哪個入口來的。
+// 只收小寫英數和底線、最長 40 字,其他一律當沒有(網址是訪客可以亂改的,不能原樣送)。後端 newsletter.ts 會再檢查一次。
+// (這段說明寫在這裡、不寫進下面的字串,才不會出現在訪客看得到的原始碼裡)
 const SUB_JS = `<script>
 // 雲端函式冷啟動偶爾會直接拒絕(no available instance,10/20 Mia 自己訂就中)→ 點進輸入框先叫醒,送出失敗自動重試 2 次
 var nlWarmed=0;document.addEventListener('focusin',function(e){if(nlWarmed||!e.target.closest||!e.target.closest('#sub'))return;nlWarmed=1;fetch('${SUB_FN}',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(function(){})});
@@ -244,12 +247,13 @@ function nlPost(body,n){return fetch('${SUB_FN}',{method:'POST',headers:{'Conten
 .catch(function(e){if(n>0)return new Promise(function(ok){setTimeout(ok,1800)}).then(function(){return nlPost(body,n-1)});throw e})}
 // 常見打錯字網域 → 先問一次「是不是要打 xxx」(單一確認沒有確認信把關,打錯的信箱寄出去會退信、拖累寄信信譽)
 var NL_FIX={'gmial.com':'gmail.com','gamil.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gnail.com':'gmail.com','gmaill.com':'gmail.com','hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','yahooo.com.tw':'yahoo.com.tw','yaho.com.tw':'yahoo.com.tw','yahoo.com.t':'yahoo.com.tw','yahoo.con':'yahoo.com','outlok.com':'outlook.com','outlook.con':'outlook.com','icloud.co':'icloud.com','iclod.com':'icloud.com','icloud.con':'icloud.com'};
+function nlSrc(d){try{var c=new URLSearchParams(location.search).get('utm_campaign')||'';return /^[a-z0-9_]{1,40}$/.test(c)?c:d}catch(e){return d}}
 function nlSub(f){var m=f.parentNode.querySelector('.msg'),b=f.querySelector('button'),em=f.email.value.trim().toLowerCase(),dm=em.split('@')[1]||'';
 if(NL_FIX[dm]&&f.getAttribute('data-ok')!==em){var fx=em.split('@')[0]+'@'+NL_FIX[dm];m.style.color='#F5C451';
 m.innerHTML='你是不是要打 <b>'+fx+'</b>？ <a href="#" style="color:var(--lime-t)">改成這個</a> · <a href="#" style="color:var(--tx2)">沒打錯，就這樣送</a>';
 var as=m.querySelectorAll('a');as[0].onclick=function(e){e.preventDefault();f.email.value=fx;m.textContent='';nlSub(f)};as[1].onclick=function(e){e.preventDefault();f.setAttribute('data-ok',em);nlSub(f)};return false}
 b.disabled=true;m.style.color='';m.textContent='送出中…';
-nlPost(JSON.stringify({email:em,website:f.website.value,source:f.source.value}),2)
+nlPost(JSON.stringify({email:em,website:f.website.value,source:nlSrc(f.source.value)}),2)
 .then(function(j){
 if(!j.ok){m.style.color='#FF7A59';m.textContent='Email 格式好像不對，再檢查一下。';return}
 if(j.already){m.textContent='你已經訂閱了，謝謝。';return}
