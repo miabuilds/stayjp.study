@@ -506,6 +506,8 @@
       '#jlkPop .jr{font-size:13px;color:var(--tx2,#8a8a8a);margin-left:7px}',
       '#jlkPop .jtags{margin:7px 0 2px}',
       '#jlkPop .jtag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:rgba(214,101,74,.15);color:var(--ac,#d4654a);margin:0 5px 4px 0}',
+      '#jlkPop .jtag-i{background:rgba(22,163,74,.14);color:#16a34a}','#jlkPop .jtag-t{background:rgba(220,38,38,.12);color:#dc2626}','#jlkPop .jtag-b{background:rgba(180,83,9,.14);color:#b45309}',
+      '[data-theme="dark"] #jlkPop .jtag-i{color:#4ade80}','[data-theme="dark"] #jlkPop .jtag-t{color:#f87171}','[data-theme="dark"] #jlkPop .jtag-b{color:#fbbf24}',
       '#jlkPop .jm{color:var(--tx,#222);margin-top:6px}',
       '#jlkPop .jbase{font-size:12px;color:var(--tx2,#8a8a8a);margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd,#e5e5e5)}',
       '#jlkPop .jbase b{color:var(--tx,#222);font-size:15px;font-family:"Hiragino Mincho ProN","Noto Serif JP",serif}',
@@ -579,6 +581,26 @@
     arr.sort(function (a, b) { return b.n - a.n || b.t - a.t; });
     return limit ? arr.slice(0, limit) : arr;
   };
+  // 動詞的自他:從單字表查(詞+讀音都對上才算,同字不同讀音不亂標)
+  var _TR = null;
+  function transOf(d) {
+    if (!d || !d.w || !/動/.test(d.c || '')) return '';
+    if (!_TR) {
+      _TR = Object.create(null);
+      ['VOCAB_N5', 'VOCAB_N4', 'VOCAB_N3', 'VOCAB_N2', 'VOCAB_N1'].forEach(function (k) {
+        var arr = window[k]; if (!Array.isArray(arr)) return;
+        arr.forEach(function (v) { if (v && v.w && v.t && v.c === '動' && !_TR[v.w + '|' + v.r]) _TR[v.w + '|' + v.r] = v.t; });
+      });
+    }
+    return _TR[d.w + '|' + (d.r || '')] || '';
+  }
+  function trLabel(t) {
+    var zh = t === '自' ? '自動詞' : t === '他' ? '他動詞' : '自他動詞';
+    var en = t === '自' ? 'Intransitive' : t === '他' ? 'Transitive' : 'Trans. / Intrans.';
+    try { if (window.I18n && I18n.isForeign && I18n.isForeign()) return escapeHtml(I18n.pick(zh, en)); } catch (e) {}
+    try { if (typeof window.cvt === 'function') return escapeHtml(window.cvt(zh)); } catch (e) {}
+    return zh;
+  }
   function showLookup(data, anchor) {
     ensureCss(); closePop();
     var _ln = recordLook(data);   // 記錄本次點查,取得累計次數
@@ -588,6 +610,8 @@
     pop.id = 'jlkPop';
     var tags = '';
     if (data.c) tags += '<span class="jtag">' + escapeHtml(data.c) + '</span>';
+    var _tr = transOf(data);   // 自動詞/他動詞(回報 2026-12-15:查字小視窗也要標)
+    if (_tr) tags += '<span class="jtag jtag-' + (_tr === '自' ? 'i' : _tr === '他' ? 't' : 'b') + '">' + trLabel(_tr) + '</span>';
     if (data.f) tags += '<span class="jtag">' + escapeHtml(data.f) + '</span>';
     pop.innerHTML = '<span class="jx" role="button" aria-label="關閉">✕</span>'
       + '<div><span class="jw">' + escapeHtml(data.w) + '</span>' + (data.r && data.r !== data.w ? '<span class="jr">' + escapeHtml(data.r) + '</span>' : '') + '</div>'   // 純假名詞讀音=本身 → 不重複印
