@@ -172,7 +172,7 @@ const MockExam = (() => {
       '</div>' +
       `<button class="qstart" onclick="MockExam.beginExam()">${t('me_start')}</button>` +
       `<button class="qclose" onclick="MockExam.close()">${t('me_cancel')}</button>` +
-      histHTML;
+      histHTML + startCurveHtml(history);
 
     box.querySelectorAll('.qo').forEach(g => {
       g.querySelectorAll('button').forEach(b => {
@@ -767,6 +767,10 @@ const MockExam = (() => {
     const secs = Math.floor((totalElapsed % 60000) / 1000);
     const timeStr = mins + ':' + (secs < 10 ? '0' : '') + secs;
 
+    // 各題型 [答對, 總數](弱點分析用;同題型跨兩個部分的話加總)
+    const examTypes = {};
+    sectionResults.forEach(sr => Object.entries(sr.typeScores).forEach(([tn, sc]) => { const e = examTypes[tn] || (examTypes[tn] = [0, 0]); e[0] += sc.correct; e[1] += sc.total; }));
+
     // Save to history
     saveHistory({
       date: new Date().toISOString(),
@@ -774,6 +778,7 @@ const MockExam = (() => {
       totalScore,
       totalQuestions,
       sections: sectionResults.map(s => ({ name: s.name, correct: s.correct, total: s.total })),
+      types: examTypes,   // {題型:[答對,總數]}:弱點分析的「近幾次平均」用
       timeUsed: timeStr,
       passed: finalPass,
     });
@@ -845,6 +850,9 @@ const MockExam = (() => {
     });
     html += '</div>';
 
+    // 弱點分析 + 分數曲線(Premium;免費是鎖住的示意畫面)。上面的分數、各題型得分、下面的錯題回顧免費照舊
+    html += analysisHtml(examTypes, examLevel);
+
     // 本場錯題回顧(用戶回饋:考完不知道錯在哪)
     // ※ 詳解由 buildExplain() 生成,見檔案下方
     if (wrongThisExam.length) {
@@ -866,13 +874,154 @@ const MockExam = (() => {
     }
 
     // Actions
-    html += '<div class="qactions">' +
+    html += '<div class="qactions me-actions">' +
       `<button class="qstart" onclick="MockExam.shareCard('${examLevel}',${totalScore},${totalQuestions},${totalPct},${finalPass ? 1 : 0},'${timeStr}')"><i data-ic=camera></i> 分享成績卡</button>` +
       `<button class="qstart" onclick="MockExam.beginExam()">${t('me_retry')}</button>` +
       `<button class="qclose" onclick="MockExam.close()">${t('me_back')}</button>` +
     '</div>';
 
     box.innerHTML = html + (window.StayTWCard ? StayTWCard.completionHtml('mock') : '');
+  }
+
+  // ── 弱點分析 + 分數曲線(2026-12-15「考試護城河」B)──
+  // 免費:分數、各題型得分、錯題清單照舊。Premium:各題型錯誤率由高到低、標出最弱的 3 類、歷次分數曲線。
+  // 免費用戶看到的是模糊的示意畫面(假資料,不是他的)＋升級入口。文字自帶七語,整塊 data-nolang。
+  const MA_TX = {
+    'zh-TW': { title: '弱點分析', sub: '這次各題型的錯誤率，由高到低', top: '標數字的是最弱的 3 類，先補這幾個', none: '這次每一類都沒有錯，沒有明顯弱點', err: '錯 {p}%', avg: '近 {n} 次平均 {p}%', curve: '分數曲線', curveSub: '{lv} 最近 {n} 次模擬考的得分率，虛線是 60% 及格線', need: '同一級再考一次，就會出現分數曲線', lockT: '弱點分析和分數曲線是 Premium 功能', lockS: '看每種題型的錯誤率、最弱的 3 類，還有每次模考的分數變化', btn: '看 Premium', sample: '示意畫面', gV: '單字', gG: '文法', gR: '讀解' },
+    en: { title: 'Weak-spot analysis', sub: 'Error rate by question type this exam, highest first', top: 'The numbered ones are your 3 weakest — fix these first', none: 'No mistakes in any type this time', err: '{p}% wrong', avg: 'avg {p}% over last {n}', curve: 'Score trend', curveSub: 'Your last {n} {lv} mock exams; the dashed line is the 60% pass mark', need: 'Take one more mock at this level to see your score trend', lockT: 'Weak-spot analysis and score trend are Premium', lockS: 'See the error rate of each question type, your 3 weakest, and how your mock scores change', btn: 'See Premium', sample: 'Sample', gV: 'Vocabulary', gG: 'Grammar', gR: 'Reading' },
+    ko: { title: '약점 분석', sub: '이번 시험의 유형별 오답률(높은 순)', top: '숫자가 붙은 유형이 가장 약한 3가지예요. 여기부터 보완하세요', none: '이번에는 모든 유형에서 틀린 문제가 없어요', err: '오답 {p}%', avg: '최근 {n}회 평균 {p}%', curve: '점수 추이', curveSub: '{lv} 최근 {n}회 모의고사 정답률, 점선은 합격선 60%', need: '같은 레벨을 한 번 더 보면 점수 추이가 나타나요', lockT: '약점 분석과 점수 추이는 Premium 기능이에요', lockS: '유형별 오답률, 가장 약한 3가지, 모의고사 점수 변화를 볼 수 있어요', btn: 'Premium 보기', sample: '예시 화면', gV: '어휘', gG: '문법', gR: '독해' },
+    vi: { title: 'Phân tích điểm yếu', sub: 'Tỷ lệ sai theo dạng câu hỏi lần này, từ cao đến thấp', top: 'Các dạng có đánh số là 3 dạng yếu nhất, hãy ôn trước', none: 'Lần này không sai dạng nào', err: 'Sai {p}%', avg: 'TB {n} lần gần đây {p}%', curve: 'Biểu đồ điểm', curveSub: 'Tỷ lệ đúng của {n} lần thi thử {lv} gần nhất, đường nét đứt là mức đỗ 60%', need: 'Thi thử thêm một lần cùng cấp độ để xem biểu đồ điểm', lockT: 'Phân tích điểm yếu và biểu đồ điểm là tính năng Premium', lockS: 'Xem tỷ lệ sai của từng dạng câu hỏi, 3 dạng yếu nhất và điểm thi thử thay đổi thế nào', btn: 'Xem Premium', sample: 'Hình minh họa', gV: 'Từ vựng', gG: 'Ngữ pháp', gR: 'Đọc hiểu' },
+    id: { title: 'Analisis kelemahan', sub: 'Tingkat salah per jenis soal kali ini, dari yang tertinggi', top: 'Yang bernomor adalah 3 jenis terlemah, perbaiki ini dulu', none: 'Kali ini tidak ada jenis soal yang salah', err: 'Salah {p}%', avg: 'rata-rata {n} terakhir {p}%', curve: 'Grafik nilai', curveSub: 'Persentase benar {n} tryout {lv} terakhir, garis putus-putus adalah batas lulus 60%', need: 'Kerjakan satu tryout lagi di level ini untuk melihat grafik nilai', lockT: 'Analisis kelemahan dan grafik nilai adalah fitur Premium', lockS: 'Lihat tingkat salah tiap jenis soal, 3 jenis terlemah, dan perubahan nilai tryout', btn: 'Lihat Premium', sample: 'Contoh tampilan', gV: 'Kosakata', gG: 'Tata bahasa', gR: 'Membaca' },
+    th: { title: 'วิเคราะห์จุดอ่อน', sub: 'อัตราตอบผิดแยกตามประเภทข้อสอบครั้งนี้ เรียงจากมากไปน้อย', top: 'ประเภทที่มีตัวเลขคือ 3 จุดที่อ่อนที่สุด ควรทบทวนก่อน', none: 'ครั้งนี้ไม่มีประเภทไหนตอบผิดเลย', err: 'ผิด {p}%', avg: 'เฉลี่ย {n} ครั้งล่าสุด {p}%', curve: 'กราฟคะแนน', curveSub: 'อัตราตอบถูกของข้อสอบจำลอง {lv} {n} ครั้งล่าสุด เส้นประคือเกณฑ์ผ่าน 60%', need: 'ทำข้อสอบจำลองระดับเดิมอีกหนึ่งครั้งเพื่อดูกราฟคะแนน', lockT: 'วิเคราะห์จุดอ่อนและกราฟคะแนนเป็นฟีเจอร์ Premium', lockS: 'ดูอัตราตอบผิดของแต่ละประเภท 3 จุดที่อ่อนที่สุด และคะแนนข้อสอบจำลองที่เปลี่ยนไป', btn: 'ดู Premium', sample: 'ภาพตัวอย่าง', gV: 'คำศัพท์', gG: 'ไวยากรณ์', gR: 'การอ่าน' },
+  };
+  function maT(k, v) {
+    let l = 'zh-TW'; try { l = (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : (localStorage.getItem('ui_lang') || 'zh-TW'); } catch (e) {}
+    let s = (MA_TX[l] || MA_TX['zh-TW'])[k]; if (s == null) s = MA_TX['zh-TW'][k] || '';
+    if (l === 'zh-CN') { try { if (typeof cvt === 'function') s = cvt(s); } catch (e) {} }
+    return s.replace(/\{(\w+)\}/g, (m, x) => (v && v[x] != null ? v[x] : ''));
+  }
+  // 題型 → 大類(這套模考沒有聽力)
+  const MA_GROUP = { '漢字讀音': 'gV', '言い換え': 'gV', '中→日': 'gV', '文法形式判斷': 'gG', '文の組み立て': 'gG', '短文讀解': 'gR' };
+  const MA_EN = { '漢字讀音': 'Kanji reading', '言い換え': 'Paraphrase', '中→日': 'Meaning → Japanese', '文法形式判斷': 'Grammar form', '文の組み立て': 'Sentence order', '短文讀解': 'Short reading' };
+  function maTypeName(n) { try { return (typeof enOr === 'function') ? enOr(n, MA_EN[n] || n) : n; } catch (e) { return n; } }
+  function maPremium() { try { return !!(window.ToolQuota && ((ToolQuota.isPremium && ToolQuota.isPremium()) || (ToolQuota.shouldGate && !ToolQuota.shouldGate()))); } catch (e) { return false; } }   // 同 path.js premium()
+  function maPlans() {
+    try { if (typeof gtag === 'function') gtag('event', 'mock_analysis_upsell'); } catch (e) {}
+    try { if (window.ToolQuota && ToolQuota.goToPlans) { ToolQuota.goToPlans(); return; } } catch (e) {}
+    location.href = 'pricing.html';
+  }
+  function maCss() {
+    if (document.getElementById('mockAnalysisCss')) return;
+    const st = document.createElement('style'); st.id = 'mockAnalysisCss';
+    st.textContent = [
+      '.ma{position:relative;margin:0 0 14px;padding:14px 12px;border:1px solid var(--bd);border-radius:14px;background:var(--bg2);text-align:left;color:var(--tx)}',
+      '.ma-h{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800}.ma-h i{color:var(--ac);flex:none}',
+      '.ma-sub{margin-top:5px;font-size:12px;line-height:1.55;color:var(--tx2)}',
+      '.ma-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}',
+      '.ma-g{padding:10px 4px;border-radius:12px;background:var(--bg3);text-align:center;min-width:0}.ma-g b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.ma-g span{display:block;margin-top:3px;font-size:11.5px;color:var(--tx2);overflow-wrap:anywhere}',
+      '.ma-rows{margin-top:6px}',
+      '.ma-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:6px 9px;padding:11px 0;border-bottom:1px solid var(--bd)}.ma-row:last-child{border-bottom:0}',
+      '.ma-rk{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--bg3);color:var(--tx3)}',
+      '.ma-rk:empty{background:none}',
+      '.ma-row.weak .ma-rk{background:var(--wrong-bg,#fee2e2);color:var(--wrong-tx,#b91c1c)}',
+      '.ma-n{font-size:13px;font-weight:700;min-width:0;overflow-wrap:anywhere}.ma-avg{grid-column:2 / -1;font-size:11px;color:var(--tx3)}',
+      '.ma-p{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--tx2)}.ma-row.weak .ma-p{color:var(--wrong-tx,#b91c1c)}',
+      '.ma-bar{grid-column:2 / -1;display:block;height:6px;border-radius:99px;background:var(--bd);overflow:hidden}.ma-bar b{display:block;height:100%;border-radius:99px;background:var(--tx3)}.ma-row.weak .ma-bar b{background:var(--wrong-bd,#ef4444)}',
+      '.ma-tip{margin-top:10px;font-size:12px;line-height:1.55;color:var(--tx2)}',
+      '.ma-sep{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--bd)}',
+      '.ma-chart{display:block;width:100%;height:auto;margin-top:10px}',
+      '.ma-chart text{font-size:10.5px;fill:var(--tx3);font-family:inherit}.ma-chart .ma-last{font-size:11px;font-weight:800;fill:var(--ac)}',
+      '.ma-blur{filter:blur(5px);opacity:.75;pointer-events:none;user-select:none}',
+      '.ma-lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;border-radius:14px;text-align:center;background:color-mix(in srgb,var(--bg2) 62%,transparent)}',
+      '.ma-lock-ic{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--ac-rgb),.14);color:var(--ac);font-size:19px}',
+      '.ma-lock b{font-size:14.5px;line-height:1.45}.ma-lock span{font-size:12.5px;line-height:1.6;color:var(--tx2);max-width:300px}',
+      '.ma-lock button{margin-top:6px;padding:11px 22px;border:0;border-radius:99px;background:var(--ac);color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}',
+      // 結果頁三顆按鈕:原本硬排一列,窄螢幕或放大字級會被擠成一個字一行 → 那兩種情況改成一顆一排(一般寬度照舊三顆一排)
+      '@media (max-width:380px){.me-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.me-actions .qstart,.me-actions .qclose{min-width:0;margin:0}}',
+      'html[data-fs="large"] .me-actions,html[data-fs="xlarge"] .me-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}html[data-fs="large"] .me-actions>button,html[data-fs="xlarge"] .me-actions>button{min-width:0;margin:0}',
+      '.ma-sample{position:absolute;top:10px;right:12px;font-size:10.5px;color:var(--tx3)}',
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  // types:{題型:[答對,總數]}。回傳依錯誤率高→低排好的列,weak=最弱 3 類(要真的有錯才算)
+  function maRows(types) {
+    const rows = Object.keys(types || {}).map(n => { const c = types[n][0] || 0, tt = types[n][1] || 0; return { n, c, t: tt, err: tt ? Math.round((tt - c) / tt * 100) : 0 }; }).filter(r => r.t > 0);
+    rows.sort((a, b) => b.err - a.err || b.t - a.t);
+    rows.forEach((r, i) => { r.weak = i < 3 && r.err > 0; });
+    return rows;
+  }
+  function maAvg(level, name) {   // 同一級最近 5 次(有題型紀錄的)這個題型的平均錯誤率
+    const hs = getHistory().filter(h => h && h.level === level && h.types && h.types[name]).slice(-5);
+    if (hs.length < 2) return null;
+    let c = 0, tt = 0; hs.forEach(h => { c += h.types[name][0] || 0; tt += h.types[name][1] || 0; });
+    return tt ? { n: hs.length, p: Math.round((tt - c) / tt * 100) } : null;
+  }
+  function maAnalysisHtml(types, level, withAvg) {
+    const rows = maRows(types);
+    const g = { gV: [0, 0], gG: [0, 0], gR: [0, 0] };
+    rows.forEach(r => { const k = MA_GROUP[r.n]; if (k) { g[k][0] += r.t - r.c; g[k][1] += r.t; } });
+    const groups = Object.keys(g).filter(k => g[k][1] > 0).map(k => '<div class="ma-g"><b>' + Math.round(g[k][0] / g[k][1] * 100) + '%</b><span>' + maT(k) + '</span></div>').join('');
+    const anyWeak = rows.some(r => r.weak);
+    return '<div class="ma-h"><i data-ic=target></i>' + maT('title') + '</div><div class="ma-sub">' + maT('sub') + '</div>'
+      + (groups ? '<div class="ma-groups">' + groups + '</div>' : '')
+      + '<div class="ma-rows">' + rows.map((r, i) => {
+        const a = withAvg ? maAvg(level, r.n) : null;
+        return '<div class="ma-row' + (r.weak ? ' weak' : '') + '"><span class="ma-rk">' + (r.weak ? (i + 1) : '') + '</span>'
+          + '<span class="ma-n">' + escapeHTML(maTypeName(r.n)) + '</span>'
+          + '<span class="ma-p">' + maT('err', { p: r.err }) + '</span>'
+          + (a ? '<span class="ma-avg">' + maT('avg', a) + '</span>' : '')
+          + '<i class="ma-bar"><b style="width:' + r.err + '%"></b></i></div>';
+      }).join('') + '</div>'
+      + '<div class="ma-tip">' + (anyWeak ? maT('top') : maT('none')) + '</div>';
+  }
+  // 分數曲線:純 SVG,點=每次的得分率,虛線=60% 及格線
+  function maChartSvg(pts) {
+    const W = 280, H = 150, L = 26, R = 40, T = 14, B = 24, n = pts.length;
+    const x = i => L + (n === 1 ? (W - L - R) / 2 : (W - L - R) * i / (n - 1));
+    const y = p => T + (H - T - B) * (1 - Math.max(0, Math.min(100, p)) / 100);
+    let h = '<svg class="ma-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img">';
+    [0, 50, 100].forEach(v => { h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--bd)" stroke-width="1"/><text x="' + (L - 5) + '" y="' + (y(v) + 3.5) + '" text-anchor="end">' + v + '</text>'; });
+    h += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(60) + '" y2="' + y(60) + '" stroke="var(--tx3)" stroke-width="1" stroke-dasharray="4 4"/>';
+    h += '<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + pts.map((p, i) => x(i).toFixed(1) + ',' + y(p.pct).toFixed(1)).join(' ') + '"/>';
+    pts.forEach((p, i) => { h += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.pct).toFixed(1) + '" r="' + (i === n - 1 ? 4.5 : 3.5) + '" fill="' + (i === n - 1 ? 'var(--ac)' : 'var(--bg2)') + '" stroke="var(--ac)" stroke-width="2"/>'; });
+    const last = pts[n - 1];
+    h += '<text class="ma-last" x="' + (x(n - 1) + 8).toFixed(1) + '" y="' + (y(last.pct) + 4).toFixed(1) + '">' + last.pct + '%</text>';
+    h += '<text x="' + x(0).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="start">' + pts[0].label + '</text>';
+    if (n > 1) h += '<text x="' + x(n - 1).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="end">' + last.label + '</text>';
+    return h + '</svg>';
+  }
+  function maCurvePts(level) {
+    return getHistory().filter(h => h && h.level === level && h.totalQuestions > 0).slice(-10).map(h => {
+      const d = new Date(h.date);
+      return { pct: Math.round(h.totalScore / h.totalQuestions * 100), label: isNaN(d.getTime()) ? '' : (d.getMonth() + 1) + '/' + d.getDate() };
+    });
+  }
+  function maCurveHtml(level, pts) {
+    return '<div class="ma-h"><i data-ic=chart></i>' + maT('curve') + '</div>'
+      + (pts.length >= 2 ? '<div class="ma-sub">' + maT('curveSub', { lv: level.toUpperCase(), n: pts.length }) + '</div>' + maChartSvg(pts)
+        : '<div class="ma-sub">' + maT('need') + '</div>');
+  }
+  const MA_SAMPLE_TYPES = { '漢字讀音': [7, 11], '文法形式判斷': [4, 10], '短文讀解': [5, 7] };   // 示意畫面放三列就好(鎖頭那塊不要太長)
+  const MA_SAMPLE_PTS = [{ pct: 48, label: '' }, { pct: 55, label: '' }, { pct: 52, label: '' }, { pct: 64, label: '' }, { pct: 71, label: '' }];
+  function maLockHtml(inner) {
+    return '<div class="ma" data-nolang><div class="ma-blur" aria-hidden="true">' + inner + '</div><span class="ma-sample">' + maT('sample') + '</span>'
+      + '<div class="ma-lock"><span class="ma-lock-ic"><i data-ic=lock></i></span><b>' + maT('lockT') + '</b><span>' + maT('lockS') + '</span>'
+      + '<button type="button" onclick="MockExam.plans()">' + maT('btn') + ' ›</button></div></div>';
+  }
+  /** 結果頁:弱點分析 + 分數曲線。types = 這一場的 {題型:[答對,總數]} */
+  function analysisHtml(types, level) {
+    maCss();
+    if (!maPremium()) return maLockHtml(maAnalysisHtml(MA_SAMPLE_TYPES, level, false) + '<div class="ma-sep">' + maCurveHtml(level, MA_SAMPLE_PTS) + '</div>');
+    return '<div class="ma" data-nolang>' + maAnalysisHtml(types, level, true) + '<div class="ma-sep">' + maCurveHtml(level, maCurvePts(level)) + '</div></div>';
+  }
+  /** 開始頁:最近考的那一級有 2 次以上紀錄才放分數曲線(免費是鎖住的示意圖) */
+  function startCurveHtml(history) {
+    if (!history.length) return '';
+    const level = history[history.length - 1].level, pts = maCurvePts(level);
+    if (pts.length < 2) return '';
+    maCss();
+    if (!maPremium()) return '<div style="margin-top:14px">' + maLockHtml(maCurveHtml(level, MA_SAMPLE_PTS)) + '</div>';
+    return '<div style="margin-top:14px"><div class="ma" data-nolang style="margin-bottom:0">' + maCurveHtml(level, pts) + '</div></div>';
   }
 
   // ── History ──
@@ -988,5 +1137,5 @@ const MockExam = (() => {
     try { if (window.NavBack) NavBack.back(); } catch (e) {}   // 從「日語從頭學」點進來 → 關掉回那張清單
   }
 
-  return { start, beginExam, startTimer, answer, close, shareCard };
+  return { start, beginExam, startTimer, answer, close, shareCard, plans: maPlans };
 })();

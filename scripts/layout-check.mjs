@@ -153,6 +153,24 @@ const reset = () => {
 const longWords = () => ((typeof getVocabData === 'function' ? getVocabData('n3') : []) || []).slice().sort((a, b) => ((b.ex && b.ex.j) || '').length - ((a.ex && a.ex.j) || '').length).slice(0, 3);
 const quizQ = (ty) => { Quiz.start(); document.querySelector('#qType [data-v="' + ty + '"]').click(); document.querySelector('#qCount [data-v="10"]').click(); Quiz.begin(); };
 const quizA = () => { const i = document.getElementById('tyInput'); if (i) { i.value = 'あ'; Quiz.submitTyping(); } else { Quiz.pick(0); Quiz.submit(); } };
+// 模擬考整套跑完停在結果頁(弱點分析 + 分數曲線)。prem=true 看 Premium 版,false 看免費的鎖頭示意畫面
+const mockResult = (prem) => {
+  const mk = (d, sc) => ({ date: new Date(Date.now() - d * 86400e3).toISOString(), level: 'n3', totalScore: sc, totalQuestions: 50, sections: [], timeUsed: '20:00', passed: sc >= 30,
+    types: { '漢字讀音': [6, 11], '言い換え': [5, 9], '中→日': [3, 5], '文法形式判斷': [5, 10], '文の組み立て': [3, 8], '短文讀解': [4, 7] } });
+  localStorage.setItem('mock_exam_history', JSON.stringify([mk(30, 21), mk(21, 26), mk(9, 31)]));
+  ['n5', 'n4', 'n3', 'n2', 'n1'].forEach(l => localStorage.removeItem('mock_completed_' + l));
+  const sg = ToolQuota.shouldGate, ip = ToolQuota.isPremium;
+  ToolQuota.shouldGate = () => !prem; ToolQuota.isPremium = () => prem;
+  try {
+    MockExam.start(); MockExam.beginExam();
+    for (let i = 0, k = 0; i < 300; i++) {
+      const box = document.getElementById('quizBox'), o = box.querySelectorAll('.me-opt');
+      if (o.length && !o[0].disabled) { MockExam.answer(k++ % 4); const nx = box.querySelector('.qopts + button.qstart'); if (nx) nx.click(); else break; }
+      else if (box.querySelector('[onclick="MockExam.startTimer()"]')) MockExam.startTimer();
+      else break;
+    }
+  } finally { ToolQuota.shouldGate = sg; ToolQuota.isPremium = ip; }
+};
 const SCREENS = [
   ['闖關小劇場', () => Path.startUnit(0)],
   ['闖關文法頁', () => Path._gram(), true],
@@ -175,6 +193,9 @@ const SCREENS = [
   ['小狸助教', () => { if (window.Tutor) Tutor.open(); }],
   ['提示視窗', () => { if (window.AppUI) AppUI.alert('這是一段比較長的提示文字,用來確認放大字級之後提示視窗的按鈕還在畫面裡面、文字不會被切掉。'); }],
   ['確認視窗', () => { if (window.AppUI) AppUI.confirm('確定要清除全部學習紀錄嗎?這個動作沒辦法復原,清掉之後進度會從頭開始。'); }],
+  ['模擬考結果・弱點分析(Premium)', `(${mockResult})(true)`],
+  ['模擬考結果・弱點分析(免費鎖頭)', `(${mockResult})(false)`],
+  ['模擬考開始頁・分數曲線', () => MockExam.start()],
   ['用聽的背單字 設定', () => VocabListen.open()],
   ['用聽的背單字 播放', () => VocabListen.start(), true],
   ['我的・統計', () => { Stats.openProfile(); Stats.switchTab('stats'); }, false, '#statContent'],
