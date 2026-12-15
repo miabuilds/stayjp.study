@@ -145,6 +145,7 @@ const HubGuide = (() => {
       + '<div class="hg-top"><h2>' + ctx.greet + '</h2>'
         + '<button type="button" class="hg-streak" onclick="Stats.openProfile()"><i data-ic=fire></i> ' + L(ctx.streak + ' 天', ctx.streak + ' d') + '</button></div>'
       + hero
+      + ((window.WhatsNew && WhatsNew.card) ? WhatsNew.card() : '')   // 新功能上線提示(whatsnew.js)
       + ((window.Starter5 && Starter5.hubHtml) ? Starter5.hubHtml() : '')
       + route
       + ((!z && window.ExamPlan && ExamPlan.hubHtml) ? ExamPlan.hubHtml() : '')   // 考試計畫卡(exam-plan.js):倒數 + 今日任務;還在五十音階段的人先不放
@@ -296,7 +297,7 @@ const HubGuide = (() => {
     syncNav();
     if (!ready()) { skeleton(mn, ctx); return; }
     const sig = [view, today(), ctx.streak, ctx.done, ctx.GOAL, ctx.greet, zero() ? 'z' : JSON.stringify(steps().map((x) => [x.done, x.t, x.s])),
-      (window.Starter5 && Starter5.sig) ? Starter5.sig() : '', (window.ExamPlan && ExamPlan.sig) ? ExamPlan.sig() : '', (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : ''].join('|');
+      (window.Starter5 && Starter5.sig) ? Starter5.sig() : '', (window.ExamPlan && ExamPlan.sig) ? ExamPlan.sig() : '', (window.WhatsNew && WhatsNew.sig) ? WhatsNew.sig() : '', (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : ''].join('|');
     syncNav();
     if (sig === sigLast && mn.querySelector('.hg')) return;
     sigLast = sig;

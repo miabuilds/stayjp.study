@@ -2278,7 +2278,8 @@ window.addEventListener('load', function () { setTimeout(window.ensureTTS, 300);
 <script src="translate-layer.js"></script>
 
 <!-- Firebase SDK -->
-<script src="hub-guide.js?v=6"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
+<script src="whatsnew.js?v=1"></script><!-- 新功能上線提示卡:要比主程式早,首頁第一次畫就帶著,不會晚一拍才擠進來 -->
+<script src="hub-guide.js?v=7"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -3455,6 +3456,7 @@ function _hubSimpleHtml(L, greet, streak, done, GOAL, zero) {
   return '<div class="hs">'
     + '<div class="hs-hello"><div><h2>' + greet + '</h2><div class="hs-sub">' + (streak > 0 ? '<i data-ic=fire></i> ' + L('連續 ' + streak + ' 天 · ', streak + '-day streak · ') : '') + L('今天 ' + done + ' / ' + GOAL, 'Today ' + done + ' / ' + GOAL) + '</div>' + _hubNextHtml('hs-next') + '</div>'
       + '<img class="hs-mascot" src="images/mascot/tanuki-p08.png" alt=""></div>'
+    + ((window.WhatsNew && WhatsNew.card) ? WhatsNew.card() : '')   // 新功能上線提示(whatsnew.js)
     + (window.Starter5 ? Starter5.hubHtml() : '')
     + body
     + '<button class="hs-more" id="hsMoreBtn" onclick="hubToggleMore()">' + L('更多功能 ▾', 'More ▾') + '</button>'
@@ -3661,6 +3663,7 @@ function renderHub() {
         + '</div>'
         + _hubWeekHtml(L, GOAL, done)
       + '</div>'
+      + ((!_simple && window.WhatsNew && WhatsNew.card) ? WhatsNew.card() : '')   // 新功能上線提示(whatsnew.js):老用戶沒看過的最新一則,看過/關掉就不再出現;簡易/自訂版畫在 _hubSimpleHtml 裡
       + (window.Starter5 ? Starter5.hubHtml() : '')   // 新手 5 天挑戰(只有第一週的新用戶看得到,starter5.js)
       // 每日計畫卡(獨立一張,今日目標濃縮成卡底一條細線;2026-09-17 Mia:面板太擠)
       // 關卡節奏:今日關卡卡在最上面、計畫卡縮成複習卡;自由節奏:計畫卡在上、闖關卡在下
