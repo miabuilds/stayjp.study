@@ -233,6 +233,34 @@
       return null;
     } };
   }
+  // 標音更正表(furi-fix.js 的 window.FURI_FIX):逐句指定「這一段該怎麼標」,優先於字典與補讀音表。
+  // 字典最長匹配會把別的詞的活用認錯(時が経てば → 抓到「経て(へて)」+ば,2026-12-15 用戶回報),這類逐句更正放那張表。
+  function furiFixFor(text) {
+    var m = (typeof window !== 'undefined' && window.FURI_FIX) ? window.FURI_FIX[exHash(text)] : null;
+    if (!m || !m.length) return null;
+    var pairs = m.slice();
+    return { take: function (i, t, room) {   // 位置 i 起正好是表裡某一段 → 回 {run, reading};room=這一段文字還剩幾個字(跨過標籤的不換)
+      for (var k = 0; k < pairs.length; k++) {
+        var run = pairs[k][0];
+        if (t.substr(i, run.length) === run && (room == null || run.length <= room)) { var r = pairs[k][1]; pairs.splice(k, 1); return { run: run, reading: r }; }
+      }
+      return null;
+    } };
+  }
+  // 一段「漢字假名混寫」配整段讀音 → 逐塊上 ruby(天ぷら丼/てんぷらどん → 天(てん)ぷら丼(どん));對不上就整段一顆 ruby
+  function rubyRun(run, rd) {
+    var parts = run.match(/[ぁ-ゖァ-ヶー]+|[^ぁ-ゖァ-ヶー]+/g) || [run];
+    var k2h = function (x) { return x.replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); };
+    var out = '', pos = 0;
+    for (var a = 0; a < parts.length; a++) {
+      var pt = parts[a];
+      if (/^[ぁ-ゖァ-ヶー]+$/.test(pt)) { var kk = k2h(pt).replace(/ー/g, ''); var cut = k2h(rd.substr(pos, pt.length)).replace(/ー/g, ''); if (k2h(rd.substr(pos, pt.length)) !== k2h(pt)) return '<ruby>' + escapeHtml(run) + '<rt>' + escapeHtml(rd) + '</rt></ruby>'; out += escapeHtml(pt); pos += pt.length; continue; }
+      var nextKana = a + 1 < parts.length ? k2h(parts[a + 1]) : null, end;
+      if (nextKana == null) end = rd.length; else { end = rd.indexOf(nextKana, pos + 1); if (end < 0) return '<ruby>' + escapeHtml(run) + '<rt>' + escapeHtml(rd) + '</rt></ruby>'; }
+      out += '<ruby>' + escapeHtml(pt) + '<rt>' + escapeHtml(rd.slice(pos, end)) + '</rt></ruby>'; pos = end;
+    }
+    return out;
+  }
   // 整句表 + 位移:furiganaHTMLRich 把 <em> 切成多段各自呼叫 furiganaHTML,段落 hash 查不到整句的表;
   // 改由 Rich 端用「去標籤的整句」查一次,各段帶位移共用同一個消耗游標。
   function exFuriShift(exf, plain, off) {
@@ -245,8 +273,13 @@
     var dc = dict();
     var kAt = kanaMatchesAt(text, opts);
     var exf = (opts && opts._exf) ? opts._exf : exFuriFor(text);
+    var fxf = (opts && opts._fix) ? opts._fix : furiFixFor(text);
     var out = '', i = 0;
     while (i < text.length) {
+      if (fxf) {   // 標音更正表:這一段有逐句指定的讀音就直接用
+        var fx0 = fxf.take(i, text, text.length - i);
+        if (fx0) { out += rubyRun(fx0.run, fx0.reading); i += fx0.run.length; continue; }
+      }
       if (!isKanji(text[i])) {
         var km = kAt && kAt[i];
         if (km) {   // 假名詞:同一套 .jlk 虛線+彈窗;未收錄片假名帶 u 旗標(彈窗顯示「外來語・字典沒有收錄」、收藏存空意思)
@@ -433,11 +466,13 @@
     // 用去標籤整句查表,各段帶位移;整句查不到才退回舊的逐段查(純文字例句兩者相同)。
     var plain = segs.filter(function (sg) { return sg.charAt(0) !== '<'; }).join('');
     var full = plain !== html ? exFuriFor(plain) : null;
+    var fullFix = plain !== html ? furiFixFor(plain) : null;
     var off = 0;
     return segs.map(function (seg) {
       if (seg.charAt(0) === '<') return SAFE_TAG.test(seg) ? seg : escapeHtml(seg);
       var o = Object.assign({}, opts || {}, { _next: plain.substr(off + seg.length, 4) });   // 這一段後面接什麼(跨過 <em> 標籤):判斷 進め 是連用形還是命令/假定形要用
       if (full) o._exf = exFuriShift(full, plain, off);
+      if (fullFix) o._fix = (function (ff, o0) { return { take: function (i, t, room) { return ff.take(i + o0, plain, room); } }; })(fullFix, off);
       off += seg.length;
       return furiganaHTML(seg, o);
     }).join('');
