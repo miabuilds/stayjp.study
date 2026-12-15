@@ -3,12 +3,14 @@
 // 預付的 pending 會標 prepaid:true;之後若被退款,refund 流程會翻 void(保留 payout_id)→ 下次結算自動 clawback 扣回。
 // 用法:node scripts/kol-settle-manual.mjs <CODE> <轉帳金額> [--request <payout_request_id>] [--commit]
 //   不加 --commit = dry-run,只印不寫。
+//   --locked-only = 只結 locked(照申請單「本次可領」轉帳時用;等同後台 admin-kol 的「標記已付款」)
 import { db } from './lib/fire-admin.mjs';
 
 const args = process.argv.slice(2);
 const code = String(args[0] || '').toUpperCase();
 const paidAmt = Number(args[1]);
 const commit = args.includes('--commit');
+const lockedOnly = args.includes('--locked-only');   // 只結已過退款期的 locked(跟後台「標記已付款」同一個範圍),pending 留到下次
 const ri = args.indexOf('--request');
 const requestId = ri >= 0 ? args[ri + 1] : '';
 if (!code || !Number.isFinite(paidAmt)) { console.error('用法: node scripts/kol-settle-manual.mjs <CODE> <轉帳金額> [--request id] [--commit]'); process.exit(1); }
@@ -19,7 +21,7 @@ let ownerUid = '';
 snap.forEach((d) => {
   const c = d.data();
   ownerUid = ownerUid || c.owner_uid || '';
-  if (c.state === 'locked' || c.state === 'pending') toPay.push(d);
+  if (c.state === 'locked' || (c.state === 'pending' && !lockedOnly)) toPay.push(d);
   else if (c.state === 'void' && c.payout_id && !c.clawback_settled) clawbacks.push(d);
 });
 const sum = (arr) => Math.round(arr.reduce((s, d) => s + (Number(d.data().amount_twd) || 0), 0));
