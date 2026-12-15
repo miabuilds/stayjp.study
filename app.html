@@ -2278,7 +2278,7 @@ window.addEventListener('load', function () { setTimeout(window.ensureTTS, 300);
 <script src="translate-layer.js"></script>
 
 <!-- Firebase SDK -->
-<script src="hub-guide.js?v=5"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
+<script src="hub-guide.js?v=6"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -3642,7 +3642,7 @@ function renderHub() {
   const _jrDone = (() => { try { return window.Journey ? Journey.stats().done : ''; } catch (e) { return ''; } })();
   const _showZero = _hubShowZero();
   const _simple = _hubSimpleOn();
-  const _sig = [_hubMode(), (_simple ? _hubSimplePicks(_showZero).join('+') + '|' + (localStorage.getItem('hub_custom') || '') : ''), _showZero, (localStorage.getItem('skit_seen') || ''), (typeof I18n !== 'undefined' && I18n.getLang ? I18n.getLang() : ''), streak, done, wod ? wod.w : '', lm || '', ll || '', _jrDone, (window.StudyPlan ? StudyPlan.sig() : ''), (window.Path ? Path.sig() : ''), (window.Starter5 ? Starter5.sig() : ''), _gr ? _gr.slot : '', (window.MyVocab ? MyVocab.count() : 0), (window.Omikuji ? (Omikuji.drawnToday() ? 1 : 0) : ''), DayKey.today(), GOAL].join('|');
+  const _sig = [_hubMode(), (_simple ? _hubSimplePicks(_showZero).join('+') + '|' + (localStorage.getItem('hub_custom') || '') : ''), _showZero, (localStorage.getItem('skit_seen') || ''), (typeof I18n !== 'undefined' && I18n.getLang ? I18n.getLang() : ''), streak, done, wod ? wod.w : '', lm || '', ll || '', _jrDone, (window.StudyPlan ? StudyPlan.sig() : ''), (window.Path ? Path.sig() : ''), (window.ExamPlan ? ExamPlan.sig() : ''), (window.Starter5 ? Starter5.sig() : ''), _gr ? _gr.slot : '', (window.MyVocab ? MyVocab.count() : 0), (window.Omikuji ? (Omikuji.drawnToday() ? 1 : 0) : ''), DayKey.today(), GOAL].join('|');
   if (_sig === _hubSig && mn.querySelector('.hub')) return;
   _hubSig = _sig;
   const blossom = c => '<svg class="bl ' + c + '" viewBox="0 0 40 40"><g><ellipse cx="20" cy="11" rx="4.6" ry="7.4"/><ellipse cx="20" cy="11" rx="4.6" ry="7.4" transform="rotate(72 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="7.4" transform="rotate(144 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="7.4" transform="rotate(216 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="7.4" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="2.6" fill="#fff"/></svg>';
@@ -3667,6 +3667,7 @@ function renderHub() {
       + (_pathFirst && window.Path ? Path.hubCardHtml() : '')
       + (window.StudyPlan ? StudyPlan.hubCardHtml(null) : '')   // 今日目標改在招呼卡圓環(2026-10),卡底不再重複一條
       + (!_pathFirst && window.Path ? Path.hubCardHtml() : '')
+      + ((window.ExamPlan && ExamPlan.hubHtml) ? ExamPlan.hubHtml() : '')   // 考試計畫卡(exam-plan.js):倒數 + 今日任務 + 進度
       + resume
       + (wod ? '<div class="hub-wod">'
         + '<div class="hub-wod-main">'
@@ -6764,6 +6765,7 @@ function toggleDetail(btn) {
 <script src="quiz.js?v=7"></script>
 <script src="srs.js?v=4"></script>
 <script src="study-plan.js?v=1"></script>
+<script src="exam-plan.js?v=1"></script><!-- 考試計畫卡:倒數 + 今日任務,落後自動重排(Premium) -->
 <script src="starter5.js?v=2"></script>
 <script src="focus-time.js"></script>
 <script src="path-skit.js?v=11"></script>

@@ -180,8 +180,18 @@ const SCREENS = [
   ['我的・統計', () => { Stats.openProfile(); Stats.switchTab('stats'); }, false, '#statContent'],
   ['我的・收藏', () => Stats.switchTab('collection'), true, '#statContent'],
   ['我的・設定', () => Stats.switchTab('settings'), true, '#statContent'],
+  ['首頁・考試計畫卡(Premium)', `(${examCard})(true)`, false, '.ep-card'],
+  ['首頁・考試計畫卡(免費版)', `(${examCard})(false)`, false, '.ep-card'],
   ['跟讀面板(模擬)', () => { const m = document.createElement('div'); m.id = 'shadowMask'; m.className = 'cc-mask shadow-mask on'; m.innerHTML = '<div class="shadow-box"><div class="sh-hd"><button class="qstart">關閉</button></div><div style="flex:1"></div><button class="qstart">底部按鈕</button></div>'; document.body.appendChild(m); }]
 ];
+// 首頁考試計畫卡:60 天後考 N2、連續 3 天沒做完。prem=true 看重排後的版本,false 看免費版(固定量 + 升級說明)
+function examCard(prem) {   // function 宣告會提升,所以可以放在 SCREENS 後面
+  const t = DayKey.today(), start = DayKey.addDays(t, -4), exam = DayKey.addDays(start, 60);
+  localStorage.setItem('goal_level', 'n2'); localStorage.setItem('base_level', 'n3'); localStorage.setItem('hg_skip_zero', '1'); localStorage.setItem('exam_date', exam);
+  localStorage.setItem('exam_plan_v1', JSON.stringify({ v: 1, exam, goal: 'n2', base: 'n3', start, r: 7, gBase: 0, glog: {} }));
+  ToolQuota.shouldGate = () => !prem; ToolQuota.isPremium = () => prem;
+  document.body.classList.remove('profile-view'); goHub(); hubInvalidate(); renderHub();
+}
 
 console.log('② 動態:' + SIZES.length + ' 種尺寸 × ' + FONT.length + ' 種字級 × ' + SCREENS.length + ' 個畫面');
 if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
