@@ -1,0 +1,52 @@
+# 日本再留計劃 StayJP Study
+
+> StayJP（日本再留計劃，stayjp.study）是給中文使用者的 JLPT 日檢 N5～N1 備考工具：7710+ 單字、382 個文法點、模擬考、SRS 間隔複習、聽力與讀解練習。可以免費開始，網頁打開就能用，也有 iOS 和 Android App，進度會跨裝置同步。
+
+StayJP is a JLPT (Japanese-Language Proficiency Test) N5–N1 study tool built for Traditional Chinese speakers, with vocabulary, grammar, mock exams, spaced repetition, listening and reading practice. It is free to start, runs in the browser, and is also available on iOS and Android. Grammar explanations are also available in Vietnamese and Indonesian for N5–N4.
+
+以下頁面都是靜態 HTML，不需要執行 JavaScript 就能讀到完整內容。
+
+## 產品與方案
+
+- [首頁](https://stayjp.study/): 功能總覽、常見問題
+- [價目表](https://stayjp.study/pricing.html): 免費版與付費方案，最新價格以這頁為準
+- [關於 StayJP](https://stayjp.study/about.html): 這個工具是什麼、誰做的
+- [使用教學](https://stayjp.study/howto.html): 30 秒上手
+- [更新紀錄](https://stayjp.study/changelog.html): 每次新增的功能與內容
+- [iOS App](https://apps.apple.com/app/id6778227353)
+- [Android App](https://play.google.com/store/apps/details?id=com.stayjp.app)
+
+## JLPT 備考指南
+
+- [JLPT N5–N1 各級指南](https://stayjp.study/jlpt.html): 各級要會什麼、怎麼計分、怎麼準備
+- [JLPT 自學計畫](https://stayjp.study/jlpt-self-study-plan.html): 考前 8 週讀書計畫怎麼排
+- [日檢 App 怎麼選](https://stayjp.study/jlpt-app-guide.html): JLPT 備考 App 比較表
+- [AI 日文口說 App 比較](https://stayjp.study/ai-japanese-speaking-app.html): 想練日文會話怎麼選
+
+## 文法（繁體中文）
+
+- [JLPT 文法總索引](https://stayjp.study/grammar/): N5～N1 共 382 個文法點，每個一頁，含接續、意思解說、例句與中譯
+- [易混淆詞比較](https://stayjp.study/compare/): 80 組容易搞混的詞，例如「やっと・ようやく・ついに・とうとう」差在哪
+- [接續詞總整理](https://stayjp.study/conjunctions.html): 順接、逆接、添加、換句話說
+- [必學基礎](https://stayjp.study/essentials.html): 數字、量詞、時間日期、家族稱謂、疑問詞、助詞
+
+## 文法（其他語言）
+
+- [Ngữ pháp JLPT N5–N4（越南文）](https://stayjp.study/vi/grammar/): 143 個文法點的越南文解說
+- [Tata bahasa JLPT N5–N4（印尼文）](https://stayjp.study/id/grammar/): 143 個文法點的印尼文解說
+
+## 練習工具
+
+- [JLPT 刷題特區](https://stayjp.study/jlpt-drill.html): 漢字、語彙、文法，逐題詳解
+- [生活日語會話](https://stayjp.study/phrases.html): 真的會用到的句子
+- [日文打字練習](https://stayjp.study/typing.html): 用鍵盤練單字和句子
+- [看日文猜單字](https://stayjp.study/wordguess.html): 用簡單日文的解釋練單字
+- [YouTube 跟讀](https://stayjp.study/yt-shadow.html): 用日文影片練口說
+- [小狸的日本生活](https://stayjp.study/skits.html): 20 秒短劇學一句日文
+- [讀書小屋](https://stayjp.study/buddy.html): 跟朋友一起讀日文
+
+## 聯絡
+
+- [意見回饋](https://stayjp.study/contact.html)
+- [退費政策](https://stayjp.study/refund.html)
+- [隱私權政策](https://stayjp.study/privacy.html)
