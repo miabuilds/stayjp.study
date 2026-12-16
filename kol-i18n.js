@@ -313,5 +313,14 @@
     try { localStorage.setItem('kol_lang', code); } catch (e) {}
     try { var u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); } catch (e) { location.reload(); }
   }
-  window.KolI18n = { lang: lang, langs: LANGS, t: t, set: set };
+  // 其他頁(申請頁 partner.html)的字放在自己的檔案,用 add() 併進來,共用同一套語言判斷
+  function add(more) { for (var l in more) { D[l] = D[l] || {}; for (var k in more[l]) D[l][k] = more[l][k]; } }
+  // 把頁面上寫了 data-t="key" 的元素填成目前語言(data-t-attr 指定要填的屬性,例如 placeholder)
+  function fill(root) {
+    (root || document).querySelectorAll('[data-t]').forEach(function (el) {
+      var a = el.getAttribute('data-t-attr'), v = t(el.getAttribute('data-t'));
+      if (a) el.setAttribute(a, v); else el.innerHTML = v;
+    });
+  }
+  window.KolI18n = { lang: lang, langs: LANGS, t: t, set: set, add: add, fill: fill };
 })();

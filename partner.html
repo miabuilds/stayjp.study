@@ -13,7 +13,12 @@
   .wrap{max-width:760px;margin:0 auto;padding:0 22px}
   header{padding:16px 0;display:flex;align-items:center;gap:12px}
   header .logo{font-family:var(--serif);font-weight:700;font-size:18px}
-  header a{margin-left:auto;color:var(--tx2);text-decoration:none;font-size:14px}
+  header a{color:var(--tx2);text-decoration:none;font-size:14px;white-space:nowrap}
+  header .lang{margin-left:auto;width:auto;margin-top:0;font-size:13px;color:var(--tx2);background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:6px 8px;max-width:150px}
+  html[lang="th"] h1,html[lang="th"] h2{line-height:1.5}
+  html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
+  html:not([lang="zh-Hant"]) .hero h1{font-family:inherit;font-weight:800;font-size:clamp(26px,5.4vw,40px)}
+  html:not([lang="zh-Hant"]) h2,html:not([lang="zh-Hant"]) header .logo{font-family:inherit}
   .hero{padding:44px 0 28px;text-align:center}
   .eyebrow{color:var(--ac);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
   .hero h1{font-family:var(--serif);font-size:clamp(30px,6vw,46px);line-height:1.2;margin:12px 0 14px;text-wrap:balance}
@@ -60,72 +65,102 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="logo">合作夥伴計畫</span>
-    <a href="./">回首頁</a>
+    <span class="logo" data-t="pt_logo">合作夥伴計畫</span>
+    <select id="langSel" class="lang" aria-label="Language"></select>
+    <a href="./" data-t="pt_home">回首頁</a>
   </header>
 
   <section class="hero">
     <div class="eyebrow">Partner Program</div>
-    <h1>一組推薦碼，<br>五個語言 App 都能分潤</h1>
-    <p>日文、韓文、英文、華語、西班牙文，一組推薦碼全部通用。免費加入、自助拿專屬連結，成交才計分潤。</p>
-    <div style="margin-top:22px"><a href="#join" class="btn">免費加入，拿專屬連結 →</a></div>
+    <h1 data-t="pt_h1">一組推薦碼，<br>五個語言 App 都能分潤</h1>
+    <p data-t="pt_lead">日文、韓文、英文、華語、西班牙文，一組推薦碼全部通用。免費加入、自助拿專屬連結，成交才計分潤。</p>
+    <div style="margin-top:22px"><a href="#join" class="btn" data-t="pt_cta">免費加入，拿專屬連結 →</a></div>
   </section>
   <div class="card">
-    <h2>你可以推哪些 App</h2>
+    <h2 data-t="pt_apps_h">你可以推哪些 App</h2>
     <div class="apps">
-      <a href="https://stayjp.study" target="_blank" rel="noopener"><b>StayJP</b><span>日文</span></a>
-      <a href="https://staykr.pages.dev" target="_blank" rel="noopener"><b>StayKR</b><span>韓文</span></a>
-      <a href="https://staytw.pages.dev/home" target="_blank" rel="noopener"><b>StayTW</b><span>華語</span></a>
-      <a href="https://birdspeak.app" target="_blank" rel="noopener"><b>BirdSpeak</b><span>英文</span></a>
-      <a href="https://ajolito.pages.dev" target="_blank" rel="noopener"><b>Ajolito</b><span>西班牙文</span></a>
+      <a href="https://stayjp.study" target="_blank" rel="noopener"><b>StayJP</b><span data-t="l_stayjp">日文</span></a>
+      <a href="https://staykr.pages.dev" target="_blank" rel="noopener"><b>StayKR</b><span data-t="l_staykr">韓文</span></a>
+      <a href="https://staytw.pages.dev/home" target="_blank" rel="noopener"><b>StayTW</b><span data-t="l_staytw">華語</span></a>
+      <a href="https://birdspeak.app" target="_blank" rel="noopener"><b>BirdSpeak</b><span data-t="l_pollytalk">英文</span></a>
+      <a href="https://ajolito.pages.dev" target="_blank" rel="noopener"><b>Ajolito</b><span data-t="l_ajolito">西班牙文</span></a>
     </div>
     <ul class="feat">
-      <li><b>一組碼全部通用</b>，每個 App 都有自己的專屬連結</li>
-      <li>用你的連結來的人，<b>年費和買斷都 9 折</b></li>
-      <li>每個 App 都有免費版，觀眾點進來不用先付錢</li>
-      <li>成效頁隨時看得到：每個 App 的點擊、註冊率、成交筆數與分潤</li>
+      <li data-t="pt_f1"><b>一組碼全部通用</b>，每個 App 都有自己的專屬連結</li>
+      <li data-t="pt_f2">用你的連結來的人，<b>年費和買斷都 9 折</b></li>
+      <li data-t="pt_f3">每個 App 都有免費版，觀眾點進來不用先付錢</li>
+      <li data-t="pt_f4">成效頁隨時看得到：每個 App 的點擊、註冊率、成交筆數與分潤</li>
     </ul>
   </div>
   <div class="card">
-    <h2>分潤怎麼算</h2>
-    <p style="color:var(--tx2)">被你推薦的人<b>第一次付費</b>成功，你就拿該筆<b>利潤的 10%</b>（利潤＝實付金額扣掉金流／商店手續費）。只算第一筆，之後的續訂不算。每個 App 算法都一樣，以讀者在 App 內付款為例：</p>
+    <h2 data-t="pt_calc_h">分潤怎麼算</h2>
+    <p style="color:var(--tx2)" data-t="pt_calc_p">被你推薦的人<b>第一次付費</b>成功，你就拿該筆<b>利潤的 10%</b>（利潤＝實付金額扣掉金流／商店手續費）。只算第一筆，之後的續訂不算。每個 App 算法都一樣，以讀者在 App 內付款為例：</p>
     <div class="rate">
-      <div class="b"><div class="v">~NT$85</div><div class="l">讀者付 1,000</div></div>
-      <div class="b"><div class="v">~NT$170</div><div class="l">讀者付 2,000</div></div>
-      <div class="b"><div class="v">~NT$340</div><div class="l">讀者付 4,000</div></div>
+      <div class="b"><div class="v">~NT$85</div><div class="l" data-ex="NT$1,000">讀者付 1,000</div></div>
+      <div class="b"><div class="v">~NT$170</div><div class="l" data-ex="NT$2,000">讀者付 2,000</div></div>
+      <div class="b"><div class="v">~NT$340</div><div class="l" data-ex="NT$4,000">讀者付 4,000</div></div>
     </div>
-    <p class="muted">算法：實付金額 ×（1 − 手續費）× 10%。App 內購手續費 15%，網頁刷卡 2.75%，所以網頁成交的分潤會高一點。各 App 價格不同，實際金額以成效頁為準。<br><b>什麼時候可以領：</b>付款後 30 天退款期過了，該筆就轉為「可領」；這 30 天內退費的不計。可領金額滿 NT$1,000，到成效頁按「我要領款」線上簽署協議、填收款帳戶，每月結算、次月 15 日前匯款（台灣銀行帳戶；住在台灣以外的用 PayPal）。<br><b>稅務：</b>單次領款建議 NT$20,000 以內；單筆超過 NT$20,000 依法須預扣 10% 所得稅並開立扣繳憑單（佣金屬執行業務所得），不論金額年度所得均應列入申報。</p>
+    <p class="muted" data-t="pt_calc_note">算法：實付金額 ×（1 − 手續費）× 10%。App 內購手續費 15%，網頁刷卡 2.75%，所以網頁成交的分潤會高一點。各 App 價格不同，實際金額以成效頁為準。<br><b>什麼時候可以領：</b>付款後 30 天退款期過了，該筆就轉為「可領」；這 30 天內退費的不計。可領金額滿 NT$1,000，到成效頁按「我要領款」線上簽署協議、填收款帳戶，每月結算、次月 15 日前匯款（台灣銀行帳戶；住在台灣以外的用 PayPal）。<br><b>稅務：</b>單次領款建議 NT$20,000 以內；單筆超過 NT$20,000 依法須預扣 10% 所得稅並開立扣繳憑單（佣金屬執行業務所得），不論金額年度所得均應列入申報。</p>
   </div>
   <!-- 當期活動(讀 campaign.js;沒有活動時顯示一行說明) -->
   <div class="card" id="kolCamp">
-    <h2>當期活動</h2>
+    <h2 data-t="pt_camp_h">當期活動</h2>
     <div id="kolCampBody"></div>
   </div>
   <!-- 加入 / 我的連結 -->
   <div class="card" id="join">
-    <h2>加入合作夥伴</h2>
-    <div id="joinArea"><div class="muted">載入中…</div></div>
+    <h2 data-t="pt_join_h">加入合作夥伴</h2>
+    <div id="joinArea"><div class="muted" data-t="pt_loading">載入中…</div></div>
   </div>
 
   <div class="card faq">
-    <h2>常見問題</h2>
+    <h2 data-t="pt_faq_h">常見問題</h2>
     <dl>
-      <dt>要收費嗎？</dt><dd>完全免費。你只要分享連結。</dd>
-      <dt>怎麼領錢？</dt><dd>可領金額滿 NT$1,000，到你的成效頁按「我要領款」，線上簽署協議、填收款帳戶就好。每月結算，次月 15 日前匯款。</dd>
-      <dt>對方退費怎麼辦？</dt><dd>退費的訂單不計分潤（若已付給你，會在下次領款扣回）。所以有 30 天鎖定期，確認真的成交才付。</dd>
-      <dt>可以推哪些管道？</dt><dd>YouTube、IG、Threads、部落格、社團都可以。請據實推薦，並揭露這是合作分潤關係。</dd><dt>成效去哪裡看？</dt><dd>加入後會拿到一條「成效頁」連結，不用登入就能看：每個 App 的專屬連結、點擊次數、註冊率、成交筆數、分潤與撥款紀錄都在上面。</dd>
-      <dt>稅怎麼算？</dt><dd>分潤屬個人所得，達法定門檻我們會依規定代扣繳並開憑單；稅由你自行負擔。</dd>
+      <dt data-t="pt_q1"></dt><dd data-t="pt_a1"></dd>
+      <dt data-t="pt_q2"></dt><dd data-t="pt_a2"></dd>
+      <dt data-t="pt_q3"></dt><dd data-t="pt_a3"></dd>
+      <dt data-t="pt_q4"></dt><dd data-t="pt_a4"></dd>
+      <dt data-t="pt_q5"></dt><dd data-t="pt_a5"></dd>
+      <dt data-t="pt_q6"></dt><dd data-t="pt_a6"></dd>
     </dl>
   </div>
 
   <footer>
-    StayJP・StayKR・StayTW・BirdSpeak・Ajolito 合作夥伴計畫<br><a href="./">StayJP 首頁</a> · <a href="terms-partner.html">合作條款</a> · <a href="contact.html">聯絡我們</a>
+    <span data-t="pt_foot"></span><br><a href="./" data-t="pt_foot_home"></a> · <a href="terms-partner.html" data-t="pt_terms"></a> · <a href="contact.html" data-t="pt_contact"></a>
+    <div data-t="pt_terms_note" style="margin-top:6px"></div>
   </footer>
 </div>
 
 <script src="campaign.js?v=kc1"></script>
 <script src="kol-campaign.js?v=1"></script>
-<script>try{document.getElementById("kolCampBody").innerHTML=KolCampaign.html({upcoming:false});}catch(e){}</script>
+<script src="kol-i18n.js?v=2"></script>
+<script src="partner-i18n.js?v=1"></script>
+<script>
+// 多語(2026-12-16):字在 partner-i18n.js;寫了 data-t 的元素在這裡填成目前語言
+const T = KolI18n.t, LANG = KolI18n.lang;
+document.documentElement.lang = LANG === 'zh-TW' ? 'zh-Hant' : LANG;
+document.title = T('pt_title');
+KolI18n.fill();
+document.querySelectorAll('[data-ex]').forEach(el => { el.textContent = T('pt_ex', { a: el.getAttribute('data-ex') }); });
+(function () {
+  const sel = document.getElementById('langSel');
+  sel.innerHTML = KolI18n.langs.map(l => '<option value="' + l[0] + '"' + (l[0] === LANG ? ' selected' : '') + '>' + l[1] + '</option>').join('');
+  sel.onchange = () => KolI18n.set(sel.value);
+})();
+// 當期活動:中文沿用共用那支;外語只在活動進行中才顯示(共用那支只有中文),沒有活動就整張卡收起來
+try {
+  const box = document.getElementById('kolCampBody'), S = window.Campaign && Campaign.SALE, now = Date.now();
+  if (LANG === 'zh-TW') box.innerHTML = KolCampaign.html({ upcoming: false });
+  else if (S && S.start && S.end && now >= S.start && now <= S.end) {
+    const L = Campaign.LIST_PRICE || {}, P = S.prices || {}, nt = n => 'NT$' + Number(n).toLocaleString('en-US');
+    const tw = ms => { const x = new Date(ms + 8 * 3600e3); return x.getUTCFullYear() + '/' + (x.getUTCMonth() + 1) + '/' + x.getUTCDate(); };
+    const row = (name, sale, list) => sale ? '<div style="margin-top:6px"><b>' + name + '</b> ' + nt(sale) + (list ? ' <span class="muted" style="text-decoration:line-through">' + nt(list) + '</span>' : '') + '</div>' : '';
+    box.innerHTML = '<div><b>StayJP ' + String(S.en || '').replace(/[<>&]/g, '') + '</b> <span class="muted">' + T('c_left_on', { n: Math.max(0, Math.ceil((S.end - now) / 864e5)) }) + '</span></div>' +
+      '<div class="muted">' + tw(S.start) + ' ~ ' + tw(S.end) + ' ' + T('c_tz') + '</div>' + row(T('c_yearly'), P.yearly, L.yearly) + row(T('c_lifetime'), P.lifetime, L.lifetime) +
+      '<div class="muted" style="margin-top:8px">' + T('c_note') + '</div>';
+  } else document.getElementById('kolCamp').style.display = 'none';
+} catch (e) {}
+</script>
 <script src="icons.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -148,24 +183,24 @@ const esc=s=>String(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&am
 const IN_APP=/FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Twitter|TikTok|KAKAOTALK|NAVER|Barcelona|BytedanceWebview|; wv\)/i.test(navigator.userAgent||'');
 function inAppNotice(){
   return '<div style="border:1px solid var(--bd,#e3ddd2);border-radius:12px;padding:16px;background:var(--bg3,#f7f3ec)">'
-    +'<div style="font-weight:800;margin-bottom:6px">請改用 Safari 或 Chrome 開啟這一頁</div>'
-    +'<div class="muted" style="line-height:1.7">你現在是在 App 的內建瀏覽器（Line、IG、Threads、Facebook 等）裡，Google 登入在這裡會被擋下來，沒辦法加入。</div>'
-    +'<ol style="margin:10px 0 12px;padding-left:20px;line-height:1.8"><li>點畫面右上或右下的「⋯」或「⋮」</li><li>選「以瀏覽器開啟」或「在 Safari／Chrome 中開啟」</li></ol>'
-    +'<div class="muted" style="margin-bottom:8px">找不到那個選項的話，把網址複製起來，貼到 Safari 或 Chrome：</div>'
-    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="padding:8px 10px;border-radius:8px;background:#fff;border:1px solid var(--bd,#e3ddd2);font-size:13px">stayjp.study/partner.html</code><button class="btn" id="copyUrlBtn" type="button" style="padding:9px 16px">複製網址</button><span id="copyUrlMsg" class="muted"></span></div></div>';
+    +'<div style="font-weight:800;margin-bottom:6px">'+T('pt_inapp_h')+'</div>'
+    +'<div class="muted" style="line-height:1.7">'+T('pt_inapp_p')+'</div>'
+    +'<ol style="margin:10px 0 12px;padding-left:20px;line-height:1.8"><li>'+T('pt_inapp_1')+'</li><li>'+T('pt_inapp_2')+'</li></ol>'
+    +'<div class="muted" style="margin-bottom:8px">'+T('pt_inapp_copy')+'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><code style="padding:8px 10px;border-radius:8px;background:#fff;border:1px solid var(--bd,#e3ddd2);font-size:13px">stayjp.study/partner.html</code><button class="btn" id="copyUrlBtn" type="button" style="padding:9px 16px">'+T('pt_copy_url')+'</button><span id="copyUrlMsg" class="muted"></span></div></div>';
 }
 function wireCopy(){
   const b=document.getElementById('copyUrlBtn'); if(!b) return;
   b.onclick=async()=>{ const u='https://stayjp.study/partner.html', m=document.getElementById('copyUrlMsg');
-    try{ await navigator.clipboard.writeText(u); m.textContent='已複製'; }
-    catch(e){ try{ const t=document.createElement('textarea'); t.value=u; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); m.textContent='已複製'; }catch(e2){ m.textContent='請長按上面的網址複製'; } } };
+    try{ await navigator.clipboard.writeText(u); m.textContent=T('pt_copied'); }
+    catch(e){ try{ const t=document.createElement('textarea'); t.value=u; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); m.textContent=T('pt_copied'); }catch(e2){ m.textContent=T('pt_copy_hold'); } } };
 }
 
 auth.onAuthStateChanged(async user=>{
   if(!user){
     if(IN_APP){ area.innerHTML=inAppNotice(); wireCopy(); return; }
-    area.innerHTML='<div class="center"><button class="btn" id="loginBtn">用 Google 登入開始</button><div class="muted" style="margin-top:10px">登入後即可取得你的專屬推薦連結。</div></div>';
-    document.getElementById('loginBtn').onclick=()=>{ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'}); auth.signInWithPopup(p).catch(e=>{ if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return; area.insertAdjacentHTML('beforeend','<div class="err" style="margin-top:8px">登入失敗:'+esc(e.message)+'</div>'); }); };
+    area.innerHTML='<div class="center"><button class="btn" id="loginBtn">'+T('pt_login')+'</button><div class="muted" style="margin-top:10px">'+T('pt_login_hint')+'</div></div>';
+    document.getElementById('loginBtn').onclick=()=>{ const p=new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'}); auth.signInWithPopup(p).catch(e=>{ if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return; area.insertAdjacentHTML('beforeend','<div class="err" style="margin-top:8px">'+T('pt_login_fail')+esc(e.message)+'</div>'); }); };
     return;
   }
   // 已登入:查是否已有 KOL 碼(用 GET partnerJoin 冪等,不帶 agree → 有碼回碼、沒碼回 must_agree)
@@ -175,75 +210,75 @@ auth.onAuthStateChanged(async user=>{
     const d=await r.json();
     if(d.code){ showLink(d); return; }
     showForm(user);   // 尚無碼 → 顯示申請表
-  }catch(e){ area.innerHTML='<div class="err">讀取失敗,請重新整理。</div>'; }
+  }catch(e){ area.innerHTML='<div class="err">'+T('pt_read_fail')+'</div>'; }
 });
 
 function showForm(user){
   area.innerHTML=`
-    <p style="color:var(--tx2);margin-bottom:6px">歡迎 ${esc(user.displayName||user.email)}!填一下資料就能拿到專屬連結:</p>
-    <input id="pName" placeholder="顯示名稱 / 頻道名(給我們對帳用)" value="${esc(user.displayName||'')}">
-    <input id="pCode" placeholder="自訂推薦碼(選填,例:DOUBLEOJ)" maxlength="16" autocapitalize="characters" style="text-transform:uppercase">
-    <div class="muted" style="margin-top:4px">好記好推廣~ 4–16 碼英文或數字,留空則自動幫你產生。</div>
-    <input id="pPlat" placeholder="你的主要平台連結(YouTube/IG/Threads…,選填)">
-    <select id="pPayM"><option value="">收款方式(可之後補)</option><option value="bank">台灣銀行轉帳</option><option value="paypal">PayPal（住在台灣以外）</option></select>
-    <input id="pPayA" placeholder="收款帳號 / PayPal Email(選填,結算前補齊即可)">
-    <label class="ck"><input type="checkbox" id="pAgree"><span>我已閱讀並同意 <a href="terms-partner.html" target="_blank">《合作條款》</a>:據實推薦並揭露合作關係、退費訂單不計分潤、禁止自我推薦與造假,平台得停權或沒收有疑慮之分潤。</span></label>
-    <div style="margin-top:16px"><button class="btn" id="joinBtn" disabled>取得我的專屬連結</button></div>
+    <p style="color:var(--tx2);margin-bottom:6px">${T('pt_welcome',{n:esc(user.displayName||user.email)})}</p>
+    <input id="pName" placeholder="${T('pt_ph_name')}" value="${esc(user.displayName||'')}">
+    <input id="pCode" placeholder="${T('pt_ph_code')}" maxlength="16" autocapitalize="characters" style="text-transform:uppercase">
+    <div class="muted" style="margin-top:4px">${T('pt_code_hint')}</div>
+    <input id="pPlat" placeholder="${T('pt_ph_plat')}">
+    <select id="pPayM"><option value="">${T('pt_pay_later')}</option><option value="bank">${T('pt_pay_bank')}</option><option value="paypal">${T('pt_pay_paypal')}</option></select>
+    <input id="pPayA" placeholder="${T('pt_ph_acct_opt')}">
+    <label class="ck"><input type="checkbox" id="pAgree"><span>${T('pt_agree')}</span></label>
+    <div style="margin-top:16px"><button class="btn" id="joinBtn" disabled>${T('pt_get')}</button></div>
     <div id="joinMsg" class="muted" style="margin-top:8px"></div>`;
   const ck=document.getElementById('pAgree'), btn=document.getElementById('joinBtn');
   ck.onchange=()=>{ btn.disabled=!ck.checked; };
   btn.onclick=async()=>{
-    btn.disabled=true; const msg=document.getElementById('joinMsg'); msg.className='muted'; msg.textContent='處理中…';
+    btn.disabled=true; const msg=document.getElementById('joinMsg'); msg.className='muted'; msg.textContent=T('pt_working');
     try{
       const t=await auth.currentUser.getIdToken();
       const body={ agree:true, name:document.getElementById('pName').value, platform:document.getElementById('pPlat').value, payout_method:document.getElementById('pPayM').value, payout_account:document.getElementById('pPayA').value, desired_code:document.getElementById('pCode').value };
       const r=await fetch(FN_JOIN,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json();
-      if(d.code) showLink(d); else { msg.className='err'; msg.textContent=esc(d.reason||d.error||'加入失敗,請稍後再試'); btn.disabled=false; }
-    }catch(e){ msg.className='err'; msg.textContent='加入失敗,請稍後再試。'; btn.disabled=false; }
+      if(d.code) showLink(d); else { msg.className='err'; msg.textContent=esc(d.reason||d.error||T('pt_join_fail')); btn.disabled=false; }
+    }catch(e){ msg.className='err'; msg.textContent=T('pt_join_fail'); btn.disabled=false; }
   };
 }
 
 function showLink(d){
   const link=SITE+'/?ref='+d.code;
-  const stats=SITE+'/kol.html?code='+d.code+'&t='+encodeURIComponent(d.token||'');
+  const stats=SITE+'/kol.html?code='+d.code+'&t='+encodeURIComponent(d.token||'')+(LANG==='zh-TW'?'':'&lang='+LANG);
   area.innerHTML=`
-    <div class="ok" style="font-weight:700;font-size:16px"><i data-ic=check></i> 你已是合作夥伴!</div>
-    <p style="color:var(--tx2);margin-top:6px">每個 App 各有一條專屬連結，同一組碼。對方第一次付費後你拿該筆利潤的 ${d.commission_pct||10}%。</p>
-    <div class="mylinks">${APP_LINKS.map((a,i)=>`<div class="r"><b>${a[0]}</b><span>${esc((a[1]+'/?ref='+d.code).replace('https://',''))}</span><button type="button" data-cp="${i}">複製</button></div>`).join('')}</div>
-    <div style="margin-top:14px"><a class="btn sec" href="${esc(stats)}" target="_blank" style="padding:11px 20px;font-size:14px"><i data-ic=chart></i> 看我的成效頁</a></div>
-    <div id="joinMsg" class="muted" style="margin-top:10px">你的推薦碼:<b>${esc(d.code)}</b>。<b>請優先分享上面的連結</b>:對方點了就自動套用推薦價,iPhone 有裝 App 會直接在 App 裡套用;推薦碼本身在網頁與 Android App 也可以手動輸入(iPhone App 內依 Apple 規定沒有輸碼欄)。</div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--ac)"><i data-ic=edit></i> 換一個更好記的碼</summary>
+    <div class="ok" style="font-weight:700;font-size:16px"><i data-ic=check></i> ${T('pt_done')}</div>
+    <p style="color:var(--tx2);margin-top:6px">${T('pt_done_p',{r:d.commission_pct||10})}</p>
+    <div class="mylinks">${APP_LINKS.map((a,i)=>`<div class="r"><b>${a[0]}</b><span>${esc((a[1]+'/?ref='+d.code).replace('https://',''))}</span><button type="button" data-cp="${i}">${T('pt_copy')}</button></div>`).join('')}</div>
+    <div style="margin-top:14px"><a class="btn sec" href="${esc(stats)}" target="_blank" style="padding:11px 20px;font-size:14px"><i data-ic=chart></i> ${T('pt_stats')}</a></div>
+    <div id="joinMsg" class="muted" style="margin-top:10px">${T('pt_code_msg',{c:esc(d.code)})}</div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--ac)"><i data-ic=edit></i> ${T('pt_chg')}</summary>
       <div style="margin-top:8px">
-        <input id="chgCode" placeholder="新推薦碼(4–16 碼英數,例:DOUBLEOJ)" maxlength="16" autocapitalize="characters" style="text-transform:uppercase">
-        <div class="muted" style="margin-top:4px">只有在你的碼還沒有人使用時才能更改;改了之後舊連結就會失效,記得用新的。</div>
-        <div style="margin-top:10px"><button class="btn sec" id="chgBtn" onclick="changeCode()">更改推薦碼</button></div>
+        <input id="chgCode" placeholder="${T('pt_ph_chg')}" maxlength="16" autocapitalize="characters" style="text-transform:uppercase">
+        <div class="muted" style="margin-top:4px">${T('pt_chg_hint')}</div>
+        <div style="margin-top:10px"><button class="btn sec" id="chgBtn" onclick="changeCode()">${T('pt_chg_btn')}</button></div>
         <div id="chgMsg" class="muted" style="margin-top:8px"></div>
       </div>
     </details>
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--bd)">
-      <div style="font-weight:700;margin-bottom:4px"><i data-ic=coin></i> 收款資料</div>
-      <p class="muted" style="margin:0 0 10px">先填好，之後領款比較快；領款前補齊即可，可隨時修改。</p>
+      <div style="font-weight:700;margin-bottom:4px"><i data-ic=coin></i> ${T('pt_pay_h')}</div>
+      <p class="muted" style="margin:0 0 10px">${T('pt_pay_p')}</p>
       <div id="payStatus" style="margin-bottom:10px"></div>
-      <select id="uPayM"><option value="">選擇收款方式</option><option value="bank">台灣銀行轉帳</option><option value="paypal">PayPal</option></select>
+      <select id="uPayM"><option value="">${T('pt_pay_sel')}</option><option value="bank">${T('pt_pay_bank')}</option><option value="paypal">PayPal</option></select>
       <div id="bankRow" style="display:none">
-        <input id="uPayBank" placeholder="銀行 / 分行(例:國泰世華 台北分行)">
-        <input id="uPayName" placeholder="戶名(需與帳戶一致,對帳用)">
+        <input id="uPayBank" placeholder="${T('pt_ph_bank')}">
+        <input id="uPayName" placeholder="${T('pt_ph_holder')}">
       </div>
-      <input id="uPayA" placeholder="收款帳號 / PayPal Email">
-      <div style="margin-top:12px"><button class="btn sec" id="savePayBtn">儲存收款資料</button></div>
+      <input id="uPayA" placeholder="${T('pt_ph_acct')}">
+      <div style="margin-top:12px"><button class="btn sec" id="savePayBtn">${T('pt_pay_save')}</button></div>
       <div id="payMsg" class="muted" style="margin-top:8px"></div>
     </div>
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--bd)">
-      <div style="font-weight:700;margin-bottom:4px"><i data-ic=bell></i> 要領款的時候</div>
-      <p class="muted" style="margin:0 0 10px">到成效頁看「現在可以領」的金額，滿 NT$1,000 就按「我要領款」，線上簽署協議即可。每月結算，次月 15 日前匯款。</p>
-      <a class="btn" href="${esc(stats)}" target="_blank" style="padding:11px 18px">打開我的成效頁</a>
+      <div style="font-weight:700;margin-bottom:4px"><i data-ic=bell></i> ${T('pt_claim_h')}</div>
+      <p class="muted" style="margin:0 0 10px">${T('pt_claim_p')}</p>
+      <a class="btn" href="${esc(stats)}" target="_blank" style="padding:11px 18px">${T('pt_open_stats')}</a>
     </div>`;
   window.__link=link; window.__code=d.code;
   area.querySelectorAll('button[data-cp]').forEach(b=>{ b.onclick=()=>{
     const u=APP_LINKS[+b.getAttribute('data-cp')][1]+'/?ref='+d.code;
-    const done=x=>{ b.textContent=x; setTimeout(()=>{ b.textContent='複製'; },1600); };
-    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>done('已複製')).catch(()=>done('請長按連結'));
+    const done=x=>{ b.textContent=x; setTimeout(()=>{ b.textContent=T('pt_copy'); },1600); };
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>done(T('pt_copied'))).catch(()=>done(T('pt_copy_fail')));
   }; });
   setupPayout(d.payout);
 }
@@ -272,10 +307,10 @@ function setupPayout(p){
   const showStatus=pp=>{
     if(pp && pp.method && pp.account){
       status.className='ok'; status.style.fontSize='14px';
-      status.innerHTML='<i data-ic=check></i> 目前收款方式:<b>'+(pp.method==='paypal'?'PayPal':'銀行轉帳')+'</b> · '+esc(pp.account);
+      status.innerHTML='<i data-ic=check></i> '+T('pt_pay_now')+'<b>'+(pp.method==='paypal'?'PayPal':T('pt_m_bank'))+'</b> · '+esc(pp.account);
     }else{
       status.className='err'; status.style.fontSize='14px';
-      status.innerHTML='<i data-ic=warning></i> 尚未填收款資料 — 結算前請務必補齊,否則無法匯款給你。';
+      status.innerHTML='<i data-ic=warning></i> '+T('pt_pay_none');
     }
   };
   // 預填既有資料
@@ -283,38 +318,33 @@ function setupPayout(p){
   toggle(); showStatus(p);
   m.onchange=toggle;
   btn.onclick=async()=>{
-    if(!m.value){ msg.className='err'; msg.textContent='請先選收款方式。'; return; }
-    if(!acc.value.trim()){ msg.className='err'; msg.textContent='請填收款帳號 / PayPal Email。'; return; }
-    btn.disabled=true; msg.className='muted'; msg.textContent='儲存中…';
+    if(!m.value){ msg.className='err'; msg.textContent=T('pt_e_method'); return; }
+    if(!acc.value.trim()){ msg.className='err'; msg.textContent=T('pt_e_acct'); return; }
+    btn.disabled=true; msg.className='muted'; msg.textContent=T('pt_saving');
     try{
       const t=await auth.currentUser.getIdToken();
       const body={ payout_method:m.value, payout_account:acc.value, payout_bank:(bank?bank.value:''), payout_name:(name?name.value:'') };
       const r=await fetch(FN_PAYOUT,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json();
-      if(d.ok){ msg.className='muted ok'; msg.textContent='收款資料已儲存。'; showStatus(d.payout); }
-      else { msg.className='err'; msg.textContent='儲存失敗:'+esc(d.reason||d.error||'unknown'); }
-    }catch(e){ msg.className='err'; msg.textContent='儲存失敗,請稍後再試。'; }
+      if(d.ok){ msg.className='muted ok'; msg.textContent=T('pt_saved'); showStatus(d.payout); }
+      else { msg.className='err'; msg.textContent=T('pt_save_fail')+' '+esc(d.reason||d.error||''); }
+    }catch(e){ msg.className='err'; msg.textContent=T('pt_save_fail'); }
     finally{ btn.disabled=false; }
   };
 }
-function copyLink(){ const el=document.getElementById('myLink'); (navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>{ const m=document.getElementById('joinMsg'); m.className='muted ok'; m.textContent='已複製,貼給你的觀眾吧!'; }).catch(()=>{ el.removeAttribute('readonly'); el.select(); try{document.execCommand('copy');}catch(e){} }); }
-function shareLink(){ if(navigator.share) navigator.share({ title:'日本再留計劃 · 免費 JLPT 學習工具', text:'用我的連結註冊 StayJP,還多送你 7 天 Premium!', url:window.__link }).catch(()=>{}); }
 async function changeCode(){
   const inp=document.getElementById('chgCode'), msg=document.getElementById('chgMsg'), btn=document.getElementById('chgBtn');
   const code=(inp.value||'').trim();
-  if(!code){ msg.className='err'; msg.textContent='請先輸入新的推薦碼。'; return; }
-  btn.disabled=true; msg.className='muted'; msg.textContent='處理中…';
+  if(!code){ msg.className='err'; msg.textContent=T('pt_chg_empty'); return; }
+  btn.disabled=true; msg.className='muted'; msg.textContent=T('pt_working');
   try{
     const t=await auth.currentUser.getIdToken();
     const r=await fetch(FN_JOIN,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({desired_code:code})});
     const d=await r.json();
     if(d.code){ showLink(d); }   // 成功(含改名)→ 重繪整塊,顯示新碼與新連結
-    else { msg.className='err'; msg.textContent=esc(d.reason||d.error||'更改失敗'); btn.disabled=false; }
-  }catch(e){ msg.className='err'; msg.textContent='更改失敗,請稍後再試。'; btn.disabled=false; }
+    else { msg.className='err'; msg.textContent=esc(d.reason||d.error||T('pt_chg_fail')); btn.disabled=false; }
+  }catch(e){ msg.className='err'; msg.textContent=T('pt_chg_fail'); btn.disabled=false; }
 }
 </script>
-<script src="i18n.js"></script>
-<script src="ui-map.js"></script>
-<script src="translate-layer.js"></script>
 </body>
 </html>
