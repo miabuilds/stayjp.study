@@ -23,12 +23,18 @@
   .eg{background:var(--bg2);border-left:3px solid var(--ac);padding:10px 14px;border-radius:0 10px 10px 0;font-size:14px;color:var(--tx2);margin:10px 0}
   .muted{color:var(--tx2);font-size:13px;margin-top:24px;border-top:1px solid var(--bd);padding-top:16px}
   b{color:var(--tx)}
+  .trn{background:var(--bg2);border:1px solid var(--ac);border-radius:12px;padding:12px 16px;font-size:14px;margin:14px 0 6px}
+  .orig{margin-top:40px;padding-top:20px;border-top:2px solid var(--bd);color:var(--tx2);font-size:13px;font-weight:700;letter-spacing:.04em}
+  #trBox h1{font-family:inherit}
+  html[lang="ko"] body{word-break:keep-all;overflow-wrap:anywhere}
 </style>
 <script src="icons.js"></script>
 </head>
 <body>
 <div class="wrap">
   <a class="backbtn" href="partner.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg> 回合作夥伴計畫</a>
+  <!-- 外語:先顯示參考譯文(terms-partner-i18n.js),中文正本接在後面 -->
+  <div id="trBox"></div>
   <h1>合作夥伴(分潤)條款</h1>
   <div class="ver">版本 2026-11-24</div>
 
@@ -114,5 +120,18 @@
 
   <div class="muted">如對條款有疑問,請透過<a href="contact.html">聯絡我們</a>詢問。本頁為合作夥伴分潤之完整條款,建立推薦碼即視為同意。</div>
 </div>
+<script src="kol-i18n.js?v=2"></script>
+<script src="terms-partner-i18n.js?v=1"></script>
+<script>
+// 語言跟成效頁、申請頁同一套判斷;有譯文的語言(英日韓)顯示該語言,其他外語顯示英文;中文不動
+(function () {
+  var lang = window.KolI18n ? KolI18n.lang : 'zh-TW';
+  if (lang === 'zh-TW' || !window.PARTNER_TERMS) return;
+  var t = PARTNER_TERMS[lang] || PARTNER_TERMS.en;
+  document.documentElement.lang = PARTNER_TERMS[lang] ? lang : 'en';
+  var bk = document.querySelector('a.backbtn'); if (bk && bk.lastChild && bk.lastChild.nodeType === 3) bk.lastChild.nodeValue = ' ' + t.back;
+  document.getElementById('trBox').innerHTML = '<div class="trn">' + t.notice + '</div>' + t.html + '<div class="orig">' + t.original + '</div>';
+})();
+</script>
 </body>
 </html>
