@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>推薦成效 — 日本再留計劃</title>
+<title>合作夥伴成效</title>
 <style>
   :root { --bg:#FAF9F6;--bg2:#FFFFFF;--bg3:#F1EEE8;--tx:#2C2C2C;--tx2:#6F6F6F;--tx3:#9A9A9A;--ac:#C6553B;--bd:#E8E5E0;--ok:#15803D; }
   @media (prefers-color-scheme: dark) { :root { --bg:#1C1C1E;--bg2:#2C2C2E;--bg3:#3A3A3C;--tx:#E5E5E5;--tx2:#A1A1A6;--tx3:#77777C;--ac:#E8734A;--bd:#3A3A3C;--ok:#4ADE80; } }
@@ -14,9 +14,9 @@
   .num{font-variant-numeric:tabular-nums}
 
   /* 開頭 */
-  .brand{font-size:12px;color:var(--ac);font-weight:700;letter-spacing:.08em}
+  .brand{font-size:12px;color:var(--tx2);font-weight:700;letter-spacing:.08em}
   h1{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-top:6px;line-height:1.25}
-  .kol{font-size:14px;color:var(--tx2);margin-top:4px}
+  .kol{font-size:13px;color:var(--tx2);margin-top:4px}
   .kol:empty{display:none}
 
   /* 區塊 */
@@ -25,41 +25,43 @@
   .sec-h h2{font-size:15px;font-weight:700}
   .sec-h span{font-size:12px;color:var(--tx3)}
   .panel{background:var(--bg2);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
-  .panel.pad{padding:16px}
 
-  /* 總覽 */
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr)}
-  .tile{padding:16px 12px;text-align:center}
-  .tile + .tile{border-left:1px solid var(--bd)}
-  .tile .l{font-size:12px;color:var(--tx2)}
-  .tile .v{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:6px;line-height:1.15}
-  .tile.main .v{color:var(--ok)}
+  /* 最上面:錢 */
+  .hero{margin-top:20px;background:var(--bg2);border:1px solid var(--bd);border-radius:16px;padding:18px 16px}
+  .hero .l{font-size:12.5px;color:var(--tx2)}
+  .hero .big{font-size:34px;font-weight:800;color:var(--ok);letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+  .hero .row{display:flex;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+  .hero .row div{flex:1;min-width:0}
+  .hero .row .v{font-size:17px;font-weight:700;margin-top:2px;white-space:nowrap}
+  .cta{display:block;text-align:center;margin-top:16px;background:var(--ac);color:#fff;text-decoration:none;padding:14px;border-radius:12px;font-weight:700;font-size:15px}
+  .cta-wait{margin-top:14px;font-size:13px;color:var(--tx2);line-height:1.7}
+  .cta-wait a{color:var(--tx2)}
 
-  /* 各 App：一個 App 一列，列與列用線分開 */
+  /* 各 App:每個 App 一張一模一樣的列(名稱+複製連結 / 點擊・註冊・註冊率・成交・分潤) */
   .app{padding:16px}
   .app + .app{border-top:1px solid var(--bd)}
   .app-top{display:flex;align-items:center;gap:8px}
   .app-top b{font-size:16px;font-weight:700}
   .chip{font-size:11.5px;color:var(--tx2);border:1px solid var(--bd);border-radius:6px;padding:2px 7px;white-space:nowrap}
-  .app-top .rate{margin-left:auto;font-size:12px;color:var(--tx3);white-space:nowrap}
-  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-  .nums div{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px 8px;text-align:center}
-  .nums .l{display:block;font-size:11.5px;color:var(--tx2)}
-  .nums .v{display:block;font-size:16px;font-weight:700;margin-top:4px}
-  .nums .v.zero{color:var(--tx3);font-weight:600}
-  .extra{margin-top:10px;font-size:12.5px;color:var(--tx2);line-height:1.7}
-  .extra b{color:var(--tx);font-weight:700}
-  .linkrow{display:flex;align-items:center;gap:8px;margin-top:12px}
-  .linkrow .url{flex:1;min-width:0;font-size:12.5px;color:var(--tx2);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .btn{flex:none;font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border:1px solid var(--bd);border-radius:9px;background:var(--bg2);color:var(--tx);cursor:pointer;white-space:nowrap}
+  .app-top .rate{font-size:12px;color:var(--tx3);white-space:nowrap}
+  .app-top .btn{margin-left:auto}
+  .nums{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.5fr;gap:8px;margin-top:14px}
+  .nums div{min-width:0}
+  .nums div:last-child{text-align:right}
+  .nums .l{display:block;font-size:11.5px;color:var(--tx2);white-space:nowrap}
+  .nums .v{display:block;font-size:15px;font-weight:700;margin-top:3px;white-space:nowrap}
+  .nums .v.zero{color:var(--tx3);font-weight:500}
+  .btn{flex:none;font:inherit;font-size:13px;font-weight:700;padding:8px 13px;border:1px solid var(--bd);border-radius:9px;background:var(--bg2);color:var(--tx);cursor:pointer;white-space:nowrap}
   .btn:hover{border-color:var(--tx3)}
   .btn:focus-visible,.cta:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-  details.more{border-top:1px solid var(--bd)}
-  details.more > summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:13.5px;font-weight:600;color:var(--tx2);display:flex;justify-content:space-between;align-items:center}
-  details.more > summary::-webkit-details-marker{display:none}
-  details.more > summary::after{content:"展開";font-size:12px;font-weight:500;color:var(--tx3)}
-  details.more[open] > summary::after{content:"收合"}
-  details.more[open] > summary{border-bottom:1px solid var(--bd)}
+
+  /* 收起來的區塊 */
+  details.fold + details.fold{border-top:1px solid var(--bd)}
+  details.fold > summary{list-style:none;cursor:pointer;padding:15px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  details.fold > summary::-webkit-details-marker{display:none}
+  details.fold > summary span{font-size:12px;font-weight:500;color:var(--tx3);white-space:nowrap}
+  details.fold[open] > summary{border-bottom:1px solid var(--bd)}
+  .fold-body{padding:16px}
 
   .note{font-size:12.5px;color:var(--tx2);line-height:1.75}
   .note + .note{margin-top:6px}
@@ -86,19 +88,17 @@
   .drow.voided{opacity:.55}
   .drow.voided .dm{color:var(--tx3);text-decoration:line-through}
   .drow.voided .dx{color:#DC2626}
-  .pay{padding:12px 16px}
-  .pay + .pay{border-top:1px solid var(--bd)}
+  .pay + .pay{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
   .pay-top{display:flex;align-items:baseline;gap:8px;font-size:13.5px}
   .pay-top b{font-weight:700}
   .pay-top .sub{color:var(--tx3);font-size:12px}
   .pay-top .amt{margin-left:auto;font-weight:700;color:var(--ok)}
-  .cta{display:block;text-align:center;margin-top:28px;background:var(--ac);color:#fff;text-decoration:none;padding:15px;border-radius:12px;font-weight:700;font-size:15px}
-  @media (max-width:420px){ .tile .v{font-size:18px} .nums .v{font-size:15px} h1{font-size:22px} }
+  @media (max-width:420px){ .hero .big{font-size:30px} .hero .row .v{font-size:15.5px} .nums .v{font-size:14px} h1{font-size:22px} }
 </style>
 </head>
 <body>
 <div class="page">
-  <div class="brand">推薦成效</div>
+  <div class="brand">合作夥伴成效</div>
   <h1 id="title">載入中…</h1>
   <div class="kol" id="kol"></div>
   <div id="body"><div class="loading">查詢中…</div></div>
@@ -155,92 +155,112 @@
 
   function render(d, hq, now) {
     title.textContent = '推薦碼 ' + d.code;
-    kolEl.textContent = d.kol ? (d.kol + ' 的成效') : '';
-    const first = new Date(now.getFullYear(), now.getMonth(), 1);
     const ym = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+    const first = new Date(now.getFullYear(), now.getMonth(), 1);
 
     // StayJP 的數字以 StayJP 自己的明細為準(總部那份一天才同步一次)
     const rg = d.range || { conversions: 0, commission_twd: 0, rows: [] };
-    const jpRows = (rg.rows || []).filter(r => !r.voided && !isOther(r));
-    const jpMonth = jpRows.reduce((a, r) => {
-      const w = new Date(r.at);
-      return a + ((w.getFullYear() + '-' + pad(w.getMonth() + 1)) === ym ? (Number(r.amount) || 0) : 0);
-    }, 0);
-    const jpTotal = jpRows.reduce((a, r) => a + (Number(r.amount) || 0), 0);
-    const jpOrders = jpRows.filter(r => r.plan !== 'adjustment').length;
+    const live = (rg.rows || []).filter(r => !r.voided);
+    const jpRows = live.filter(r => !isOther(r));
+    const inMonth = r => { const w = new Date(r.at); return (w.getFullYear() + '-' + pad(w.getMonth() + 1)) === ym; };
+    const amt = arr => arr.reduce((a, r) => a + (Number(r.amount) || 0), 0);
     const hqMap = {}; (hq ? hq.products : []).forEach(p => { hqMap[p.key] = p; });
     const jpHq = hqMap.stayjp || {};
+    // 每個 App 同一組欄位:點擊 / 註冊 / 成交 / 分潤。拿不到的數字是 null,畫面顯示「—」
     APPS = [{ key: 'stayjp', name: 'StayJP', link: jpHq.link || ('https://stayjp.study/?ref=' + encodeURIComponent(d.code)),
-      rate: d.commission_pct != null ? d.commission_pct : jpHq.rate_pct, orders: jpOrders, month: jpMonth, total: jpTotal, jp: true }]
+      rate: d.commission_pct != null ? d.commission_pct : jpHq.rate_pct, orders: jpRows.filter(r => r.plan !== 'adjustment').length,
+      month: amt(jpRows.filter(inMonth)), total: amt(jpRows), clicks: Number(d.clicks) || 0, signups: Number(d.total) || 0 }]
       .concat(hq ? hq.products.filter(p => p.key !== 'stayjp').map(p => ({ key: p.key, name: p.name, link: p.link, rate: p.rate_pct,
-        orders: p.orders || 0, month: p.commission_month || 0, total: p.commission || 0, clicks: p.clicks, c7: p.clicks_7d, c30: p.clicks_30d }))
-        : Object.keys(SITES).map(k => ({ key: k, name: SITES[k][0], link: SITES[k][1] + '/?ref=' + encodeURIComponent(d.code), rate: d.commission_pct, orders: 0, month: 0, total: 0 })));
+        orders: p.orders || 0, month: p.commission_month || 0, total: p.commission || 0,
+        clicks: p.clicks != null ? Number(p.clicks) || 0 : null, signups: p.signups != null ? Number(p.signups) || 0 : null }))
+        : Object.keys(SITES).map(k => ({ key: k, name: SITES[k][0], link: SITES[k][1] + '/?ref=' + encodeURIComponent(d.code), rate: d.commission_pct, orders: 0, month: 0, total: 0, clicks: null, signups: null })));
     const sum = k => APPS.reduce((a, p) => a + (Number(p[k]) || 0), 0);
     const shown = APPS.filter(p => MAIN.indexOf(p.key) >= 0 || p.orders > 0 || p.total !== 0)
       .sort((a, b) => (MAIN.indexOf(a.key) < 0 ? 99 : MAIN.indexOf(a.key)) - (MAIN.indexOf(b.key) < 0 ? 99 : MAIN.indexOf(b.key)));
-    const rest = APPS.filter(p => shown.indexOf(p) < 0);
 
+    // 分潤比例:每個 App 都一樣就寫在標題下面一次;不一樣才各列各寫
+    const rates = shown.map(p => p.rate).filter(x => x != null);
+    const oneRate = rates.length && rates.every(x => x === rates[0]);
+    kolEl.textContent = '一組碼所有 App 通用' + (oneRate ? '・分潤 ' + rates[0] + '%' : '');
+
+    // 可領/待確認:所有 App 的分潤都會併進這份明細(locked=過了 30 天退款期;pending=還在 30 天內)
+    const claim = Math.max(0, Math.round(amt(live.filter(r => r.state === 'locked'))));
+    const wait = Math.round(amt(live.filter(r => r.state === 'pending')));
+    const payUrl = 'kol-payout.html?code=' + encodeURIComponent(d.code) + '&t=' + encodeURIComponent(tok);
+    const MIN = 1000;
+
+    const cell = (label, txt, zero) => '<div><span class="l">' + label + '</span><span class="v num' + (zero ? ' zero' : '') + '">' + txt + '</span></div>';
+    const cnt = n => (n == null ? '—' : Number(n).toLocaleString('en-US'));
+    const pct = p => {
+      if (p.clicks == null || p.signups == null || !p.clicks || p.signups > p.clicks) return '—';
+      const x = p.signups / p.clicks * 100;
+      return (x > 0 && x < 10 ? x.toFixed(1) : Math.round(x)) + '%';
+    };
     const appHtml = p => {
       const i = APPS.indexOf(p);
-      const v = (txt, zero) => '<span class="v num' + (zero ? ' zero' : '') + '">' + txt + '</span>';
       return '<div class="app">' +
         '<div class="app-top"><b>' + esc(p.name) + '</b>' + (TEACH[p.key] ? '<span class="chip">' + TEACH[p.key] + '</span>' : '') +
-          (p.rate != null ? '<span class="rate">分潤 ' + esc(p.rate) + '%</span>' : '') + '</div>' +
+          (!oneRate && p.rate != null ? '<span class="rate">分潤 ' + esc(p.rate) + '%</span>' : '') +
+          '<button type="button" class="btn" data-copy="' + i + '">複製連結</button></div>' +
         '<div class="nums">' +
-          '<div><span class="l">成交</span>' + v(p.orders + ' 筆', !p.orders) + '</div>' +
-          '<div><span class="l">本月分潤</span>' + v(nt(p.month), !p.month) + '</div>' +
-          '<div><span class="l">累計分潤</span>' + v(nt(p.total), !p.total) + '</div>' +
+          cell('點擊', cnt(p.clicks), !p.clicks) +
+          cell('註冊', cnt(p.signups), !p.signups) +
+          cell('註冊率', pct(p), pct(p) === '—') +
+          cell('成交', cnt(p.orders), !p.orders) +
+          cell('分潤', nt(p.total), !p.total) +
         '</div>' +
-        (p.jp ? '<div class="extra num">連結點擊 <b>' + (Number(d.clicks) || 0).toLocaleString() + '</b> 次（近 7 天 ' + (Number(d.clicks_7d) || 0) + '、近 30 天 ' + (Number(d.clicks_30d) || 0) + '）<br>' +
-          '用你的碼註冊 <b>' + d.total + '</b> 人・目前付費中 <b>' + d.paid + '</b> 人・試用中 <b>' + d.trialing + '</b> 人</div>' : '') +
-        (!p.jp && p.clicks != null ? '<div class="extra num">連結點擊 <b>' + (Number(p.clicks) || 0).toLocaleString() + '</b> 次（近 7 天 ' + (Number(p.c7) || 0) + '、近 30 天 ' + (Number(p.c30) || 0) + '）</div>' : '') +
-        '<div class="linkrow"><span class="url">' + esc(p.link) + '</span><button type="button" class="btn" data-copy="' + i + '">複製連結</button></div>' +
       '</div>';
     };
 
+    // 限時活動:有進行中或 21 天內要開始的才出現(沒有就整列不顯示,頁面短一點)
+    const S = window.Campaign && window.Campaign.SALE;
+    const nowMs = Date.now();
+    const campOn = !!(S && S.start && S.end && nowMs <= S.end && S.start - nowMs <= 21 * 864e5);
+    const campTag = campOn ? (nowMs >= S.start ? '進行中' : '即將開始') : '';
     const pos = d.payouts || [];
+    const monthN = live.filter(r => inMonth(r) && r.plan !== 'adjustment').length;
 
     body.innerHTML =
-      '<section class="sec"><div class="sec-h"><h2>總覽</h2><span>所有 App 加總</span></div>' +
-        '<div class="panel tiles">' +
-          '<div class="tile main"><div class="l">本月分潤</div><div class="v num">' + nt(sum('month')) + '</div></div>' +
-          '<div class="tile"><div class="l">累計分潤</div><div class="v num">' + nt(sum('total')) + '</div></div>' +
-          '<div class="tile"><div class="l">累計成交</div><div class="v num">' + sum('orders') + ' 筆</div></div>' +
-        '</div></section>' +
-
-      '<section class="sec"><div class="sec-h"><h2>當期活動</h2><span>可以搭配宣傳的限時優惠</span></div>' + (window.KolCampaign ? KolCampaign.html() : '') + '</section>' +
-
-      '<section class="sec"><div class="sec-h"><h2>各 App 成效與連結</h2><span>同一組碼 ' + esc(d.code) + '</span></div>' +
-        '<div class="panel">' + shown.map(appHtml).join('') +
+      '<div class="hero">' +
+        '<div class="l">現在可以領</div><div class="big num">' + nt(claim) + '</div>' +
+        '<div class="row">' +
+          '<div><div class="l">本月分潤</div><div class="v num">' + nt(sum('month')) + '</div></div>' +
+          '<div><div class="l">30 天內待確認</div><div class="v num">' + nt(wait) + '</div></div>' +
+          '<div><div class="l">累計分潤</div><div class="v num">' + nt(sum('total')) + '</div></div>' +
         '</div>' +
-        (hq ? '' : '<div class="note" style="margin-top:8px">剛申請的推薦碼，StayJP 以外的 App 大約 2 小時內開通；開通後這裡會開始顯示數字。</div>') +
-        '<div class="note" style="margin-top:10px">每個 App 用自己的連結。讀者從連結進來就會自動帶上你的碼，年費和終身方案都是 9 折。</div></section>' +
+        (claim >= MIN ? '<a class="cta" href="' + payUrl + '">我要領款</a>'
+          : '<div class="cta-wait">滿 ' + nt(MIN) + ' 就可以領，還差 ' + nt(MIN - claim) + '。<a href="' + payUrl + '">先看領款流程</a></div>') +
+      '</div>' +
 
-      '<section class="sec"><div class="sec-h"><h2>期間查詢</h2><span>所有 App・逐筆明細</span></div>' +
-        '<div class="panel pad">' +
+      '<section class="sec"><div class="sec-h"><h2>各 App</h2><span>累計數字</span></div>' +
+        '<div class="panel">' + shown.map(appHtml).join('') + '</div>' +
+        (hq ? '' : '<div class="note" style="margin-top:10px">剛申請的推薦碼大約 2 小時內在所有 App 開通，開通後這裡會開始顯示數字。</div>') +
+        '<div class="note" style="margin-top:10px">每個 App 用自己的連結。讀者從連結進來會自動帶上你的碼，年費和買斷都是 9 折。註冊率＝註冊人數 ÷ 點擊次數。</div></section>' +
+
+      '<section class="sec"><div class="panel">' +
+        (campOn ? '<details class="fold"><summary>限時活動<span>' + campTag + '</span></summary><div class="fold-body">' + (window.KolCampaign ? KolCampaign.html() : '') + '</div></details>' : '') +
+        '<details class="fold"><summary>逐筆明細<span>本月 ' + monthN + ' 筆</span></summary><div class="fold-body">' +
           '<div class="range-row"><input type="date" id="rFrom" aria-label="起始日" value="' + iso(first) + '"><span>~</span><input type="date" id="rTo" aria-label="結束日" value="' + iso(now) + '"><button id="rBtn">查詢</button></div>' +
           '<div id="rResult" class="range-result">選好日期，查這段期間所有 App 的成交筆數與分潤金額。</div>' +
-        '</div></section>' +
-
-      // 撥款紀錄:只顯示日期/金額/筆數(此頁無登入,不放帳號姓名)
-      (pos.length ? '<section class="sec"><div class="sec-h"><h2>撥款紀錄</h2><span>已匯入你填的收款帳戶</span></div><div class="panel">' +
-        pos.map(p => {
-          const w = new Date(p.at);
-          const ds = w.getFullYear() + '/' + (w.getMonth() + 1) + '/' + w.getDate();
-          const sub = p.count + ' 筆分潤' + (p.clawback_twd ? '・已扣退款 NT$' + p.clawback_twd.toLocaleString() : '');
-          const pre = p.prepaid_twd ? '<div class="note" style="margin-top:6px">其中 ' + p.prepaid_count + ' 筆（NT$' + p.prepaid_twd.toLocaleString() + '）撥款時還在 30 天退款期內，已提前支付；之後若有用戶退款，會在下次撥款時扣除，不需要另外退回。</div>' : '';
-          return '<div class="pay"><div class="pay-top"><b>' + ds + ' 已匯款</b><span class="sub">' + sub + '</span><span class="amt num">NT$' + p.net_twd.toLocaleString() + '</span></div>' + pre + '</div>';
-        }).join('') + '</div></section>' : '') +
-
-      '<a class="cta" href="kol-payout.html?code=' + encodeURIComponent(d.code) + '&t=' + encodeURIComponent(tok) + '">我要領款（線上簽署佣金協議）</a>' +
-
-      '<section class="sec"><div class="sec-h"><h2>怎麼算</h2></div><div class="panel pad">' +
-        '<div class="note">・只算讀者第一次真的付款，免費試用和之後的續訂不算。退費的那筆不計入。</div>' +
-        '<div class="note">・分潤以扣掉平台手續費後的金額計算，App 內購與網頁的比例不同；金額為預估，實際以結算為準。</div>' +
-        '<div class="note">・所有 App 的分潤一起領：過了 30 天退款期，就會算進可領金額，不用分開申請。</div>' +
-        '<div class="note">・可領金額滿 NT$1,000 就能按上面的「我要領款」；每月結算，次月 15 日前匯到你填的收款帳戶（台灣銀行帳戶；住在台灣以外的用 PayPal）。</div>' +
-        '<div class="note">・領款要線上簽署佣金協議並填收款帳戶。單次領款建議 NT$20,000 以內，超過依法須預扣 10% 所得稅，可以分次跨月領。</div>' +
-        '<div class="note">・連結點擊：同一人 30 分鐘內只算一次，從點擊統計上線後開始累計。StayJP 的數字即時更新，其他 App 每天更新一次。</div>' +
+        '</div></details>' +
+        // 撥款紀錄:只顯示日期/金額/筆數(此頁無登入,不放帳號姓名)
+        (pos.length ? '<details class="fold"><summary>撥款紀錄<span>' + pos.length + ' 次</span></summary><div class="fold-body">' +
+          pos.map(p => {
+            const w = new Date(p.at);
+            const ds = w.getFullYear() + '/' + (w.getMonth() + 1) + '/' + w.getDate();
+            const sub = p.count + ' 筆分潤' + (p.clawback_twd ? '・已扣退款 NT$' + p.clawback_twd.toLocaleString() : '');
+            const pre = p.prepaid_twd ? '<div class="note" style="margin-top:6px">其中 ' + p.prepaid_count + ' 筆（NT$' + p.prepaid_twd.toLocaleString() + '）撥款時還在 30 天退款期內，已提前支付；之後若有用戶退款，會在下次撥款時扣除，不需要另外退回。</div>' : '';
+            return '<div class="pay"><div class="pay-top"><b>' + ds + ' 已匯款</b><span class="sub">' + sub + '</span><span class="amt num">NT$' + p.net_twd.toLocaleString() + '</span></div>' + pre + '</div>';
+          }).join('') + '</div></details>' : '') +
+        '<details class="fold"><summary>分潤怎麼算<span>規則說明</span></summary><div class="fold-body">' +
+          '<div class="note">・只算讀者第一次真的付款，免費試用和之後的續訂不算。退費的那筆不計入。</div>' +
+          '<div class="note">・分潤以扣掉平台手續費後的金額計算，App 內購與網頁的比例不同；金額為預估，實際以結算為準。</div>' +
+          '<div class="note">・所有 App 的分潤一起領：過了 30 天退款期，就會算進可領金額，不用分開申請。</div>' +
+          '<div class="note">・可領金額滿 NT$1,000 就能按「我要領款」；每月結算，次月 15 日前匯到你填的收款帳戶（台灣銀行帳戶；住在台灣以外的用 PayPal）。</div>' +
+          '<div class="note">・領款要線上簽署佣金協議並填收款帳戶。單次領款建議 NT$20,000 以內，超過依法須預扣 10% 所得稅，可以分次跨月領。</div>' +
+          '<div class="note">・點擊：同一人 30 分鐘內只算一次，從 2026 年 10 月點擊統計上線後開始累計；在那之前就加入的夥伴，註冊率會偏高。</div>' +
+          '<div class="note">・註冊：用你的連結或推薦碼註冊帳號的人數。各 App 的點擊與註冊每天更新，可能比實際晚一點。</div>' +
+        '</div></details>' +
       '</div></section>';
 
     document.getElementById('rBtn').onclick = queryRange;
@@ -249,8 +269,8 @@
       b.onclick = () => {
         const link = APPS[+b.getAttribute('data-copy')].link;
         const done = txt => { b.textContent = txt; setTimeout(() => { b.textContent = '複製連結'; }, 1600); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(() => done('已複製')).catch(() => done('請長按連結複製'));
-        else done('請長按連結複製');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(() => done('已複製')).catch(() => done('請長按再試'));
+        else done('請長按再試');
       };
     });
   }
@@ -271,8 +291,9 @@
         if (!rg) { res.innerHTML = '<span style="color:#EF4444">查詢失敗,請稍後再試。</span>'; return; }
         var PLAN={lifetime:'買斷',yearly_early_bird:'早鳥年費',yearly:'年費',monthly:'月費',group4_yearly:'揪團年費',group4_lifetime:'揪團買斷',adjustment:'額外項目'};
         var SRC={web:'網頁·綠界',paypal:'網頁·PayPal',app:'App內購'};
-        var rows=rg.rows||[], jpN=0, jpAmt=0, otN=0, otAmt=0;
-        rows.forEach(function(r){ if(r.voided) return; var o=isOther(r); if(r.plan!=='adjustment'){ if(o) otN++; else jpN++; } if(o) otAmt+=Number(r.amount)||0; else jpAmt+=Number(r.amount)||0; });
+        var rows=rg.rows||[], allN=0, allAmt=0, by={}, order=[];
+        var appOf=function(r){ return isOther(r) ? String(r.plan) : 'StayJP'; };
+        rows.forEach(function(r){ if(r.voided) return; var k=appOf(r); if(!by[k]){ by[k]={n:0,amt:0}; order.push(k); } if(r.plan!=='adjustment'){ by[k].n++; allN++; } by[k].amt+=Number(r.amount)||0; allAmt+=Number(r.amount)||0; });
         var list=rows.map(function(r){
           var when=new Date(r.at); var ds=(when.getMonth()+1)+'/'+when.getDate();
           var planTxt = isOther(r) ? r.plan : 'StayJP・' + (r.plan==='adjustment' ? ('額外:'+(r.note||'調整')) : (PLAN[r.plan]||r.plan||'—'));
@@ -282,10 +303,10 @@
           var stTxt = r.state==='paid'?'已付款':(r.state==='locked'?'可領':'鎖定中');
           return '<div class="drow"><span class="dp">'+esc(planTxt)+'</span><span class="ds">'+esc(srcTxt)+'</span><span class="dm money">'+money+'</span><span class="dx">'+stTxt+'</span><span class="dd">'+ds+'</span></div>';
         }).join('');
-        res.innerHTML = rg.from + ' ~ ' + rg.to + '<br>成交 <b>' + (jpN + otN) + '</b> 筆 · 分潤 <b class="money">NT$' + Math.round(jpAmt + otAmt).toLocaleString() + '</b>' +
-          '<br><span style="font-size:12px;color:var(--tx3)">StayJP ' + jpN + ' 筆 NT$' + Math.round(jpAmt).toLocaleString() + '・其他 App ' + otN + ' 筆 NT$' + Math.round(otAmt).toLocaleString() + '</span>' +
+        res.innerHTML = rg.from + ' ~ ' + rg.to + '<br>成交 <b>' + allN + '</b> 筆 · 分潤 <b class="money">NT$' + Math.round(allAmt).toLocaleString() + '</b>' +
+          (order.length > 1 ? '<br><span style="font-size:12px;color:var(--tx3)">' + order.map(function(k){ return esc(k) + ' ' + by[k].n + ' 筆 NT$' + Math.round(by[k].amt).toLocaleString(); }).join('・') + '</span>' : '') +
           (list ? '<div class="dlist">'+list+'</div>' : '') +
-          '<br><span style="font-size:12px;color:var(--tx3)">(退費會標「已退費」不計入;金額為預估分潤,實際以結算為準。App 內購與網頁分成比例不同)</span>';
+          '<br><span style="font-size:12px;color:var(--tx3)">退費會標「已退費」不計入；金額為預估，實際以結算為準。</span>';
       })
       .catch(() => { btn.disabled = false; res.innerHTML = '<span style="color:#EF4444">連線失敗,請稍後再試。</span>'; });
   }

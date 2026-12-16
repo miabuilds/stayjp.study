@@ -44,12 +44,23 @@
   .ok{color:var(--good)}.err{color:#EF4444}
   footer{padding:30px 0;text-align:center;color:var(--tx3);font-size:13px}
   footer a{color:var(--tx2)}
+  /* 五個 App 一樣大的格子(2026-12-16:不要只突顯 StayJP) */
+  .apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
+  .apps a{display:block;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:13px 14px;text-decoration:none;color:var(--tx);min-width:0}
+  .apps a b{display:block;font-size:16px}
+  .apps a span{display:block;font-size:13px;color:var(--tx2);margin-top:2px}
+  .mylinks{margin-top:12px;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+  .mylinks .r{display:flex;align-items:center;gap:10px;padding:12px 14px}
+  .mylinks .r + .r{border-top:1px solid var(--bd)}
+  .mylinks .r b{flex:none;width:86px;font-size:15px}
+  .mylinks .r span{flex:1;min-width:0;font-size:13px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mylinks .r button{flex:none;font:inherit;font-size:13px;font-weight:700;padding:8px 13px;border:1px solid var(--bd);border-radius:9px;background:var(--bg2);color:var(--tx);cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <span class="logo">日本再留計劃</span>
+    <span class="logo">合作夥伴計畫</span>
     <a href="./">回首頁</a>
   </header>
 
@@ -61,20 +72,27 @@
   </section>
   <div class="card">
     <h2>你可以推哪些 App</h2>
+    <div class="apps">
+      <a href="https://stayjp.study" target="_blank" rel="noopener"><b>StayJP</b><span>日文</span></a>
+      <a href="https://staykr.pages.dev" target="_blank" rel="noopener"><b>StayKR</b><span>韓文</span></a>
+      <a href="https://staytw.pages.dev/home" target="_blank" rel="noopener"><b>StayTW</b><span>華語</span></a>
+      <a href="https://birdspeak.app" target="_blank" rel="noopener"><b>BirdSpeak</b><span>英文</span></a>
+      <a href="https://ajolito.pages.dev" target="_blank" rel="noopener"><b>Ajolito</b><span>西班牙文</span></a>
+    </div>
     <ul class="feat">
-      <li><b>一組碼全部通用</b>：日文 StayJP、韓文 StayKR、英文 BirdSpeak、華語 StayTW、西班牙文 Ajolito</li>
+      <li><b>一組碼全部通用</b>，每個 App 都有自己的專屬連結</li>
       <li>用你的連結來的人，<b>年費和買斷都 9 折</b></li>
       <li>每個 App 都有免費版，觀眾點進來不用先付錢</li>
-      <li>成效頁隨時看得到：點擊、成交筆數、可領金額，每個 App 分開列</li>
+      <li>成效頁隨時看得到：每個 App 的點擊、註冊率、成交筆數與分潤</li>
     </ul>
   </div>
   <div class="card">
     <h2>分潤怎麼算</h2>
-    <p style="color:var(--tx2)">被你推薦的人<b>第一次付費</b>成功，你就拿該筆<b>利潤的 10%</b>（利潤＝實付金額扣掉金流／商店手續費）。只算第一筆，之後的續訂不算。以 StayJP 在 App 內購買為例：</p>
+    <p style="color:var(--tx2)">被你推薦的人<b>第一次付費</b>成功，你就拿該筆<b>利潤的 10%</b>（利潤＝實付金額扣掉金流／商店手續費）。只算第一筆，之後的續訂不算。每個 App 算法都一樣，以讀者在 App 內付款為例：</p>
     <div class="rate">
-      <div class="b"><div class="v">~NT$25</div><div class="l">月費 299</div></div>
-      <div class="b"><div class="v">~NT$150</div><div class="l">年費 9 折 1,790</div></div>
-      <div class="b"><div class="v">~NT$380</div><div class="l">買斷 9 折 4,490</div></div>
+      <div class="b"><div class="v">~NT$85</div><div class="l">讀者付 1,000</div></div>
+      <div class="b"><div class="v">~NT$170</div><div class="l">讀者付 2,000</div></div>
+      <div class="b"><div class="v">~NT$340</div><div class="l">讀者付 4,000</div></div>
     </div>
     <p class="muted">算法：實付金額 ×（1 − 手續費）× 10%。App 內購手續費 15%，網頁刷卡 2.75%，所以網頁成交的分潤會高一點。各 App 價格不同，實際金額以成效頁為準。<br><b>什麼時候可以領：</b>付款後 30 天退款期過了，該筆就轉為「可領」；這 30 天內退費的不計。可領金額滿 NT$1,000，到成效頁按「我要領款」線上簽署協議、填收款帳戶，每月結算、次月 15 日前匯款（台灣銀行帳戶；住在台灣以外的用 PayPal）。<br><b>稅務：</b>單次領款建議 NT$20,000 以內；單筆超過 NT$20,000 依法須預扣 10% 所得稅並開立扣繳憑單（佣金屬執行業務所得），不論金額年度所得均應列入申報。</p>
   </div>
@@ -95,13 +113,13 @@
       <dt>要收費嗎？</dt><dd>完全免費。你只要分享連結。</dd>
       <dt>怎麼領錢？</dt><dd>可領金額滿 NT$1,000，到你的成效頁按「我要領款」，線上簽署協議、填收款帳戶就好。每月結算，次月 15 日前匯款。</dd>
       <dt>對方退費怎麼辦？</dt><dd>退費的訂單不計分潤（若已付給你，會在下次領款扣回）。所以有 30 天鎖定期，確認真的成交才付。</dd>
-      <dt>可以推哪些管道？</dt><dd>YouTube、IG、Threads、部落格、社團都可以。請據實推薦，並揭露這是合作分潤關係。</dd><dt>成效去哪裡看？</dt><dd>加入後會拿到一條「成效頁」連結，不用登入就能看：每個 App 的專屬連結、點擊次數、成交筆數、本月與累計分潤、撥款紀錄都在上面。</dd>
+      <dt>可以推哪些管道？</dt><dd>YouTube、IG、Threads、部落格、社團都可以。請據實推薦，並揭露這是合作分潤關係。</dd><dt>成效去哪裡看？</dt><dd>加入後會拿到一條「成效頁」連結，不用登入就能看：每個 App 的專屬連結、點擊次數、註冊率、成交筆數、分潤與撥款紀錄都在上面。</dd>
       <dt>稅怎麼算？</dt><dd>分潤屬個人所得，達法定門檻我們會依規定代扣繳並開憑單；稅由你自行負擔。</dd>
     </dl>
   </div>
 
   <footer>
-    日本再留計劃 (StayJP) · <a href="./">首頁</a> · <a href="pricing.html">方案</a> · <a href="terms-partner.html">合作條款</a> · <a href="contact.html">聯絡我們</a>
+    StayJP・StayKR・StayTW・BirdSpeak・Ajolito 合作夥伴計畫<br><a href="./">StayJP 首頁</a> · <a href="terms-partner.html">合作條款</a> · <a href="contact.html">聯絡我們</a>
   </footer>
 </div>
 
@@ -120,6 +138,8 @@ const db=firebase.firestore();
 const FN_JOIN='https://asia-east1-jpnote-1bdd6.cloudfunctions.net/partnerJoin';
 const FN_PAYOUT='https://asia-east1-jpnote-1bdd6.cloudfunctions.net/partnerUpdatePayout';
 const SITE='https://stayjp.study';
+// 每個 App 的推薦連結(跟成效頁同一組;新增 App 兩邊都要加)
+const APP_LINKS=[['StayJP','https://stayjp.study'],['StayKR','https://staykr.pages.dev'],['StayTW','https://staytw.pages.dev'],['BirdSpeak','https://birdspeak.app'],['Ajolito','https://ajolito.pages.dev']];
 const area=document.getElementById('joinArea');
 const esc=s=>String(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 
@@ -189,12 +209,9 @@ function showLink(d){
   const stats=SITE+'/kol.html?code='+d.code+'&t='+encodeURIComponent(d.token||'');
   area.innerHTML=`
     <div class="ok" style="font-weight:700;font-size:16px"><i data-ic=check></i> 你已是合作夥伴!</div>
-    <p style="color:var(--tx2);margin-top:6px">這是 StayJP 的專屬連結，對方第一次付費後你拿該筆利潤的 ${d.commission_pct||10}%。其他 App 的連結在成效頁，同一組碼：</p>
-    <div class="linkbox"><input id="myLink" readonly value="${esc(link)}"><button class="btn" style="padding:11px 18px" onclick="copyLink()">複製</button></div>
-    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-      <a class="btn sec" href="${esc(stats)}" target="_blank" style="padding:11px 20px;font-size:14px"><i data-ic=chart></i> 看我的推薦成效</a>
-      ${navigator.share?'<button class="btn sec" style="padding:11px 20px;font-size:14px" onclick="shareLink()">分享</button>':''}
-    </div>
+    <p style="color:var(--tx2);margin-top:6px">每個 App 各有一條專屬連結，同一組碼。對方第一次付費後你拿該筆利潤的 ${d.commission_pct||10}%。</p>
+    <div class="mylinks">${APP_LINKS.map((a,i)=>`<div class="r"><b>${a[0]}</b><span>${esc((a[1]+'/?ref='+d.code).replace('https://',''))}</span><button type="button" data-cp="${i}">複製</button></div>`).join('')}</div>
+    <div style="margin-top:14px"><a class="btn sec" href="${esc(stats)}" target="_blank" style="padding:11px 20px;font-size:14px"><i data-ic=chart></i> 看我的成效頁</a></div>
     <div id="joinMsg" class="muted" style="margin-top:10px">你的推薦碼:<b>${esc(d.code)}</b>。<b>請優先分享上面的連結</b>:對方點了就自動套用推薦價,iPhone 有裝 App 會直接在 App 裡套用;推薦碼本身在網頁與 Android App 也可以手動輸入(iPhone App 內依 Apple 規定沒有輸碼欄)。</div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--ac)"><i data-ic=edit></i> 換一個更好記的碼</summary>
       <div style="margin-top:8px">
@@ -219,10 +236,15 @@ function showLink(d){
     </div>
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--bd)">
       <div style="font-weight:700;margin-bottom:4px"><i data-ic=bell></i> 要領款的時候</div>
-      <p class="muted" style="margin:0 0 10px">到成效頁看「可領金額」，滿 NT$1,000 就按最下面的「我要領款」，線上簽署協議即可。每月結算，次月 15 日前匯款。其他 App 的專屬連結也都在成效頁。</p>
+      <p class="muted" style="margin:0 0 10px">到成效頁看「現在可以領」的金額，滿 NT$1,000 就按「我要領款」，線上簽署協議即可。每月結算，次月 15 日前匯款。</p>
       <a class="btn" href="${esc(stats)}" target="_blank" style="padding:11px 18px">打開我的成效頁</a>
     </div>`;
   window.__link=link; window.__code=d.code;
+  area.querySelectorAll('button[data-cp]').forEach(b=>{ b.onclick=()=>{
+    const u=APP_LINKS[+b.getAttribute('data-cp')][1]+'/?ref='+d.code;
+    const done=x=>{ b.textContent=x; setTimeout(()=>{ b.textContent='複製'; },1600); };
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>done('已複製')).catch(()=>done('請長按連結'));
+  }; });
   setupPayout(d.payout);
 }
 
