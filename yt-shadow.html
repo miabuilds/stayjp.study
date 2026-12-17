@@ -47,6 +47,23 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Pi
 .pc-jp .hit{color:var(--good);font-weight:700}
 .pc-jp.blur{filter:blur(7px);user-select:none;pointer-events:none}
 .pc-zh{text-align:center;font-size:13px;color:var(--tx2);margin-bottom:10px;min-height:18px}
+/* 這句拆解(2026-12-18):歌詞每句預先產好的重點單字+文法,直接攤在句子下面;點單字加入複習(帶這句歌詞) */
+.pc-gx{display:none;margin:0 0 14px;padding-top:12px;border-top:1px dashed var(--bd)}
+.pc-gx.on{display:block}
+.gx-h{font-size:12px;font-weight:800;color:var(--tx2);margin:0 0 8px}
+.gx-h + .gx-row + .gx-h{margin-top:14px}
+.gx-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.gx-w{border:1px solid var(--bd);background:var(--bg3);color:var(--tx);border-radius:12px;padding:6px 12px;min-height:44px;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-align:left;-webkit-tap-highlight-color:transparent}
+.gx-w:active{transform:scale(.97)}
+.gx-w b{font-size:16px;font-weight:700;line-height:1.9}
+.gx-w b rt{font-size:10px;font-weight:400;color:var(--tx2)}
+.gx-w .m{font-size:13px;color:var(--tx2)}
+.gx-w .p{font-size:13px;font-weight:800;color:var(--ac)}
+.gx-w.on{border-color:var(--good);background:var(--goodbg)}
+.gx-w.on .p{color:var(--good)}
+.gx-g{flex:1 1 100%;border-left:3px solid var(--ac);background:var(--soft);border-radius:10px;padding:9px 13px;font-size:13.5px;line-height:1.6;color:var(--tx)}
+.gx-g b{font-weight:700;margin-right:8px}
+.gx-tip{font-size:12px;color:var(--tx3);margin-top:-4px}
 /* 句子解析鈕(小狸助教 parse):跟播/跟讀/聽寫共用一顆,放在句子下方、動作區上方;聽寫未揭曉時藏(會爆答案) */
 .pc-tools{display:flex;justify-content:center;margin:2px 0 14px}
 .pc-parse{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);border-radius:999px;padding:8px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;line-height:1}
@@ -298,6 +315,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Pi
           </div>
           <div class="pc-jp" id="pcJp"></div>
           <div class="pc-zh" id="pcZh"></div>
+          <div class="pc-gx" id="pcGx"></div>
           <div class="pc-tools" id="pcTools"><button class="pc-parse" id="pcParseBtn" type="button" onclick="YTS.parseCur()"><i data-ic=sparkle></i><span id="pcParseLb">解析這句</span></button></div>
           <div class="pc-act" id="pcAct"></div>
           <div class="pc-result" id="pcRes"></div>
@@ -931,7 +949,54 @@ const YTS = (() => {
 
   // ── 句子解析(小狸助教):每句一顆「解析」鈕 → Tutor.askSentence 直接打 parse ──
   // 聽寫模式句子還遮著時不給按(解析會把答案整句印出來);測驗模式整排藏掉。
+  // ── 這句拆解:快取裡每句的 wd(單字)/gr(文法),scripts/yt-explain.mjs 預先產好。中文說明,所以外語介面不顯示。 ──
+  function gxVocab(){ try{ return JSON.parse(localStorage.getItem('my_vocab'))||[]; }catch(e){ return []; } }
+  function gxHas(w){ return gxVocab().some(x=>x&&x.w===w&&!x.del); }
+  function gxZh(s){ try{ const lg=(typeof I18n!=='undefined'&&I18n.getLang)?I18n.getLang():'zh-TW'; if(lg==='zh-CN'&&typeof cvt==='function') return cvt(s); }catch(e){} return s; }
+  function renderGx(){
+    const box=document.getElementById('pcGx'); if(!box) return;
+    const l=lines[cur];
+    let foreign=false; try{ foreign=!!(typeof I18n!=='undefined'&&I18n.isForeign&&I18n.isForeign()); }catch(e){}
+    const wd=(l&&l.wd)||[], gr=(l&&l.gr)||[];
+    const hide = !l || foreign || mode==='quiz' || (mode==='dict'&&!l._rev) || (!wd.length&&!gr.length);
+    box.classList.toggle('on', !hide);
+    if(hide){ box.innerHTML=''; return; }
+    let h='';
+    if(wd.length){
+      h+='<div class="gx-h">這句的單字</div><div class="gx-row">'+wd.map((s,i)=>{
+        const p=s.split('\t'), on=gxHas(p[0]);
+        return '<button type="button" class="gx-w'+(on?' on':'')+'" onclick="YTS.gxAdd('+i+',this)" aria-label="'+esc(p[0])+' 加入複習">'
+          +'<b lang="ja">'+(p[1]?'<ruby>'+esc(p[0])+'<rt>'+esc(p[1])+'</rt></ruby>':esc(p[0]))+'</b>'
+          +'<span class="m">'+esc(gxZh(p[2]||''))+'</span><span class="p">'+(on?'✓':'＋')+'</span></button>';
+      }).join('')+'</div><div class="gx-tip">點單字加入複習，之後會用這句歌詞來考你</div>';
+    }
+    if(gr.length){
+      h+='<div class="gx-h"'+(wd.length?' style="margin-top:14px"':'')+'>這句的文法</div><div class="gx-row" style="margin-bottom:0">'+gr.map(s=>{
+        const p=s.split('\t');
+        return '<div class="gx-g"><b lang="ja">'+esc(p[0])+'</b>'+esc(gxZh(p[1]||''))+'</div>';
+      }).join('')+'</div>';
+    }
+    box.innerHTML=h;
+  }
+  // 加入複習:寫進「我的單字本」(my_vocab,格式同 my-vocab.js add()),例句=這句歌詞 → 複習、翻卡、填空都會拿這句來考。
+  function gxAdd(i,btn){
+    const l=lines[cur]; if(!l||!l.wd||!l.wd[i]) return;
+    const p=l.wd[i].split('\t'), w=p[0];
+    const say=m=>{ try{ if(window.showToast) showToast(m); }catch(e){} };
+    const arr=gxVocab(); let hit=-1;
+    for(let k=0;k<arr.length;k++) if(arr[k]&&arr[k].w===w){ hit=k; break; }
+    if(hit>=0&&!arr[hit].del){ say('已經在複習清單裡了'); return; }
+    const t=Date.now(), title=(vidTitle||'').slice(0,40);
+    const e={ w:w, r:p[1]||'', m:p[2]||'', c:'歌詞', lv:'', note:(title?'《'+title+'》':'')+'第 '+(cur+1)+' 句',
+      ex:{ j:l.ja, z:l.zh||'' }, ex2:null, src:'yt:'+vid+':'+cur, added:t, upd:t, pr:{ n:0, ok:0, last:0 } };
+    if(hit>=0) arr[hit]=e; else arr.push(e);
+    try{ localStorage.setItem('my_vocab',JSON.stringify(arr)); }catch(err){ say('加入失敗，請稍後再試'); return; }
+    if(btn){ btn.classList.add('on'); const s=btn.querySelector('.p'); if(s) s.textContent='✓'; }
+    say('已加入複習 ✓ 會用這句歌詞考你');
+    try{ if(typeof track==='function') track('yt_gx_add',{ v:vid }); }catch(err){}
+  }
   function updParseBtn(){
+    renderGx();
     const b=document.getElementById('pcTools'); if(!b) return;
     const l=lines[cur];
     const hide = !l || mode==='quiz' || (mode==='dict' && !l._rev) || !window.Tutor;
@@ -1588,7 +1653,7 @@ const YTS = (() => {
     if(ta) ta.addEventListener('paste',()=>{ setTimeout(()=>{ if((ta.value||'').trim()) parsePaste(); },80); });   // 貼上即解析
     try{ if(!localStorage.getItem('yts_tut_seen')) tut(true); }catch(e){}
   });
-  return { load, parsePaste, nav, jump, replay, togglePlayPause, cycleSpeed, toggleLoop, setMode, toggleRec, submitSaid, revealAnswer, checkDict, toggleList, toggleZh, tut, loadSample, setCat, backToPractice, openTranscript, swap, theater, startQuiz, qzBegin, qzPlay, qzAnswer, qzNext, jumpPlay, openLearn, learnTab, saveWord, speakWord, thumbFallback, thumbCheck, renderToday, setLv, renderRecent, parseCur, _retext };
+  return { gxAdd, load, parsePaste, nav, jump, replay, togglePlayPause, cycleSpeed, toggleLoop, setMode, toggleRec, submitSaid, revealAnswer, checkDict, toggleList, toggleZh, tut, loadSample, setCat, backToPractice, openTranscript, swap, theater, startQuiz, qzBegin, qzPlay, qzAnswer, qzNext, jumpPlay, openLearn, learnTab, saveWord, speakWord, thumbFallback, thumbCheck, renderToday, setLv, renderRecent, parseCur, _retext };
 })();
 </script>
 <script src="font-scale.js?v=2"></script>

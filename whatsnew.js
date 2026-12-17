@@ -10,6 +10,7 @@
 //   go    按主要按鈕要做的事(開哪個畫面);go2 + cta2 是第二顆按鈕,可以不寫
 //   demos 每一頁上半要播哪段示意(intro-sheet.js 的 IntroSheet.demo 裡的名字);沒寫就是一頁、放 icon 那顆大圖示
 //   tx    七語文字:t 標題、d 一句說明、cta 主要按鈕、cta2 第二顆按鈕;pages:[[標題, 說明], …] 跟 demos 一頁對一頁(沒寫就用 t / d 當唯一一頁)。簡中不用寫(從繁中自動轉);哪個語言沒寫就顯示繁中
+//   ok    (可不寫)回 false 就不對這個人公告(例:只有中文介面有的功能)
 //         ctaOn + on():on() 回 true 時主要按鈕改顯示 ctaOn(例:已經設過考試日的人看到「看我的考試計畫」),可以不寫
 //
 // 規則(都在下面 pick()):
@@ -24,6 +25,18 @@ const WhatsNew = (() => {
 
   // ====== 公告清單(新的放最上面)======
   const LIST = [
+    {
+      // 歌曲逐句拆解只有中文介面有(說明是中文寫的),YouTube 跟讀被藏起來的環境也不公告
+      id: '2026-12-song-breakdown', date: '2026-12-18', icon: 'headphones',
+      ok: () => { try { return /^zh/.test(lang()) && !document.documentElement.classList.contains('no-yt'); } catch (e) { return false; } },
+      go: () => { location.href = 'yt-shadow.html?v=tLQLa6lM3Us'; },
+      tx: {
+        'zh-TW': { pages: [['用日文歌學日文', 'YouTube 跟讀裡的 25 首歌，每句歌詞下面多了「這句拆解」：這句的重點單字和文法，直接攤開給你看。'], ['喜歡的字連歌詞一起存', '按單字旁邊的＋，單字會連同那句歌詞存進「我的單字本」，之後複習和翻卡都會出現。']],
+          t: '歌曲跟讀多了「這句拆解」',
+          d: 'YouTube 跟讀裡的 25 首歌，每句歌詞下面直接列出重點單字和文法；按＋就把單字連同那句歌詞存進單字本、排進複習。',
+          cta: '去聽一首' },
+      },
+    },
     {
       id: '2026-12-exam-plan-mock-weak', date: '2026-12-15', icon: 'calendar', demos: ['plan', 'weak'],
       go: goExamPlan, go2: () => { if (window.MockExam && MockExam.start) MockExam.start(); },
@@ -108,7 +121,7 @@ const WhatsNew = (() => {
     const t = today(), s = load();
     if (!s.first) { s.first = t; if (!save(s)) return null; }   // 存不進去(無痕/儲存被關)就不顯示,不然會每次都跳
     if (cur) { const x = LIST.find(y => y.id === cur); return (x && live(x, t) && !s.seen[cur]) ? x : null; }
-    const fresh = LIST.filter(x => x && x.id && x.date && live(x, t) && !s.seen[x.id]).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    const fresh = LIST.filter(x => x && x.id && x.date && live(x, t) && !s.seen[x.id] && (!x.ok || x.ok())).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     if (!fresh.length) return null;
     if (!oldUser(t, s.first)) { fresh.forEach(x => { s.seen[x.id] = 'new'; }); save(s); return null; }
     const x = fresh[0];
