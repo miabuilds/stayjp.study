@@ -532,6 +532,9 @@ function applySubscriptionState(sub) {
   // 仍在自動續訂 → 買斷鈕改成「先取消再買」的引導,不直接賣(避免訂閱繼續扣+買斷並存的重複收費)。
   const cancelled = sub.status === 'cancelled' || sub.willRenew === false;   // App 取消只寫 willRenew:false,status 不變
   const isLifetime = sub.plan === 'lifetime';
+  // 取消後限時優惠卡(renderWinback)用:訂閱還沒到期時官網只開放買斷(precheck 擋年費)→ 卡片的按鈕要指向買斷
+  window.__wbSubEnds = (cancelled && !isLifetime) ? Number(sub.expiresAt) || 0 : 0;
+  try { if (typeof renderRefPricing === 'function') renderRefPricing(); } catch (e) {}
   const PLAN_TXT = { monthly: '月費', yearly: '年費', yearly_early_bird: '早鳥年費', lifetime: '買斷方案' };
   const banner = document.getElementById('subBanner');
   if (banner) {
@@ -749,9 +752,60 @@ function _newbieOn() {
     return !!(u && window.NewbieOffer && NewbieOffer.active() && NewbieOffer.uid === u.uid);
   } catch (e) { return false; }
 }
+// 取消訂閱後的個人限時價(2026-12-17):後端 newbieOffer API 回的 winback 截止時間還沒到、而且是同一個帳號。
+// 價錢 = 檔期價(Campaign.price 第 5 個參數,跟 createPayment 的 resolveWebPrice 同一套)。
+function _winbackOn() {
+  try {
+    const u = _auth.currentUser;
+    return !!(u && window.NewbieOffer && NewbieOffer.winbackActive && NewbieOffer.winbackActive() && NewbieOffer.uid === u.uid);
+  } catch (e) { return false; }
+}
+// 限時優惠的字(七語)。不走語言包:這幾句帶日期/金額,而且重跑 gen-l10n build 會動到別人沒 commit 的檔。
+const _WB_TX = {
+  'zh-TW': { once: '一次付清，之後不再扣款*', tag: '給你的限時優惠', top: '到 {d} 為止 · 不用輸碼', sub: '現在訂年費，之後每年續訂都是 NT${y}', subL: '年費要等目前的訂閱到期後才能重新訂',
+    cta: '用 NT${y} 訂年費', ctaL: '用 NT${l} 買斷', cd: '優惠倒數 ', lockY: '限時優惠期間訂閱，之後每年續訂都是 NT${y}', lockL: '限時優惠價只到 {d}，之後回到 NT${p}',
+    price: '限時優惠價', priceRef: '限時優惠價＋推薦碼', refOn: '已套用推薦碼，價格已再折一次', refOff: '有推薦碼可以再折一次',
+    refHead: '有推薦碼?限時優惠價可以再折一次、月費多 7 天(選填):', refPerk: '限時優惠價再折一次(以下方方案卡為準)、月費 +7 天' },
+  'zh-CN': { once: '一次付清，之后不再扣款*', tag: '给你的限时优惠', top: '到 {d} 为止 · 不用输码', sub: '现在订年费，之后每年续订都是 NT${y}', subL: '年费要等目前的订阅到期后才能重新订',
+    cta: '用 NT${y} 订年费', ctaL: '用 NT${l} 买断', cd: '优惠倒数 ', lockY: '限时优惠期间订阅，之后每年续订都是 NT${y}', lockL: '限时优惠价只到 {d}，之后回到 NT${p}',
+    price: '限时优惠价', priceRef: '限时优惠价＋推荐码', refOn: '已套用推荐码，价格已再折一次', refOff: '有推荐码可以再折一次',
+    refHead: '有推荐码?限时优惠价可以再折一次、月费多 7 天(选填):', refPerk: '限时优惠价再折一次(以下方方案卡为准)、月费 +7 天' },
+  en: { once: 'One payment, never billed again*', tag: 'A limited-time offer for you', top: 'Until {d} · no code needed', sub: 'Subscribe annual now and every renewal stays at NT${y}', subL: 'Annual can be purchased again after your current subscription ends',
+    cta: 'Get annual for NT${y}', ctaL: 'Get lifetime for NT${l}', cd: 'Ends in ', lockY: 'Subscribe during this offer and every renewal stays at NT${y}', lockL: 'Offer price ends {d}, then back to NT${p}',
+    price: 'Limited-time price', priceRef: 'Limited-time price + referral code', refOn: 'Referral code applied: extra discount included', refOff: 'A referral code takes a bit more off',
+    refHead: 'Have a referral code? It stacks on your limited-time price; monthly gets +7 days (optional):', refPerk: 'extra discount on your limited-time price (see the plans below), monthly +7 days' },
+  ko: { once: '한 번만 결제하면 추가 결제 없음*', tag: '회원님을 위한 기간 한정 혜택', top: '{d}까지 · 코드 입력 불필요', sub: '지금 연간 구독을 시작하면 매년 갱신 금액도 NT${y}로 유지돼요', subL: '연간 구독은 현재 구독이 만료된 뒤에 다시 신청할 수 있어요',
+    cta: 'NT${y}에 연간 구독하기', ctaL: 'NT${l}에 평생 이용권 구매하기', cd: '남은 시간 ', lockY: '혜택 기간에 구독하면 매년 갱신 금액도 NT${y}로 유지돼요', lockL: '특별가는 {d}까지, 이후에는 NT${p}로 돌아가요',
+    price: '기간 한정 특별가', priceRef: '기간 한정 특별가 + 추천 코드', refOn: '추천 코드가 적용되어 추가 할인되었어요', refOff: '추천 코드가 있으면 추가 할인돼요',
+    refHead: '추천 코드가 있나요? 기간 한정 특별가에서 추가 할인, 월간 구독은 7일 추가(선택):', refPerk: '기간 한정 특별가에서 추가 할인(아래 플랜 카드 기준), 월간 구독 +7일' },
+  vi: { once: 'Thanh toán một lần, không bị trừ tiền nữa*', tag: 'Ưu đãi có hạn dành cho bạn', top: 'Đến {d} · không cần nhập mã', sub: 'Đăng ký gói năm ngay bây giờ, các lần gia hạn sau vẫn giữ giá NT${y}', subL: 'Gói năm có thể đăng ký lại sau khi gói hiện tại hết hạn',
+    cta: 'Đăng ký gói năm với NT${y}', ctaL: 'Mua vĩnh viễn với NT${l}', cd: 'Còn lại ', lockY: 'Đăng ký trong thời gian ưu đãi, các lần gia hạn sau vẫn giữ giá NT${y}', lockL: 'Giá ưu đãi chỉ đến {d}, sau đó trở lại NT${p}',
+    price: 'Giá ưu đãi có hạn', priceRef: 'Giá ưu đãi có hạn + mã giới thiệu', refOn: 'Đã áp dụng mã giới thiệu: giá đã được giảm thêm', refOff: 'Có mã giới thiệu sẽ được giảm thêm',
+    refHead: 'Có mã giới thiệu? Giảm thêm trên giá ưu đãi, gói tháng được thêm 7 ngày (không bắt buộc):', refPerk: 'giảm thêm trên giá ưu đãi (xem các gói bên dưới), gói tháng +7 ngày' },
+  id: { once: 'Bayar sekali, tidak ditagih lagi*', tag: 'Penawaran terbatas untukmu', top: 'Sampai {d} · tanpa kode', sub: 'Langganan tahunan sekarang, setiap perpanjangan tetap NT${y}', subL: 'Paket tahunan bisa dibeli lagi setelah langganan saat ini berakhir',
+    cta: 'Langganan tahunan NT${y}', ctaL: 'Beli seumur hidup NT${l}', cd: 'Berakhir dalam ', lockY: 'Langganan selama penawaran ini, setiap perpanjangan tetap NT${y}', lockL: 'Harga spesial hanya sampai {d}, setelah itu kembali ke NT${p}',
+    price: 'Harga spesial terbatas', priceRef: 'Harga spesial terbatas + kode referral', refOn: 'Kode referral diterapkan: harga sudah dipotong lagi', refOff: 'Punya kode referral? Harganya dipotong lagi',
+    refHead: 'Punya kode referral? Potongan tambahan dari harga spesial, paket bulanan +7 hari (opsional):', refPerk: 'potongan tambahan dari harga spesial (lihat paket di bawah), paket bulanan +7 hari' },
+  th: { once: 'จ่ายครั้งเดียว ไม่มีการเรียกเก็บอีก*', tag: 'ข้อเสนอพิเศษเฉพาะคุณ', top: 'ถึง {d} · ไม่ต้องใส่โค้ด', sub: 'สมัครรายปีตอนนี้ ต่ออายุทุกปีในราคา NT${y} เท่าเดิม', subL: 'รายปีสมัครใหม่ได้หลังจากการสมัครปัจจุบันหมดอายุ',
+    cta: 'สมัครรายปี NT${y}', ctaL: 'ซื้อขาด NT${l}', cd: 'เหลือเวลา ', lockY: 'สมัครในช่วงข้อเสนอนี้ ต่ออายุทุกปีในราคา NT${y} เท่าเดิม', lockL: 'ราคาพิเศษถึง {d} เท่านั้น หลังจากนั้นกลับเป็น NT${p}',
+    price: 'ราคาพิเศษจำกัดเวลา', priceRef: 'ราคาพิเศษจำกัดเวลา + โค้ดแนะนำ', refOn: 'ใช้โค้ดแนะนำแล้ว ราคาลดเพิ่มให้แล้ว', refOff: 'มีโค้ดแนะนำ ลดเพิ่มได้อีก',
+    refHead: 'มีโค้ดแนะนำไหม? ลดเพิ่มจากราคาพิเศษ รายเดือนได้เพิ่ม 7 วัน (ไม่บังคับ):', refPerk: 'ลดเพิ่มจากราคาพิเศษ (ดูแพ็กเกจด้านล่าง) รายเดือน +7 วัน' },
+};
+function _wbLang() { try { return (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : (localStorage.getItem('ui_lang') || 'zh-TW'); } catch (e) { return 'zh-TW'; } }
+function _W(key, vars) {
+  const L = _WB_TX[_wbLang()] || _WB_TX.en;
+  return String(L[key] != null ? L[key] : _WB_TX['zh-TW'][key]).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null) ? vars[k] : m);
+}
+// 截止時間(用戶當地時間):中文「12/20 14:30」,外語照該語言的習慣寫月份
+function _wbDate(ms) {
+  const d = new Date(ms), p = (n) => (n < 10 ? '0' : '') + n, lg = _wbLang();
+  if (lg === 'zh-TW' || lg === 'zh-CN') return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  try { return d.toLocaleString(lg, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); }
+  catch (e) { return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+}
 function _price(plan) {
-  const nb = !window.__refActive && _newbieOn();
-  if (window.Campaign && Campaign.price) return Campaign.price(plan, window.__refActive || nb, window.__refActive ? window.__refCampaign : true);
+  const nb = !window.__refActive && _newbieOn() && !_winbackOn();   // 新人價不跟取消後限時價疊加(= createPayment)
+  if (window.Campaign && Campaign.price) return Campaign.price(plan, window.__refActive || nb, window.__refActive ? window.__refCampaign : true, undefined, _winbackOn());
   const list = (PLAN_TERMS[plan] || {}).twd || 0, off = (window.__refActive || nb) ? (CODE_DISCOUNT[plan] || 0) : 0;
   return { twd: list - off, list, onSale: false, refOff: off, saleTwd: list };
 }
@@ -760,7 +814,7 @@ function resolvedTerms(plan) {
   if (!PLAN_TERMS[plan]) return t;
   const p = _price(plan);
   if (p.twd !== t.twd) {
-    const why = p.onSale
+    const why = p.winback ? (window.__refActive ? _W('priceRef') : _W('price')) : p.onSale
       ? (p.refOff ? _T('發奮圖強價＋推薦碼', 'Post-JLPT sale + referral code', '发奋图强价＋推荐码') : _T('發奮圖強價', 'Post-JLPT sale', '发奋图强价'))
       : (window.__refActive ? '已套用推薦碼' : '新人限定 9 折');
     t.twd = p.twd;
@@ -771,6 +825,7 @@ function resolvedTerms(plan) {
 // 推薦碼套用成功時的說明(檔期內講疊折後的價錢,檔期外照舊)
 function refPerkText() {
   const phase = window.Campaign ? Campaign.salePhase() : 'before';
+  if (_price('yearly').winback) return _W('refPerk');
   if (phase === 'early') return _T('推薦碼已套用(KOL 粉絲搶先價以下方方案卡為準)、月費 +7 天', 'Referral code applied (early-access prices shown on the plans below), monthly +7 days', '推荐码已套用(KOL 粉丝抢先价以下方方案卡为准)、月费 +7 天');
   const y = phase === 'on' ? Campaign.price('yearly', true, false) : null;
   if (y && y.onSale) {
@@ -828,6 +883,52 @@ setInterval(() => {
   if (!NewbieOffer.active()) { renderRefPricing(); return; }   // 時間到 → 價錢、卡片一起退回原價
   cd.textContent = Campaign.fmtLeft(NewbieOffer.left());
 }, 1000);
+// 取消後個人限時價的倒數:時間到 → 價錢、卡片一起退回原價(不讓人用舊畫面送出錯的 expected_twd)
+setInterval(() => {
+  const cd = document.querySelector('[data-wb-cd]'); if (!cd || !window.NewbieOffer) return;
+  if (!_winbackOn()) { renderRefPricing(); return; }
+  cd.textContent = Campaign.fmtLeft(NewbieOffer.winbackLeft());
+}, 1000);
+// 取消訂閱後的個人限時價:版面沿用檔期卡的位置與樣式,但字樣是「給你的限時優惠」、倒數到個人的截止時間
+// (不出現檔期活動名、不用 SALE.end)。有推薦碼照樣再折(金額以方案卡為準)。
+function renderWinback(y, l) {
+  const hero = document.getElementById('saleHero');
+  const yNote = document.getElementById('yearlySaleNote'), lNote = document.getElementById('lifetimeSaleNote');
+  const ends = NewbieOffer.winback, dTxt = _wbDate(ends), ref = !!window.__refActive;
+  const subEnds = (Number(window.__wbSubEnds) || 0) > Date.now() ? Number(window.__wbSubEnds) : 0;   // 訂閱還沒到期:現在只能買買斷
+  const yearlyLater = !subEnds || subEnds < ends;   // 截止前買得到年費(現在,或訂閱到期後)
+  if (hero) {
+    const top = '<span class="sh-tag">' + _W('tag') + '</span><span>' + _W('top', { d: dTxt }) + '</span>';
+    const yItem = '<span class="sh-item">' + _T('年費', 'Annual', '年费') + ' NT$' + _fmt(y.twd) + '<s>' + _fmt(y.list) + '</s></span>';
+    const lItem = '<span class="sh-item">' + _T('買斷', 'Lifetime', '买断') + ' NT$' + _fmt(l.twd) + '<s>' + _fmt(l.list) + '</s></span>';
+    const main = yearlyLater ? yItem + '<span class="sh-sep">・</span>' + lItem : lItem;
+    const sub = subEnds ? _W('subL') : _W('sub', { y: _fmt(y.twd) });
+    const tgt = subEnds ? 'lifetime' : 'yearly';
+    _saleSet('saleHero', '<div class="sh-top">' + top + '</div><div class="sh-main">' + main + '</div><div class="sh-sub">' + sub + '</div>'
+      + '<a class="sh-cta" href="#plans" onclick="var t=document.querySelector(\'[data-plan=' + tgt + ']\');if(t){t.scrollIntoView({behavior:\'smooth\',block:\'start\'});return false}">'
+      + (subEnds ? _W('ctaL', { l: _fmt(l.twd) }) : _W('cta', { y: _fmt(y.twd) })) + ' ↓</a>'
+      + '<div class="sh-cd">' + _W('cd') + '<span data-wb-cd>' + Campaign.fmtLeft(NewbieOffer.winbackLeft()) + '</span></div>');
+    const lead = document.querySelector('main .lead');
+    if (lead && lead.nextElementSibling !== hero) lead.after(hero);
+    hero.hidden = false;
+  }
+  if (yNote) {
+    _saleSet('yearlySaleNote', '<span class="sn-row"><span class="sn-save">' + _T('省 NT$', 'Save NT$', '省 NT$') + _fmt(y.list - y.twd) + '</span></span>'
+      + '<span class="sn-lock">' + _W('lockY', { y: _fmt(y.twd) }) + '</span>');
+    yNote.hidden = false;
+  }
+  _saleSet('yearlySaveBadge', _T('省 ', 'Save ', '省 ') + Math.round((1 - y.twd / (390 * 12)) * 100) + '%');
+  _saleSet('yearlyTag', ref ? _W('priceRef') : _W('price'));
+  _saleSet('yearlyCycle', _T('平均 NT$' + Math.round(y.twd / 12) + ' / 月 · 自動續扣', 'About NT$' + Math.round(y.twd / 12) + ' / month · auto-renews', '平均 NT$' + Math.round(y.twd / 12) + ' / 月 · 自动续扣'));
+  _saleSet('yearlyRefLi', ref ? _W('refOn') : _W('refOff'));
+  if (lNote) {
+    _saleSet('lifetimeSaleNote', '<span class="sn-row"><span class="sn-save">' + _T('省 NT$', 'Save NT$', '省 NT$') + _fmt(l.list - l.twd) + '</span></span>'
+      + '<span class="sn-lock">' + _W('lockL', { d: dTxt, p: _fmt(l.list) }) + '</span>');
+    lNote.hidden = false;
+  }
+  _saleSet('lifetimeCycle', _W('once') + ' · ' + (ref ? _W('refOn') : _W('refOff')));
+  _saleSet('refHead', '<i data-ic=ticket></i> ' + _W('refHead'));
+}
 function renderRefPricing() {
   const y = _price('yearly'), l = _price('lifetime');
   renderNewbieHero(y.onSale);
@@ -847,6 +948,7 @@ function renderRefPricing() {
     ['yearlySaveBadge', 'yearlyTag', 'yearlyCycle', 'yearlyRefLi', 'lifetimeCycle', 'refHead'].forEach(_saleRestore);
     return;
   }
+  if (y.winback) { renderWinback(y, l); return; }   // 個人限時價(不在檔期內):另一套字樣與倒數
   const S = Campaign.SALE, phase = Campaign.salePhase();
   const ref = !!window.__refActive;
   const ySale = S.prices.yearly, lSale = S.prices.lifetime;
@@ -1158,7 +1260,9 @@ async function startSubscribe(btn) {
     const data = await res.json();
     if (!res.ok) {
       // 價格不符(推薦碼失效/舊快取):重整讓頁面重新解析現行價,避免卡死
-      if (res.status === 409 && data.error === 'price_mismatch') { AppUI.alert(data.reason || '價格已更新,請重新確認。'); setTimeout(() => location.reload(), 1500); unlock(); return false; }
+      // 個人限時價(winback)前後端認知不同也會走到這:後端把它當下認定的截止時間一起回來 → 先照它存進快取,
+      // 重新整理後畫面就跟後端一致(不然 API 剛好失敗/快取過期時會「409 → 重整 → 還是 409」)。
+      if (res.status === 409 && data.error === 'price_mismatch') { try { if (window.NewbieOffer && NewbieOffer.syncWinback) NewbieOffer.syncWinback(Number(data.winback) || 0); } catch (e) {} AppUI.alert(data.reason || '價格已更新,請重新確認。'); setTimeout(() => location.reload(), 1500); unlock(); return false; }
       AppUI.alert(data.reason || data.error || '建立訂單失敗');
       btn.textContent = '訂閱';
       unlock();

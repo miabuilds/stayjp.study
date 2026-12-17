@@ -209,18 +209,21 @@ export function isCampaignRefCode(c: { type?: unknown; expires_at?: unknown } | 
  * 官網(綠界)建單金額的唯一算法。純函式,createPayment 與測試共用。
  * @param hasValidRefCode 帳上推薦碼有效(存在/active/非停權/非本人/未過期)
  * @param isCampaignCode  該碼是活動碼(見 isCampaignRefCode)→ 沒有 KOL 搶先資格
+ * @param winback         取消後的個人限時價有效(utils/winback.ts)→ 視同在檔期內(年費/買斷走 SALE.prices,
+ *                        有效推薦碼照樣再折 SALE.refDiscount);揪團、月費沒有檔期價所以不受影響。
+ *                        回傳的 winback=true 表示「這個價錢是靠個人限時價拿到的」(真的檔期中則為 false)。
  */
-export function resolveWebPrice(plan: PlanKey, now: number, hasValidRefCode: boolean, isCampaignCode: boolean) {
+export function resolveWebPrice(plan: PlanKey, now: number, hasValidRefCode: boolean, isCampaignCode: boolean, winback = false) {
   const list = PLANS[plan].price_twd;
   const salePrice = SALE.prices[plan];
   const inWindow = now >= SALE.start && now <= SALE.end;
   const kolEarly = now >= SALE.kolEarlyStart && now < SALE.start && hasValidRefCode && !isCampaignCode;
-  if (salePrice != null && (inWindow || kolEarly)) {
+  if (salePrice != null && (inWindow || kolEarly || winback)) {
     const refOff = hasValidRefCode ? (SALE.refDiscount[plan] || 0) : 0;
-    return { twd: salePrice - refOff, list, onSale: true, refOff };
+    return { twd: salePrice - refOff, list, onSale: true, refOff, winback: !(inWindow || kolEarly) };
   }
   const refOff = hasValidRefCode ? (WEB_CODE_DISCOUNT_TWD[plan] || 0) : 0;
-  return { twd: list - refOff, list, onSale: false, refOff };
+  return { twd: list - refOff, list, onSale: false, refOff, winback: false };
 }
 
 // 退費規則(全自動)

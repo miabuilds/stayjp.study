@@ -156,4 +156,80 @@ assert.strictEqual(B.resolveWebPrice('lifetime', B.NEWBIE.launch + 1, true, true
 assert.strictEqual(B.resolveWebPrice('monthly', B.NEWBIE.launch + 1, true, true).twd, 390);
 n += 3;
 
+// 10. 取消訂閱後的個人限時價(winback):檔期外也拿檔期價;有碼再折檔期碼折;月費、早鳥不動;檔期中照檔期(winback 旗標 false)
+function checkWb(name, plan, now, hasRef, isCamp, want) {
+  const b = B.resolveWebPrice(plan, now, hasRef, isCamp, true);
+  const f = F.price(plan, hasRef, isCamp, now, true);
+  assert.strictEqual(b.twd, want, `[後端] winback ${name}: got ${b.twd}, want ${want}`);
+  assert.strictEqual(f.twd, want, `[前端] winback ${name}: got ${f.twd}, want ${want}`);
+  assert.strictEqual(f.winback, b.winback, `winback 旗標不一致 ${name}`);
+  assert.strictEqual(f.onSale, b.onSale, `onSale 不一致 ${name}`);
+  n++;
+  return b;
+}
+for (const t of [BEFORE, AFTER, LONG_AFTER, T(2027, 6, 1, 0)]) {
+  assert.strictEqual(checkWb('年費 無碼', 'yearly', t, false, false, 1490).winback, true);
+  assert.strictEqual(checkWb('買斷 無碼', 'lifetime', t, false, false, 4190).winback, true);
+  checkWb('年費 KOL碼', 'yearly', t, true, false, 1340);
+  checkWb('買斷 KOL碼', 'lifetime', t, true, false, 3790);
+  checkWb('年費 活動碼/新人', 'yearly', t, true, true, 1340);
+  checkWb('買斷 活動碼/新人', 'lifetime', t, true, true, 3790);
+  assert.strictEqual(checkWb('月費不動', 'monthly', t, false, false, 390).winback, false);
+  checkWb('月費有碼不動', 'monthly', t, true, false, 390);
+  assert.strictEqual(checkWb('早鳥不動', 'yearly_early_bird', t, false, false, 990).onSale, false);
+}
+// 真的檔期中:價錢一樣,但不算「靠個人限時價」(畫面照檔期畫、交易 note 照檔期標)
+assert.strictEqual(checkWb('檔期中 年費', 'yearly', MID, false, false, 1490).winback, false);
+assert.strictEqual(checkWb('檔期中 買斷 KOL碼', 'lifetime', MID, true, false, 3790).winback, false);
+// 揪團沒有檔期價 → winback 不影響金額;也不因 winback 送天數(saleGroupBonusDays 只看時間)
+for (const p of ['group4_yearly', 'group4_lifetime']) {
+  for (const r of [false, true]) {
+    assert.deepStrictEqual(B.resolveWebPrice(p, LONG_AFTER, r, false, true), B.resolveWebPrice(p, LONG_AFTER, r, false, false), `揪團不該受 winback 影響 ${p}`);
+    n++;
+  }
+}
+assert.strictEqual(B.resolveWebPrice('group4_yearly', LONG_AFTER, false, false, true).twd, 5990);
+assert.strictEqual(B.saleGroupBonusDays('group4_yearly', LONG_AFTER), 0);
+// 沒帶第 5 個參數 = false(既有呼叫點不受影響)
+for (const p of SOLO_PLANS) for (const r of [false, true]) {
+  assert.deepStrictEqual(B.resolveWebPrice(p, LONG_AFTER, r, false), B.resolveWebPrice(p, LONG_AFTER, r, false, false));
+  assert.strictEqual(F.price(p, r, false, LONG_AFTER).twd, F.price(p, r, false, LONG_AFTER, false).twd);
+  assert.strictEqual(F.price(p, r, false, LONG_AFTER).winback, false);
+}
+// winback 開著掃一遍(跨檔期邊界),前後端逐點一致
+for (let t = T(2026, 12, 4, 0); t <= T(2026, 12, 16, 0); t += 600e3) {
+  for (const p of SOLO_PLANS) for (const r of [false, true]) for (const c of [false, true]) {
+    const b = B.resolveWebPrice(p, t, r, c, true), f = F.price(p, r, c, t, true);
+    assert.strictEqual(f.twd, b.twd, `winback sweep 金額不一致 ${p} ${t} ${r} ${c}`);
+    assert.strictEqual(f.winback, b.winback, `winback sweep 旗標不一致 ${p} ${t} ${r} ${c}`);
+    sweep++;
+  }
+}
+
+// 11. winback 資格與期限(純函式;utils/winback.ts)
+{
+  const W = require(path.join(__dirname, '..', 'functions', 'lib', 'utils', 'winback.js'));
+  const H = 3600e3, D = 864e5, NOW = T(2026, 12, 17, 12);
+  const ok = { plan: 'yearly', status: 'cancelled', source: 'web', willRenew: false, cancelAskAt: NOW - D, expiresAt: NOW + 5 * D };
+  assert.strictEqual(W.winbackEligible(ok), true);
+  assert.strictEqual(W.winbackEligible({ ...ok, plan: 'monthly', status: 'active', source: 'app' }), true, 'App 取消(status 仍 active)也算');
+  assert.strictEqual(W.winbackEligible({ ...ok, status: 'expired' }), true, '到期後仍可');
+  assert.strictEqual(W.winbackEligible({ ...ok, cancelAskAt: undefined }), false, '不是自己取消(ATM/贈送)');
+  assert.strictEqual(W.winbackEligible({ ...ok, willRenew: true }), false, '又續訂');
+  assert.strictEqual(W.winbackEligible({ ...ok, willRenew: undefined }), false);
+  assert.strictEqual(W.winbackEligible({ ...ok, plan: 'lifetime' }), false, '買斷');
+  assert.strictEqual(W.winbackEligible({ ...ok, plan: 'group4_lifetime' }), false);
+  assert.strictEqual(W.winbackEligible({ ...ok, plan: 'group4_yearly' }), false, '揪團');
+  assert.strictEqual(W.winbackEligible({ ...ok, source: 'group' }), false, '揪團團員');
+  assert.strictEqual(W.winbackEligible({ ...ok, status: 'refunded' }), false, '退款戶');
+  assert.strictEqual(W.winbackEligible(null), false);
+  assert.strictEqual(W.winbackEndsAt(NOW, NOW + 5 * D), NOW + 5 * D + 72 * H, '到期日 + 72h');
+  assert.strictEqual(W.winbackEndsAt(NOW, NOW + 35 * D), NOW + 35 * D + 72 * H, '剛好 35 天仍延長');
+  assert.strictEqual(W.winbackEndsAt(NOW, NOW + 35 * D + 1), NOW + 72 * H, '超過 35 天(年繳取消)→ 現在 + 72h');
+  assert.strictEqual(W.winbackEndsAt(NOW, NOW + 300 * D), NOW + 72 * H);
+  assert.strictEqual(W.winbackEndsAt(NOW, NOW - 10 * D), NOW + 72 * H, '已到期 → 現在 + 72h');
+  assert.strictEqual(W.winbackEndsAt(NOW, 0), NOW + 72 * H);
+  n += 18;
+}
+
 console.log(`✓ test-sale-price: ${n} 個情境 + ${sweep} 個掃描點全部通過`);

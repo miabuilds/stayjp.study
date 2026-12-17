@@ -112,21 +112,23 @@
    * 官網建單金額。與後端 resolveWebPrice 同一套算法(純函式)。
    * @param hasRef      帳上有有效推薦碼(pricing.html 的 __refActive)
    * @param isCampaign  那個碼是活動碼(官方/限期)→ 沒有 KOL 搶先資格
-   * @returns { twd, list, onSale, refOff, saleTwd }
+   * @param winback     取消訂閱後的個人限時價有效(newbie-offer.js 的 NewbieOffer.winbackActive())
+   *                    → 視同在檔期內(年費/買斷走 SALE.prices,有碼再折 SALE.refDiscount);= 後端 resolveWebPrice 第 5 個參數
+   * @returns { twd, list, onSale, refOff, saleTwd, winback }  winback=true:這個價錢是靠個人限時價拿到的(真的檔期中為 false)
    */
-  function price(plan, hasRef, isCampaign, at) {
+  function price(plan, hasRef, isCampaign, at, winback) {
     var t = at == null ? saleNow() : at;
     var list = LIST_PRICE[plan] || 0;
     var sp = SALE.prices[plan];
     var inWin = t >= SALE.start && t <= SALE.end;
     var early = t >= SALE.kolEarlyStart && t < SALE.start && !!hasRef && !isCampaign;
     var off;
-    if (sp != null && (inWin || early)) {
+    if (sp != null && (inWin || early || !!winback)) {
       off = hasRef ? (SALE.refDiscount[plan] || 0) : 0;
-      return { twd: sp - off, list: list, onSale: true, refOff: off, saleTwd: sp };
+      return { twd: sp - off, list: list, onSale: true, refOff: off, saleTwd: sp, winback: !(inWin || early) };
     }
     off = hasRef ? (REF_OFF[plan] || 0) : 0;
-    return { twd: list - off, list: list, onSale: false, refOff: off, saleTwd: list };
+    return { twd: list - off, list: list, onSale: false, refOff: off, saleTwd: list, winback: false };
   }
   // ── 新人限時 9 折(2026-10-13)── 與後端 constants.ts 的 NEWBIE / newbieUntil 一字不差。
   //    資格(有沒有付過錢)只有後端知道 → 實際截止時間由 newbie-offer.js 打 newbieOffer API 拿;

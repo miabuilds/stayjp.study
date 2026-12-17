@@ -2,6 +2,12 @@
 // 觸發:後端在「用戶自己取消」時寫 users/{uid}.subscription.cancelAskAt(revenuecat-webhook.ts、cancel-subscription.ts);
 // auth-header.js 讀到就載入這支並呼叫 CancelSurvey.maybe(sub, user)。回答寫進 feedback 集合(後台回饋看得到)。
 // 不能只看 willRenew=false(ATM/超商、兌換碼、贈送本來就是 false)。不放 emoji、不用原生 alert。
+//
+// 2026-12-17 取消後的個人限時價通知(寫在這支是因為 app.html 當時不能動、而這支本來就只載給「自己取消」的人):
+//   問卷答完或略過後跳一次;之後期限內每天最多提醒一次、這台裝置總共最多三次。
+//   有沒有資格、到幾點由後端 newbieOffer API 的 winback 決定(functions/src/utils/winback.ts),這裡不自己算。
+//   文字不寫折數與金額。按鈕「看方案」:網頁 → pricing.html;App 內 → 開原生付費牆(Apple 3.1.1:不導去官網、不提官網價格),
+//   而且要原生版本認得限時優惠(STAYJP_NATIVE.winback)才跳,免得舊版 App 點進去看到的是原價。
 (function () {
   const TX = {
     "zh-TW": { t: "可以告訴我們取消的原因嗎？", d: "一分鐘就好，只會拿來改進產品（不影響退款或扣款）。", dTrial: "可以告訴我們取消免費試用的原因嗎？一分鐘就好。",
@@ -26,6 +32,18 @@
       o: { price: "ราคาแพง", trial_only: "แค่ลองใช้ดู / ไม่อยากถูกตัดเงินอัตโนมัติ", level: "เนื้อหาไม่ตรงกับระดับของฉัน", no_time: "ไม่มีเวลาใช้", feature: "ไม่มีฟีเจอร์ที่ต้องการ", bug: "มีบั๊กหรือใช้ยาก", other_app: "ใช้แอปอื่น", forgot: "ลืมกดยินยอม / ไม่ได้ตั้งใจยกเลิก", other: "อื่น ๆ" },
       ph: "เล่าเพิ่มเติมได้ (ไม่บังคับ)", send: "ส่ง", skip: "ข้าม", thanks: "ขอบคุณ ข้อมูลนี้ช่วยเราได้มาก" },
   };
+  // 限時優惠通知的字:d = 年繳和買斷都買得到;dL = 訂閱還沒到期、截止前只買得到買斷({d} = 截止時間,用戶當地時間)
+  const WB = {
+    "zh-TW": { t: "給你的限時優惠", d: "到 {d} 為止，年繳和買斷方案是限時優惠價。", dL: "到 {d} 為止，買斷方案是限時優惠價。", go: "看方案", no: "之後再說" },
+    "zh-CN": { t: "给你的限时优惠", d: "到 {d} 为止，年付和买断方案是限时优惠价。", dL: "到 {d} 为止，买断方案是限时优惠价。", go: "看方案", no: "以后再说" },
+    en: { t: "A limited-time offer for you", d: "Until {d}, the annual and lifetime plans are at a special price.", dL: "Until {d}, the lifetime plan is at a special price.", go: "See plans", no: "Not now" },
+    ko: { t: "회원님을 위한 기간 한정 혜택", d: "{d}까지 연간 구독과 평생 이용권을 특별가로 이용할 수 있어요.", dL: "{d}까지 평생 이용권을 특별가로 이용할 수 있어요.", go: "플랜 보기", no: "나중에" },
+    vi: { t: "Ưu đãi có hạn dành cho bạn", d: "Đến {d}, gói năm và gói mua vĩnh viễn có giá ưu đãi.", dL: "Đến {d}, gói mua vĩnh viễn có giá ưu đãi.", go: "Xem các gói", no: "Để sau" },
+    id: { t: "Penawaran terbatas untukmu", d: "Sampai {d}, paket tahunan dan paket seumur hidup tersedia dengan harga spesial.", dL: "Sampai {d}, paket seumur hidup tersedia dengan harga spesial.", go: "Lihat paket", no: "Nanti saja" },
+    th: { t: "ข้อเสนอพิเศษเฉพาะคุณ", d: "ถึง {d} แพ็กเกจรายปีและแบบซื้อขาดมีราคาพิเศษ", dL: "ถึง {d} แพ็กเกจแบบซื้อขาดมีราคาพิเศษ", go: "ดูแพ็กเกจ", no: "ไว้ทีหลัง" },
+  };
+  const WB_API = "https://asia-east1-jpnote-1bdd6.cloudfunctions.net/newbieOffer";
+  const WB_MAX = 3;
   const ORDER = ["price", "trial_only", "level", "no_time", "feature", "bug", "other_app", "forgot", "other"];
   const lang = () => { try { return localStorage.getItem("ui_lang") || "zh-TW"; } catch (e) { return "zh-TW"; } };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -64,7 +82,7 @@
       <div class="cs-acts"><button type="button" class="cs-skip" id="csSkip">${esc(L.skip)}</button><button type="button" class="cs-send" id="csSend" disabled>${esc(L.send)}</button></div>
     </div>`;
     document.body.appendChild(bg);
-    const done = () => { try { localStorage.setItem(key(sub, user), "1"); } catch (e) {} bg.remove(); };
+    const done = () => { try { localStorage.setItem(key(sub, user), "1"); } catch (e) {} bg.remove(); winback(sub, user); };
     bg.querySelectorAll(".cs-opt").forEach((b) => b.addEventListener("click", () => {
       pick = b.dataset.k; bg.querySelectorAll(".cs-opt").forEach((x) => x.classList.toggle("on", x === b)); bg.querySelector("#csSend").disabled = false;
     }));
@@ -90,15 +108,97 @@
     return true;
   }
   // 付費牆/其他視窗開著時不打斷:每 5 秒看一次,最多等 10 分鐘,這次沒跳下次開再問。
-  function maybe(sub, user) {
-    if (shown || !due(sub, user)) return;
-    shown = true; let tries = 0;
+  const BUSY = ".cs-bg, .modal.show, .modal-bg.show, .pw-bg.show, .sheet.show, .appui-bg";
+  function whenIdle(fn) {
+    let tries = 0;
     const tick = () => {
-      const busy = document.querySelector(".cs-bg, .modal.show, .modal-bg.show, .pw-bg.show, .sheet.show, .appui-bg");
-      if (!busy && document.visibilityState === "visible") return open(sub, user);
+      if (!document.querySelector(BUSY) && document.visibilityState === "visible") return fn();
       if (++tries < 120) setTimeout(tick, 5000);
     };
     setTimeout(tick, 2500);
   }
-  window.CancelSurvey = { maybe: maybe, due: due, _open: open };
+  function maybe(sub, user) {
+    if (shown) return;
+    if (!due(sub, user)) { winback(sub, user); return; }   // 問卷問過了(或超過 45 天)→ 只看要不要提醒限時優惠
+    shown = true;
+    whenIdle(() => open(sub, user));
+  }
+
+  // ───── 取消後的個人限時價通知 ─────
+  const isNative = () => { try { return !!(window.STAYJP_NATIVE && window.STAYJP_NATIVE.isNativeApp); } catch (e) { return false; } };
+  const wbKey = (user) => "wb_seen_" + user.uid;                       // { n: 跳過幾次, day: 最後一次是哪天(當地日期) }
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  function wbSeen(user) { try { const v = JSON.parse(localStorage.getItem(wbKey(user)) || "null"); return (v && typeof v === "object") ? v : {}; } catch (e) { return {}; } }
+  function wbFmt(ms) {
+    const d = new Date(ms), p = (n) => (n < 10 ? "0" : "") + n, lg = lang();
+    const plain = (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+    if (lg === "zh-TW" || lg === "zh-CN") return plain;
+    try { return d.toLocaleString(lg, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) { return plain; }
+  }
+  // 問後端「我的限時價到幾點」(0 = 沒有)。有載 newbie-offer.js 就走它(順便更新快取、通知原生付費牆),沒有就自己打。
+  function wbEndsAt(user) {
+    try {
+      const NO = window.NewbieOffer;
+      if (NO && typeof NO.refresh === "function" && typeof NO.winbackActive === "function" && window.Campaign) {
+        return NO.refresh(true).then(() => (NO.uid === user.uid ? Number(NO.winback) || 0 : 0));
+      }
+    } catch (e) {}
+    return user.getIdToken().then((t) => fetch(WB_API, { headers: { Authorization: "Bearer " + t } }))
+      .then((r) => r.json()).then((j) => {
+        const w = Number(j && j.winback) || 0;
+        // 沒有 newbie-offer.js 的頁面:自己把結果交給原生付費牆(新人價 until 也要帶,不然會把原本的值洗成 0)
+        try {
+          if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage)
+            window.ReactNativeWebView.postMessage(JSON.stringify({ type: "NEWBIE_OFFER", payload: { until: Number(j && j.until) || 0, winback: w } }));
+        } catch (e) {}
+        return w;
+      });
+  }
+  function ga(name) { try { if (typeof gtag === "function") gtag("event", name, { lang: lang(), app: isNative() ? 1 : 0 }); } catch (e) {} }
+  function wbOpen(sub, user, endsAt) {
+    if (document.getElementById("wbBg") || !(endsAt > Date.now())) return;
+    const L = WB[lang()] || WB.en;
+    // 訂閱還沒到期、而且到期日在優惠截止之後 → 截止前只買得到買斷(年費要等到期),文字就只講買斷
+    const lifeOnly = Number(sub.expiresAt || 0) > Date.now() && Number(sub.expiresAt || 0) >= endsAt;
+    css();
+    const bg = document.createElement("div"); bg.className = "cs-bg"; bg.id = "wbBg";
+    bg.innerHTML = `<div class="cs-box" role="dialog" aria-modal="true">
+      <h3>${esc(L.t)}</h3><p>${esc((lifeOnly ? L.dL : L.d).replace("{d}", wbFmt(endsAt)))}</p>
+      <div class="cs-acts"><button type="button" class="cs-skip" id="wbNo">${esc(L.no)}</button><button type="button" class="cs-send" id="wbGo">${esc(L.go)}</button></div>
+    </div>`;
+    document.body.appendChild(bg);
+    const seen = wbSeen(user);
+    try { localStorage.setItem(wbKey(user), JSON.stringify({ n: (Number(seen.n) || 0) + 1, day: today() })); } catch (e) {}
+    ga("winback_show");
+    bg.querySelector("#wbNo").addEventListener("click", () => bg.remove());
+    bg.querySelector("#wbGo").addEventListener("click", () => {
+      ga("winback_click");
+      bg.remove();
+      if (isNative()) {
+        // App 內一律開原生付費牆(商店內購),不導去官網價格頁
+        try {
+          if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage)
+            window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_PAYWALL", lang: lang() }));
+        } catch (e) {}
+        return;
+      }
+      location.href = "pricing.html";
+    });
+  }
+  let wbTried = false;
+  function winback(sub, user) {
+    try {
+      if (wbTried || !sub || !user || !sub.cancelAskAt || sub.willRenew !== false) return;
+      if (/^(lifetime|group4_)/.test(String(sub.plan || "")) || sub.source === "group") return;
+      if (isNative() && !window.STAYJP_NATIVE.winback) return;         // 舊版 App 的付費牆不認得限時優惠 → 不跳
+      const seen = wbSeen(user);
+      if ((Number(seen.n) || 0) >= WB_MAX || seen.day === today()) return;   // 最多三次、一天一次
+      wbTried = true;
+      wbEndsAt(user).then((endsAt) => {
+        if (!(endsAt > Date.now())) return;
+        whenIdle(() => wbOpen(sub, user, endsAt));
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  window.CancelSurvey = { maybe: maybe, due: due, winback: winback, _open: open, _wbOpen: wbOpen };
 })();

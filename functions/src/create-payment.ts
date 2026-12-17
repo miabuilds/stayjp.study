@@ -16,6 +16,7 @@ import {
   precheckSubscribe, writeTransaction, emailHash,
 } from "./utils/firestore";
 import { getNewbieOffer } from "./utils/newbie";
+import { getWinback } from "./utils/winback";
 
 if (admin.apps.length === 0) admin.initializeApp();
 
@@ -77,7 +78,14 @@ export const createPayment = functions.onRequest(
       if (!hasValidRef && WEB_CODE_DISCOUNT_TWD[plan] && !isGroupPlan(plan)) {   // 揪團不套新人價(只認 KOL/推薦碼)
         newbie = (await getNewbieOffer(uid)).until > Date.now();
       }
-      const priced = resolveWebPrice(plan, Date.now(), hasValidRef || newbie, hasValidRef ? isCampaign : true);
+      // 取消後的個人限時價(只讀既有的 users/{uid}.winback,期限由 newbieOffer 建立):有效 → 年費/買斷視同檔期價。
+      // 月費、揪團沒有檔期價,不用查。
+      let winbackEndsAt = 0;
+      if (SALE.prices[plan] != null && !isGroupPlan(plan)) {
+        winbackEndsAt = (await getWinback(uid, { create: false })).endsAt;
+      }
+      if (winbackEndsAt > 0) newbie = false;   // 新人價不跟取消後限時價疊加(只有真的推薦碼才再折;pricing.html _newbieOn 同步)
+      const priced = resolveWebPrice(plan, Date.now(), hasValidRef || newbie, hasValidRef ? isCampaign : true, winbackEndsAt > 0);
       const priceTwd = priced.twd;
       const discount = priced.refOff;
       if (!discount || newbie) codeApplied = "";
@@ -89,6 +97,7 @@ export const createPayment = functions.onRequest(
         res.status(409).json({
           error: "price_mismatch",
           current_twd: priceTwd,
+          winback: winbackEndsAt,   // 前端拿這個把「個人限時價」狀態對齊後端(newbie-offer.js syncWinback),重新整理後才不會再 409
           reason: "方案價格已更新(或推薦碼狀態變動),頁面將重新整理,請再訂閱一次(未扣款)。",
         });
         return;
@@ -120,7 +129,7 @@ export const createPayment = functions.onRequest(
         external_id: merchantTradeNo,
         status: "pending",
         email_hash: emailHash(email),
-        note: "等待 ECPay 扣款 callback" + (priced.onSale ? `(${SALE.id} 檔期價 ${SALE.prices[plan]})` : "") + (codeApplied ? `(推薦碼 ${codeApplied} 折 ${discount})` : "") + (newbie && discount ? `(新人價 折 ${discount})` : "") + (taxId ? `(統編 ${taxId})` : ""),
+        note: "等待 ECPay 扣款 callback" + (priced.winback ? `(取消後限時價 ${SALE.prices[plan]})` : priced.onSale ? `(${SALE.id} 檔期價 ${SALE.prices[plan]})` : "") + (codeApplied ? `(推薦碼 ${codeApplied} 折 ${discount})` : "") + (newbie && discount ? `(新人價 折 ${discount})` : "") + (taxId ? `(統編 ${taxId})` : ""),
       });
 
       // ── 4. 組綠界表單 ──
