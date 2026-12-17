@@ -199,6 +199,10 @@ export function buildRequest(entry, overrides, tokenizer) {
 
 // ── Google TTS ──
 const KEY = dry ? '' : loadKey();
+// 限速:這把 key 跟各站線上即時語音共用每分鐘配額,批次全速跑會害線上沒聲音。預設每分鐘 40 次(TTS_RPM 可調)。
+const RPM = parseInt(process.env.TTS_RPM || '40', 10);
+let nextSlot = 0;
+async function pace() { const now = Date.now(), at = Math.max(now, nextSlot); nextSlot = at + 60000 / RPM; if (at > now) await new Promise(r => setTimeout(r, at - now)); }
 async function synth(text, prons, voiceName) {
   const body = {
     input: { text, ...(prons.length ? { customPronunciations: { pronunciations: prons.map(([phrase, pronunciation]) => ({ phrase, phoneticEncoding: 'PHONETIC_ENCODING_JAPANESE_YOMIGANA', pronunciation })) } } : {}) },
@@ -208,6 +212,7 @@ async function synth(text, prons, voiceName) {
   let lastErr;
   for (let attempt = 0; attempt < 10; attempt++) {
     try {
+      await pace();
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 45000);
       const res = await fetch('https://texttospeech.googleapis.com/v1beta1/text:synthesize?key=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal }).finally(() => clearTimeout(t));
       if (res.status === 429 || res.status >= 500) { lastErr = new Error('HTTP ' + res.status + ' ' + (await res.text()).replace(/\s+/g, ' ').slice(0, 160)); await new Promise(r => setTimeout(r, (res.status === 429 ? 8000 : 1500) * (attempt + 1))); continue; }
