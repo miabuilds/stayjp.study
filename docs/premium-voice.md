@@ -27,3 +27,5 @@ customPronunciations（JAPANESE_YOMIGANA）釘讀音：
 
 ## 新增內容（每週文章 / 每月跟讀句）
 tts collect/generate 之後**一定要** `npm run tts:google && npm run tts:google:upload`，否則 Premium 用戶那幾句會退回標準聲。
+
+**缺檔表（2026-12-18）**：`node scripts/tts/gen-g-miss.mjs`（`npm run tts:google:miss`）把「主音檔有、Premium 還沒產」的句子寫進 `tts-config.js` 的 `TTS_G_MISS`，`ttsUrl()` 對這些句子直接給標準聲。只有 `speak()` 有播放失敗的退路，文章朗讀、聽力、打字等頁面沒有，漏了這張表選自然語音的人會沒聲音。`npm run tts:generate` 和 `npm run tts:google:upload` 跑完會自動更新；直接用 node 跑 generate.mjs 的話要自己補跑。改完記得把五個頁面的 `tts-config.js?v=` 加一。
