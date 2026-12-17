@@ -59,7 +59,7 @@ const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 't
 
 // 在頁面裡量:最上層面板裡每顆看得到的按鈕
 const MEASURE = async (pageSel) => {
-  const roots = pageSel ? [document.querySelector(pageSel)].filter(Boolean) : [...document.querySelectorAll('#auiMask, #tutorPanel, .vl-mask, #shadowMask.on, #quizBg.show')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);   // 最上層的排前面
+  const roots = pageSel ? [document.querySelector(pageSel)].filter(Boolean) : [...document.querySelectorAll('.isx, #tourTip, #auiMask, #tutorPanel, .vl-mask, #shadowMask.on, #quizBg.show')].filter(e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0);   // 最上層的排前面
   const root = roots[0]; if (!root) return { err: pageSel ? '找不到 ' + pageSel : '沒有面板開著' };
   const out = [];
   const W = innerWidth, H = innerHeight;
@@ -143,6 +143,7 @@ const MEASURE = async (pageSel) => {
 
 // 要檢查的畫面:[名字, 在頁面裡執行把它打開]
 const reset = () => {
+  try { if (window.IntroSheet) IntroSheet.close(); if (window.Tour) Tour.stop(); document.querySelectorAll('.isx, #tourTip, #tourHole, #tourBlock').forEach(e => e.remove()); } catch (e) {}
   Object.keys(localStorage).forEach(k => { if (/quota|tq_|tool/i.test(k)) localStorage.removeItem(k); });   // 免費額度視窗會擋住
   try { if (window.VocabListen) VocabListen.close(); } catch (e) {}
   try { if (window.Tutor) Tutor.close(); } catch (e) {}
@@ -203,7 +204,13 @@ const SCREENS = [
   ['我的・設定', () => Stats.switchTab('settings'), true, '#statContent'],
   ['首頁・考試計畫卡(Premium)', `(${examCard})(true)`, false, '.ep-card'],
   ['首頁・考試計畫卡(免費版)', `(${examCard})(false)`, false, '.ep-card'],
-  ['首頁・新功能提示卡', `(${whatsNewCard})()`, false, '#whnCard'],
+  ['新功能介紹(整頁)第 1 頁', () => WhatsNew.preview()],
+  ['新功能介紹(整頁)最後一頁', () => IntroSheet.go(9), true],
+  ['照三步走(整頁)第 1 頁', () => { localStorage.setItem('ui_hub', 'guide'); HubGuide.intro(true); }],
+  ['照三步走(整頁)第 2 頁', () => IntroSheet.go(1), true],
+  ['照三步走(整頁)第 3 頁', () => IntroSheet.go(2), true],
+  ['新手導覽 第 1 步', () => { document.body.classList.remove('profile-view'); goHub(); Tour.start(true); }],
+  ['新手導覽 第 3 步', () => { Tour.next(); Tour.next(); }, true],
   ['跟讀面板(模擬)', () => { const m = document.createElement('div'); m.id = 'shadowMask'; m.className = 'cc-mask shadow-mask on'; m.innerHTML = '<div class="shadow-box"><div class="sh-hd"><button class="qstart">關閉</button></div><div style="flex:1"></div><button class="qstart">底部按鈕</button></div>'; document.body.appendChild(m); }]
 ];
 // 首頁考試計畫卡:60 天後考 N2、連續 3 天沒做完。prem=true 看重排後的版本,false 看免費版(固定量 + 升級說明)
@@ -212,12 +219,6 @@ function examCard(prem) {   // function 宣告會提升,所以可以放在 SCREE
   localStorage.setItem('goal_level', 'n2'); localStorage.setItem('base_level', 'n3'); localStorage.setItem('hg_skip_zero', '1'); localStorage.setItem('exam_date', exam);
   localStorage.setItem('exam_plan_v1', JSON.stringify({ v: 1, exam, goal: 'n2', base: 'n3', start, r: 7, gBase: 0, glog: {} }));
   ToolQuota.shouldGate = () => !prem; ToolQuota.isPremium = () => prem;
-  document.body.classList.remove('profile-view'); goHub(); hubInvalidate(); renderHub();
-}
-
-// 首頁新功能提示卡(whatsnew.js):用預覽模式叫出清單第一則(不看日期/看過沒,所以公告過期後這個畫面照樣量得到)
-function whatsNewCard() {
-  WhatsNew.preview();
   document.body.classList.remove('profile-view'); goHub(); hubInvalidate(); renderHub();
 }
 
@@ -240,7 +241,7 @@ for (const [size, label] of SIZES) {
     const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 120)));
     await p.goto('https://stayjp.study/app.html?open=x', { waitUntil: 'load' });
     await p.waitForTimeout(2200);
-    await p.evaluate(() => { document.querySelectorAll('.hg-intro-mask, .ob-mask, .cc-mask.on, [id*=intro i], [id*=welcome i]').forEach(e => { const b = [...e.querySelectorAll('button')].pop(); if (b) b.click(); }); }).catch(() => {});
+    await p.evaluate(() => { if (window.IntroSheet) IntroSheet.close(); document.querySelectorAll('.hg-intro-mask, .ob-mask, .cc-mask.on, [id*=welcome i]').forEach(e => { const b = [...e.querySelectorAll('button')].pop(); if (b) b.click(); }); }).catch(() => {});
     for (const tx of ['知道了，開始今天的三步', '先逛逛,跳過']) { try { await p.getByText(tx).click({ timeout: 1500 }); await p.waitForTimeout(300); } catch (e) {} }
     // 平板(iPad 直/橫)會多放大一階(html.tablet);無頭瀏覽器的觸控判斷不可靠,這裡直接照尺寸掛上
     await p.evaluate(on => { document.documentElement.classList.toggle('tablet', on); dispatchEvent(new Event('resize')); }, /iPad/.test(label));
@@ -252,7 +253,7 @@ for (const [size, label] of SIZES) {
         await p.evaluate(typeof open === 'string' ? open : `(${open})()`);
         await p.waitForTimeout(750);
         try { await p.getByText('先逛逛,跳過').click({ timeout: 300 }); await p.waitForTimeout(300); } catch (e) {}
-        await p.evaluate(() => document.querySelectorAll('#onbMask, #hgIntro, .hg-intro').forEach(e => e.remove()));   // 新手歡迎/改版說明視窗(外語按鈕字不同,直接拿掉)
+        await p.evaluate(kp => { if (!kp && window.IntroSheet && document.getElementById('hgIntro')) IntroSheet.close(); document.querySelectorAll('#onbMask, .hg-intro').forEach(e => e.remove()); }, /照三步走/.test(name));   // 新手歡迎/改版說明視窗(外語按鈕字不同,直接拿掉)
         const r = await p.evaluate(MEASURE, pageSel || '');
         if (SHOTS) await p.screenshot({ path: `${OUT}/${tag.replace(/\s/g, '_')}-${name.replace(/[\s()/]/g, '_')}.png` });
         if (r.err) { bad(`[${tag}] ${name}:${r.err}`); problems++; continue; }

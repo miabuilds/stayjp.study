@@ -57,7 +57,30 @@
   .hero{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-bottom:24px}
   .hero .logo{font-size:15px;font-weight:900;letter-spacing:.24em;color:var(--ac)}
   .hero h1{font-size:31px;margin-top:14px}
-  .hero .art{font-size:74px;margin:26px 0 10px;filter:drop-shadow(0 10px 18px rgba(198,85,59,.25))}
+  .hero .art{position:relative;width:min(220px,58%);margin:22px auto 6px}
+  .hero .art::before{content:"";position:absolute;left:50%;top:50%;width:128%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(198,85,59,.18),rgba(198,85,59,.05) 62%,rgba(198,85,59,0))}
+  .hero .art img{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 12px 14px rgba(90,60,30,.16));animation:obBob 3.2s ease-in-out infinite}
+  .hero .art b{position:absolute;display:flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 10px;border-radius:14px;background:var(--bg2);border:1px solid var(--bd);box-shadow:var(--sh);font-size:17px;font-weight:900;color:var(--ac);animation:obFloat 4s ease-in-out infinite}
+  .hero .art b:nth-of-type(1){left:-22%;top:6%}
+  .hero .art b:nth-of-type(2){right:-24%;top:30%;color:var(--tx);animation-delay:-1.3s}
+  .hero .art b:nth-of-type(3){left:-16%;bottom:4%;font-size:14px;color:var(--tx);animation-delay:-2.6s}
+  .hero .logo,.hero h1,.hero .sub,.hero .art{animation:obRise .7s cubic-bezier(.22,1,.36,1) both}
+  .hero .art{animation-delay:.08s}.hero h1{animation-delay:.16s}.hero .sub{animation-delay:.24s}
+  @keyframes obBob{0%,100%{transform:translate3d(0,0,0) rotate(-1.5deg)}50%{transform:translate3d(0,-9px,0) rotate(1.5deg)}}
+  @keyframes obFloat{0%,100%{transform:translate3d(0,0,0) rotate(-4deg)}50%{transform:translate3d(0,-10px,0) rotate(4deg)}}
+  @keyframes obRise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  /* 選項一張一張浮上來;按鈕按下去有回彈 */
+  .slide .opt{opacity:0;transform:translate3d(0,12px,0)}
+  .slide.on .opt{animation:obRise .5s cubic-bezier(.22,1,.36,1) both}
+  .slide.on .opt:nth-child(2){animation-delay:.06s}.slide.on .opt:nth-child(3){animation-delay:.12s}.slide.on .opt:nth-child(4){animation-delay:.18s}.slide.on .opt:nth-child(5){animation-delay:.24s}
+  .opt.sel .chk{animation:obPop .35s cubic-bezier(.3,1.6,.6,1)}
+  @keyframes obPop{from{transform:scale(.4)}to{transform:scale(1)}}
+  .calc .mas{width:120px;height:auto;animation:obBob 1.6s ease-in-out infinite}
+  .calc .bar{width:160px;height:6px;border-radius:3px;background:var(--bd);overflow:hidden}
+  .calc .bar i{display:block;height:100%;border-radius:3px;background:var(--ac);transform-origin:0 50%;animation:obLoad 1.4s cubic-bezier(.4,0,.2,1) both}
+  @keyframes obLoad{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @media(max-height:600px){.hero .art{width:min(150px,44%);margin-top:12px}.hero h1{font-size:25px}.hero .art b{min-width:34px;height:34px;font-size:14px;border-radius:11px}.hero .art b:nth-of-type(1){left:-34%}.hero .art b:nth-of-type(2){right:-36%}.hero .art b:nth-of-type(3){left:-30%;font-size:12px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important}}
   .hero .sub{max-width:330px;margin:10px auto 0}
 
   /* 規劃中 → 結果 */
@@ -102,7 +125,7 @@ const OB=(()=>{
     { id:'hello', html:`
       <div class="hero">
         <div class="logo">日本再留計劃</div>
-        <div class="art"><i data-ic=target data-sz=60></i></div>
+        <div class="art"><img src="images/mascot/tanuki-p08.png" alt=""><b>あ</b><b>日本</b><b>N5</b></div>
         <h1>幾個問題,<br>幫你排好到考前的每一天</h1>
         <div class="sub">30 秒設定。之後每天打開,今天該背什麼、該複習什麼,都已經排好了。</div>
       </div>
@@ -137,7 +160,8 @@ const OB=(()=>{
       ], key:'mins' },
     { id:'calc', html:`
       <div class="calc" id="calcBox">
-        <div class="ring"></div>
+        <img class="mas" src="images/mascot/tanuki-p02.png" alt="">
+        <div class="bar"><i></i></div>
         <div style="font-size:16px;font-weight:700" id="calcTxt">正在為你規劃…</div>
       </div>` },
     { id:'done', html:`` },   // 動態生成

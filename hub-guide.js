@@ -229,34 +229,33 @@ const HubGuide = (() => {
     if (!force && ls('hg_intro')) return;
     if (!force && window.__obStarting) return;   // 剛從新手引導按「開始今天的 N 個」進來:先讓他上第一課,回到首頁再說明
     if (document.getElementById('hgIntro')) return;
+    if (!window.IntroSheet) return;   // intro-sheet.js 還沒到:這次先不出,下次進首頁再說(hg_intro 沒寫)
     const old = Object.keys(lsJson('study_log', {})).some((k) => k < today());
-    const row = (ic, t, d) => '<li><span class="hg-in-ic"><i data-ic=' + ic + '></i></span><span><b>' + t + '</b><small>' + d + '</small></span></li>';
-    const el = document.createElement('div');
-    el.id = 'hgIntro'; el.className = 'hg-in-mask';
-    el.innerHTML = '<div class="hg-in" role="dialog" aria-modal="true">'
-      + '<img src="images/mascot/tanuki-p08.png" alt="">'
-      + '<h3>' + (old ? L('首頁改版了', 'The home screen has changed') : L('不知道從哪開始？照三步走', 'Not sure where to start? Three steps')) + '</h3>'
-      + '<p>' + (old ? L('以前一打開有十幾個功能，很多人說不知道該點哪個。現在首頁只留一條路，其他功能一個都沒少。', 'There used to be a dozen things on the home screen. Now there is one path — nothing was removed.')
-        : L('每天打開照著做就好，大約 10 分鐘，零碎時間也做得完。', 'Just follow along each day — about 10 minutes.')) + '</p>'
-      + '<ul>'
-      + row('flag', L('每天三步，照著按就好', 'Three steps a day'), L('今天的關卡 → 複習到期的字 → 刷 5 題 JLPT。按最上面那顆「開始」，做完會自己接下一步。', 'Today’s level → review → 5 JLPT questions. Tap Start and it moves you along.'))
-      + row('grid', L('其他功能都在「探索」', 'Everything else is in Explore'), L('單字、文法、AI 聊聊、YouTube 跟讀、文章…在底部第二顆「探索」，每個都寫了它是做什麼的。', 'Vocab, grammar, AI chat, YouTube, reading… second tab at the bottom.'))
-      // 下面兩列是寫給改版前就在用的人看的;新用戶沒有「以前」,不顯示
-      + (old ? row('check', L('進度、收藏都沒動', 'Your progress is untouched'), L('學過的字、闖關進度、單字本、連續天數全部照舊。', 'Words, levels, notebook and streak are all the same.'))
-      + row('refresh', L('不習慣可以換回去', 'You can switch back'), L('到「探索」最下面按「換回舊版面板」。', 'Bottom of Explore → “Switch back to the old home”.')) : '')
-      + '</ul>'
-      + '<button type="button" class="hg-in-ok" onclick="HubGuide.introClose()">' + L('知道了，開始今天的三步', 'Got it') + '</button>'
-      + '</div>';
-    document.body.appendChild(el);
-    try { if (window.Icons && Icons.hydrate) Icons.hydrate(); } catch (e) {}
-    requestAnimationFrame(() => el.classList.add('show'));
-    tk('guide_intro', { force: force ? 1 : 0 });
+    const D = IntroSheet.demo;
+    const pages = [
+      { demo: D.hello('tanuki-p08'),
+        h: old ? L('首頁改版了', 'The home screen has changed') : L('不知道從哪開始？照三步走', 'Not sure where to start? Three steps'),
+        b: old ? L('以前一打開有十幾個功能，很多人說不知道該點哪個。現在首頁只留一條路，其他功能一個都沒少。', 'There used to be a dozen things on the home screen. Now there is one path — nothing was removed.')
+          : L('每天打開照著做就好，大約 10 分鐘，零碎時間也做得完。', 'Just follow along each day — about 10 minutes.') },
+      { demo: D.steps([['flag', L('今天的關卡', 'Today’s level')], ['refresh', L('複習到期的字', 'Review')], ['target', L('刷 5 題 JLPT', '5 JLPT questions')]], L('開始', 'Start')),
+        h: L('每天三步，照著按就好', 'Three steps a day'),
+        b: L('今天的關卡 → 複習到期的字 → 刷 5 題 JLPT。按最上面那顆「開始」，做完會自己接下一步。', 'Today’s level → review → 5 JLPT questions. Tap Start and it moves you along.') },
+      { demo: D.explore([['book', L('單字', 'Vocab')], ['edit', L('文法', 'Grammar')], ['chat', L('AI 聊聊', 'AI chat')], ['play', 'YouTube'], ['news', L('文章', 'Reading')], ['mic', L('跟讀', 'Shadowing')]]),
+        h: L('其他功能都在「探索」', 'Everything else is in Explore'),
+        b: L('單字、文法、AI 聊聊、YouTube 跟讀、文章…在底部第二顆「探索」，每個都寫了它是做什麼的。', 'Vocab, grammar, AI chat, YouTube, reading… second tab at the bottom.') },
+    ];
+    // 最後一頁是寫給改版前就在用的人看的;新用戶沒有「以前」,不顯示
+    if (old) pages.push({ demo: D.keep([L('學過的字', 'Words'), L('闖關進度', 'Levels'), L('單字本', 'Notebook'), L('連續天數', 'Streak')]),
+      h: L('進度、收藏都沒動', 'Your progress is untouched'),
+      b: L('學過的字、闖關進度、單字本、連續天數全部照舊。不習慣的話，到「探索」最下面按「換回舊版面板」就能換回去。', 'Words, levels, notebook and streak are all the same. To go back: bottom of Explore → “Switch back to the old home”.') });
+    const ok = IntroSheet.open({
+      id: 'hgIntro', title: L('怎麼用', 'How it works'), pages: pages,
+      next: L('下一步', 'Next'), done: L('知道了，開始今天的三步', 'Got it'), close: L('關閉', 'Close'),
+      onClose: () => lsSet('hg_intro', '1'),
+    });
+    if (ok) tk('guide_intro', { force: force ? 1 : 0 });
   }
-  function introClose() {
-    lsSet('hg_intro', '1');
-    const el = document.getElementById('hgIntro'); if (!el) return;
-    el.classList.remove('show'); setTimeout(() => el.remove(), 220);
-  }
+  function introClose() { lsSet('hg_intro', '1'); if (window.IntroSheet && document.getElementById('hgIntro')) IntroSheet.close('x'); }
 
   // ── 底部導覽:面板→今天、測驗→探索(測驗搬進探索);換回舊版時還原 ──
   let navOrig = null;
@@ -413,21 +412,7 @@ const HubGuide = (() => {
 .hg-foot { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 26px; }
 .hg-foot button { background: none; border: 0; color: var(--tx2); font: inherit; font-size: 13.5px; text-decoration: underline; cursor: pointer; padding: 8px 12px; }
 .hg-after { display: block; width: 100%; margin: 14px 0 10px; padding: 15px 16px; border: 0; border-radius: 16px; background: var(--ac); color: #fff; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; }
-.hg-in-mask { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
-.hg-in-mask.show { opacity: 1; }
-.hg-in { width: 100%; max-width: 480px; max-height: 92vh; overflow: auto; box-sizing: border-box; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--bg2); color: var(--tx); transform: translateY(24px); transition: transform .22s; }
-.hg-in-mask.show .hg-in { transform: none; }
-.hg-in > img { display: block; width: 84px; height: 84px; object-fit: contain; margin: 0 auto 8px; }
-.hg-in h3 { margin: 0 0 10px; font-size: 21px; text-align: center; }
-.hg-in p { margin: 0 0 14px; font-size: 14px; line-height: 1.7; color: var(--tx2); text-align: center; }
-.hg-in ul { list-style: none; margin: 0 0 18px; padding: 0; }
-.hg-in li { display: flex; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--bd); }
-.hg-in li:last-child { border-bottom: 0; }
-.hg-in-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(var(--ac-rgb),.12); color: var(--ac); font-size: 17px; }
-.hg-in li span:last-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.hg-in li b { font-size: 15px; } .hg-in li small { font-size: 13px; line-height: 1.6; color: var(--tx2); }
-.hg-in-ok { display: block; width: 100%; padding: 15px; border: 0; border-radius: 16px; background: var(--ac); color: #fff; font: inherit; font-size: 16px; font-weight: 900; cursor: pointer; }
-@media (min-width: 600px) { .hg-in-mask { align-items: center; } .hg-in { border-radius: 24px; } .hg-grid { grid-template-columns: 1fr 1fr; } .hg-it { border-right: 1px solid var(--bd); } }
+@media (min-width: 600px) { .hg-grid { grid-template-columns: 1fr 1fr; } .hg-it { border-right: 1px solid var(--bd); } }
 `;
     document.head.appendChild(s);
   }
