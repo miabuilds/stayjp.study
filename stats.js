@@ -178,7 +178,7 @@ const Stats = (() => {
     if (!r || !r.wrong || !r.wrong.length) return;
     box.innerHTML = r.wrong.map(x =>
       '<div style="display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;margin:5px 0;font-size:13px">'
-      + '<button onclick="event.stopPropagation();if(typeof speak===\'function\')speak(\'' + String(x.w).replace(/'/g,'') + '\')" style="border:0;background:none;cursor:pointer;font-size:15px"><i data-ic=volume></i></button>'
+      + '<button onclick="event.stopPropagation();if(typeof speak===\'function\')speak(\'' + String((window.wordSpeakKey ? wordSpeakKey(x) : '') || x.r || x.w).replace(/'/g,'') + '\')" style="border:0;background:none;cursor:pointer;font-size:15px"><i data-ic=volume></i></button>'
       + '<span><b style="font-size:15px">' + x.w + '</b>' + (x.r && x.r !== x.w ? '<span style="color:var(--ac2);margin-left:6px">' + x.r + '</span>' : '') + '<span style="color:var(--tx2);margin-left:8px">' + (typeof cvt === 'function' ? cvt(x.m || '') : (x.m || '')) + '</span></span>'
       + (x.ch ? '<span style="margin-left:auto;color:var(--wrong,#dc2626);font-size:12px">' + _en2('你答:', 'You: ') + x.ch + '</span>' : '')
       + '</div>').join('');

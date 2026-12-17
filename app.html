@@ -4049,7 +4049,22 @@ function speak(text) {
   _spkWait();
   if (!window.__TTS_READY && window.ensureTTS) { window.ensureTTS().then(function () { if (window.__TTS_READY) speak(t); }); return; }   // 對照表還沒到:等它載好再播
   if (window.speechSynthesis) speechSynthesis.cancel();
-  const hash = (window.__TTS_HW && window.__TTS_HW[t]) || (window.__TTS && window.__TTS[t]);   // __TTS_HW:同音不同重音的字自己的音檔(wordSpeakKey)
+  let hash = (window.__TTS_HW && window.__TTS_HW[t]) || (window.__TTS && window.__TTS[t]);   // __TTS_HW:同音不同重音的字自己的音檔(wordSpeakKey)
+  // 2026-12-18:對不到錄音時再救一次,不要直接沒聲音。常見原因是呼叫端傳了漢字寫法(錄音是用讀音當 key)、
+  // 或句子夾了標籤/空白(測驗紀錄的錯題喇叭就是傳漢字,每個漢字詞都按不出聲)。
+  if (!hash && window.__TTS) {
+    try {
+      const T = window.__TTS, t2 = t.replace(/<[^>]+>/g, '').replace(/[\s\u3000]+/g, '');
+      hash = T[t2] || T[t2 + '。'] || T[t2.replace(/[。.!?!?]+$/, '')];
+      if (!hash && t2.length <= 12) {
+        const it = window.furiLookup && window.furiLookup(t2);
+        const k = it && window.wordSpeakKey ? window.wordSpeakKey(it) : '';
+        const r = k || (window.furiRead && window.furiRead(t2)) || '';
+        if (r && typeof r === 'string') hash = (window.__TTS_HW && window.__TTS_HW[r]) || T[r];
+      }
+      if (hash) track('audio_rescued', {});
+    } catch (e) {}
+  }
   track('audio_play', { source: hash ? 'voicevox' : 'miss', mode: currentMode });
   // 政策(2026-08 定案):絕不退瀏覽器機器音。沒預錄音檔=資料缺口,寧可靜默+記 log 讓我們補檔。
   // 之前的坑:連點時前一個 play() 被中斷拋 AbortError → catch 誤觸發瀏覽器語音 →「有時機器音」。
@@ -6778,7 +6793,7 @@ function toggleDetail(btn) {
 <script src="placement.js"></script>
 <script src="vocab-listen.js?v=3"></script>
 <script src="staytw-card.js"></script>
-<script src="stats.js?v=12"></script>
+<script src="stats.js?v=13"></script>
 <script src="grammar-glossary.js"></script>
 <script src="grammar-drill.js?v=10"></script>
 <script src="mock-exam.js?v=1"></script>
