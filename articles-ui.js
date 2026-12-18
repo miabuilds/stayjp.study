@@ -164,6 +164,18 @@ window.Articles = (function () {
     }
     return out;
   }
+  // 文章逐句讀音更正:[句中片段, 詞的漢字開頭, 漢字部分的讀音]。片段寫成通則也可以(「何です」→ 何=なん)。
+  // 2026-12-18 全文章對第三套斷詞字典比對後人工挑出來的;新文章有同型的錯直接加一列。
+  var ART_READ_FIX = [
+    ['何です', '何', 'なん'], ['何でしょう', '何', 'なん'], ['何回', '何', 'なん'], ['何番線', '何', 'なん'],
+    ['保証会社', '会社', 'がいしゃ'], ['保険会社', '会社', 'がいしゃ'], ['分別', '分別', 'ぶんべつ'], ['日本人', '日本人', 'にほんじん'],
+    ['連・相', '相', 'そう'], ['いて十分', '十分', 'じっぷん'], ['大勢', '大勢', 'おおぜい'], ['着がえ', '着', 'き'],
+    ['を開く', '開', 'ひら'], ['つく間も', '間', 'ま'], ['て間もない', '間', 'ま'], ['その間に', 'その間', 'そのあいだ'],
+    ['宝物', '宝物', 'たからもの'], ['海の幸', '幸', 'さち'], ['山の幸', '幸', 'さち'], ['た後の', '後', 'あと'], ['た後に', '後', 'あと'], ['は後から', '後', 'あと'],
+    ['入り口', '入り口', 'いりぐち'], ['実のところ', '実', 'じつ'], ['を築け', '築', 'きず'], ['なくても行って', '行', 'い'],
+    ['軒を連ね', '軒', 'のき'], ['へ通って', '通', 'かよ'], ['長ければ', '長', 'なが'], ['何物', '物', 'もの'], ['毎日顔を', '顔', 'かお'],
+    ['数週間', '数', 'すう'], ['数日', '数', 'すう'], ['数年', '数', 'すう'], ['数人', '数', 'すう'], ['数回', '数', 'すう'], ['数百', '数', 'すう'], ['数千', '数', 'すう'], ['数万', '数', 'すう'], ['数十', '数', 'すう'], ['数時間', '数', 'すう'], ['数分', '数', 'すう'], ['数か月', '数', 'すう'], ['数ヶ月', '数', 'すう']
+  ];
   function frTok(s) {
     var clean = s.replace(/\s/g, '');
     var toks = window.ARTICLE_TOKENS && window.ARTICLE_TOKENS[clean];
@@ -188,10 +200,35 @@ window.Articles = (function () {
       if (!took) merged.push(toks[mi]);
     }
     toks = merged;
+    // 逐句讀音更正(ART_READ_FIX):句子裡出現某個片段 → 片段內那個詞的漢字部分改用指定讀音
+    for (var fi = 0; fi < ART_READ_FIX.length; fi++) {
+      var fx = ART_READ_FIX[fi], from = 0, at;
+      while ((at = clean.indexOf(fx[0], from)) >= 0) {
+        from = at + fx[0].length;
+        for (var ti0 = 0, off = 0; ti0 < toks.length; off += toks[ti0].s.length, ti0++) {
+          var tk = toks[ti0];
+          if (off < at || off >= from || tk.s.indexOf(fx[1]) !== 0) continue;
+          var cp = {}; for (var kk in tk) cp[kk] = tk[kk];
+          cp.r = fx[2] + tk.s.slice(fx[1].length); cp.fx = 1; toks[ti0] = cp; break;
+        }
+      }
+    }
+    // 這個詞的標音用哪個讀音:單字表的「單獨讀法」還是斷詞的「語境讀法」。
+    // 單一漢字接在數字/漢字/片假名後面,就是複合詞的一部分(九時、五人、飲食店、ネット上、午前中),
+    // 單字表的讀法(とき、ひと、みせ、うえ、なか)一定錯 → 用斷詞讀音。2026-12-18 全文章比對後改。
+    function readOf(t, ti) {
+      var surf = t.s, eSurf = look(surf);
+      if (t.fx) return t.r;
+      if (t.r && !t.merged && surf.length === 1 && KJ.test(surf)) {
+        var pv = ti > 0 ? toks[ti - 1].s : '';
+        if (/[一-鿿々ァ-ヶー0-9０-９]$/.test(pv)) return t.r;   // 只看「接在後面」:今|半分、数|多く 這種後面接漢字的,前面那個字是獨立的詞
+      }
+      return (eSurf && eSurf.r) || t.r || '';
+    }
     function rubyOf(t, ti) {                        // 單一 token 的讀音標註(合併塊裡的每個小段也用這個)
       var surf = t.s, eSurf = look(surf), isNum = NUMK.test(surf);
       var prevNum = ti > 0 && NUMK.test(toks[ti - 1].s), nextNum = ti + 1 < toks.length && NUMK.test(toks[ti + 1].s);
-      var frd = isNum ? ((prevNum || nextNum) ? '' : (t.r || '')) : ((eSurf && eSurf.r) || t.r || '');
+      var frd = isNum ? ((prevNum || nextNum) ? '' : (t.r || '')) : readOf(t, ti);
       return rubyToken(surf, frd);
     }
     function one(t, ti) {
@@ -203,7 +240,7 @@ window.Articles = (function () {
       var prevNum = ti > 0 && NUMK.test(toks[ti - 1].s), nextNum = ti + 1 < toks.length && NUMK.test(toks[ti + 1].s);
       var frd = isNum
         ? ((prevNum || nextNum) ? '' : (t.r || ''))
-        : ((eSurf && eSurf.r) || t.r || '');        // furigana:VOCAB 人工讀音優先,否則 kuromoji 表層讀音
+        : readOf(t, ti);        // furigana:VOCAB 人工讀音優先,否則 kuromoji 表層讀音;複合詞裡的單字與逐句更正見 readOf
       var inner = rubyToken(surf, frd);
       if (!t.k) {
         // 非內容詞(助詞/助動詞/語尾)：查機能語字典,有解釋就可點(回饋:初學者最想知道は、を、ます是什麼)
@@ -218,7 +255,7 @@ window.Articles = (function () {
       var e = KANA_FIX[surf] || look(base) || eSurf;   // 釋義：先查原形，再查表層
       if (!e && window.kanaLookup) e = window.kanaLookup(base) || window.kanaLookup(surf);   // 假名詞 fallback
       if (!e && window.dictExtra) e = window.dictExtra(base) || window.dictExtra(surf);      // 文章補充字典(未收錄詞根治)
-      var w = (KANA_FIX[surf] || {}).w || base, r = (e && e.r) || t.r || frd || '', m = e ? Lc(e.m, e.m_en) : '', c = (e && e.c) || '';
+      var w = (KANA_FIX[surf] || {}).w || base, r = (t.fx ? '' : (e && e.r)) || t.r || frd || '', m = e ? Lc(e.m, e.m_en) : '', c = (e && e.c) || '';
       var f = t.b ? enOr('活用形', 'conj.') : '';
       var posCls = /動/.test(c) ? ' pos-v' : (/形/.test(c) ? ' pos-a' : (/副/.test(c) ? ' pos-adv' : ''));
       return '<span class="aw jlk' + posCls + '" role="button" tabindex="0" data-w="' + esc(w) + '" data-r="' + esc(r)
