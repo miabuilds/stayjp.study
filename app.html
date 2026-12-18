@@ -2281,7 +2281,7 @@ window.addEventListener('load', function () { setTimeout(window.ensureTTS, 300);
 <!-- Firebase SDK -->
 <script src="intro-sheet.js?v=1"></script><!-- 整頁介紹(照三步走/新功能提示共用):要比下面兩支早 -->
 <script src="whatsnew.js?v=4"></script><!-- 新功能上線提示卡:要比主程式早,首頁第一次畫就帶著,不會晚一拍才擠進來 -->
-<script src="hub-guide.js?v=8"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
+<script src="hub-guide.js?v=9"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -3397,7 +3397,7 @@ function _hubSimplePicks(zero) {
   let bl = '', ol = '', sk = ''; try { bl = localStorage.getItem('base_level') || ''; ol = localStorage.getItem('ob_level') || ''; sk = localStorage.getItem('ob_skipped') || ''; } catch (e) {}
   const trueZero = ol ? ol === 'zero' : (bl === 'none' && !sk);
   const def = trueZero ? ['jlpt', 'kana', 'vocab', 'grammar', 'speak']
-    : (/^n[123]$/.test(lv) ? ['jlpt', 'vocab', 'grammar', 'speak', 'articles'] : ['jlpt', 'vocab', 'grammar', 'speak', 'ehon']);
+    : ['jlpt', 'vocab', 'grammar', 'speak', 'articles'];   // 2026-12-18 Mia:面板放文章,不放繪本(文章比較有用;繪本在更多選單)
   const out = [];
   used.concat(def).forEach(k => { if (out.length < 5 && out.indexOf(k) < 0) out.push(k); });
   return out;

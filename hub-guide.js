@@ -134,11 +134,10 @@ const HubGuide = (() => {
         + '<span class="hg-rt-min">' + (x.done ? L('完成', 'Done') : i === cur ? L('現在', 'Now') : L(x.min + ' 分', x.min + ' min')) + '</span>'
         + '</button></li>').join('') + '</ol>';
     const xt = (oc, ic, t, d) => '<button type="button" onclick="' + oc + '"><span class="hg-x-ic"><i data-ic=' + ic + '></i></span><span class="hg-x-tx"><b>' + t + '</b><small>' + d + '</small></span></button>';
-    const hiLv = /^n[123]$/.test((st.find((x) => x.k === 'path') || {}).lv || '');
     const extra = z ? '' : '<div class="hg-sec">' + (all ? L('還有時間？挑一個加碼', 'Got time? Pick one') : L('三步做完再來加碼', 'Extras after the three steps')) + '</div>'
       + '<div class="hg-extra' + (all ? ' lit' : '') + '">'
-      + (hiLv ? xt('Articles.open()', 'news', L('讀一篇文章', 'Read an article'), L('分級文章，點字就能查', 'Graded, tap any word'))
-        : xt("Articles.filter('ehon')", 'book', L('讀一篇繪本', 'Read a picture book'), L('短短的故事，有語音', 'Short stories with audio')))
+      // 2026-12-18 Mia:「面板不應該是來讀一本繪本,應該是點進去讀文章,文章比較有用」→ 不分級別都導去文章(繪本還在「探索」和更多選單裡)
+      + xt('Articles.open()', 'news', L('讀一篇文章', 'Read an article'), L('分級文章，點字就能查', 'Graded, tap any word'))
       + xt("location.href='speak.html'", 'mic', L('開口跟讀', 'Shadowing'), L('跟著念，AI 幫你評分', 'Repeat and get scored'))
       + '</div>';
     return '<div class="hub hg">'
