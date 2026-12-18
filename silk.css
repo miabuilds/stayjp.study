@@ -15,14 +15,8 @@ button:active,a:active,[role=button]:active{transition-duration:0s!important}
 @keyframes silkPageUp{from{transform:translate3d(0,100%,0)}to{transform:none}}
 .mv-mask,.vl-mask,#kanaMask,.ess-mask{animation:silkPageUp .5s cubic-bezier(.32,.72,0,1)}
 
-/* ④ 頁面之間換頁(主程式 ⇄ 跟讀、打字、會話…):支援的瀏覽器用淡入淡出接起來,不支援的當沒這段 */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:silkOut .22s ease both}
-::view-transition-new(root){animation:silkIn .3s cubic-bezier(.22,1,.36,1) both}
-@keyframes silkOut{to{opacity:0}}
-@keyframes silkIn{from{opacity:0}}
+/* ④(拿掉)頁面之間的淡入淡出 @view-transition:2026-12-18 實測會讓舊版 WebKit(版面檢查用的 2083,約等於 iOS 18.0 的 WebView)整個當掉,不要再加回來 */
 
 @media(prefers-reduced-motion:reduce){
   .mv-mask,.vl-mask,#kanaMask,.ess-mask{animation:none}
-  ::view-transition-old(root),::view-transition-new(root){animation:none}
 }
