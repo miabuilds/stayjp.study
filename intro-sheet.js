@@ -180,6 +180,21 @@ html[data-fs=xlarge] .isx-h{font-size:26px}html[data-fs=xlarge] .isx-b{font-size
 .isx-spark span svg{width:50%;height:50%}
 .isx-page.on .isx-spark span{animation:isxBob 3.2s ease-in-out infinite}
 
+/* 換朗讀聲音(2026-12-18):三個聲音輪流被選中,選到的那列聲波在跳 */
+.isx-voice{padding:14px;justify-content:center;gap:10px}
+.isx-voice p{margin:0;position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg)}
+.isx-voice p::before{content:"";position:absolute;inset:-1.5px;border-radius:14px;border:2px solid var(--ac);opacity:0}
+.isx-voice p b{font-size:14px;font-weight:800;color:var(--tx)}
+.isx-voice p small{font-size:11px;color:var(--tx2)}
+.isx-voice p em{margin-left:auto;display:flex;align-items:center;gap:3px;height:18px}
+.isx-voice p em i{display:block;width:3px;height:100%;border-radius:2px;background:var(--ac);transform:scaleY(.25);opacity:.35}
+.isx-page.on .isx-voice p::before{animation:isxVSel 6s ease infinite}
+.isx-page.on .isx-voice p em i{animation:isxVWave 6s ease infinite}
+.isx-page.on .isx-voice p:nth-child(2)::before,.isx-page.on .isx-voice p:nth-child(2) em i{animation-delay:2s}
+.isx-page.on .isx-voice p:nth-child(3)::before,.isx-page.on .isx-voice p:nth-child(3) em i{animation-delay:4s}
+.isx-voice p em i:nth-child(2){animation-duration:6s;transform-origin:50% 50%}
+@keyframes isxVSel{0%,2%{opacity:0}6%,30%{opacity:1}34%,100%{opacity:0}}
+@keyframes isxVWave{0%,5%{transform:scaleY(.25);opacity:.35}9%{transform:scaleY(1);opacity:1}13%{transform:scaleY(.45)}17%{transform:scaleY(.9)}21%{transform:scaleY(.4)}25%{transform:scaleY(.8);opacity:1}32%,100%{transform:scaleY(.25);opacity:.35}}
 @media(prefers-reduced-motion:reduce){
   .isx *{animation:none!important}
   .isx-steps .row>i,.isx-exp .grid span,.isx-keep div span,.isx-weak p span b{opacity:1;transform:none}
@@ -230,6 +245,11 @@ html[data-fs=xlarge] .isx-h{font-size:26px}html[data-fs=xlarge] .isx-b{font-size
     weak: () => '<div class="isx-demo isx-card"><div class="isx-fill isx-weak">'
       + [['読解', 58, 1], ['聴解', 46, 2], ['文法', 37, 3], ['文字・語彙', 18, 0]].map((r) =>
         '<p class="' + (r[2] ? 'hot' : '') + '"><span>' + (r[2] ? '<b>' + r[2] + '</b>' : '') + r[0] + '<em>' + r[1] + '%</em></span><u><s style="--w:' + (r[1] / 70).toFixed(2) + '"></s></u></p>').join('')
+      + '</div></div>',
+    // 換朗讀聲音:三個聲音輪流被選中(聲音名字各語言共用)
+    voice: () => '<div class="isx-demo isx-card"><div class="isx-fill isx-voice">'
+      + [['標準', '四国めたん'], ['Leda', 'Premium'], ['Charon', 'Premium']].map((r) =>
+        '<p><b>' + r[0] + '</b><small>' + r[1] + '</small><em><i></i><i></i><i></i><i></i></em></p>').join('')
       + '</div></div>',
     // 通用:一顆大圖示
     spark: (name) => '<div class="isx-demo"><div class="isx-spark"><span>' + ic(name || 'sparkle', 48) + '</span></div></div>',

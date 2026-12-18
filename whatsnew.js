@@ -26,6 +26,26 @@ const WhatsNew = (() => {
   // ====== 公告清單(新的放最上面)======
   const LIST = [
     {
+      // 換朗讀聲音(voice-pick.js)。同一天的小改動(YouTube 跟讀電腦版上下排、面板改推文章)併在第二頁
+      id: '2026-12-voice-pick', date: '2026-12-19',   // 故意排隔天:12/18 當天先讓歌曲那則跳完,不要一天蓋掉另一則
+      icon: 'volume', demos: ['voice'],
+      go: () => { try { if (window.VoicePick) VoicePick.open(); } catch (e) {} },
+      tx: {
+        'zh-TW': { pages: [['哪裡都能換朗讀聲音', '播放單字或例句時，畫面左邊會滑出「聲音」小標籤，點一下就能換聲音、試聽。自然語音是 Premium 功能，免費版每天可以試聽 10 句。'], ['另外兩個小改動', '電腦上的 YouTube 跟讀改成影片在上、練習在下，一個畫面看得到全部。首頁面板的加碼項目改成「讀一篇文章」。']],
+          t: '哪裡都能換朗讀聲音', d: '播放單字或例句時，畫面左邊會滑出「聲音」小標籤，點一下就能換聲音、試聽。自然語音是 Premium 功能，免費版每天可以試聽 10 句。', cta: '換聲音看看' },
+        en: { pages: [['Change the voice from anywhere', 'When a word or sentence plays, a small “Voice” tab slides in on the left. Tap it to switch voices and preview them. Natural voices are a Premium feature; the free plan includes 10 clips a day.'], ['Two smaller changes', 'On desktop, YouTube shadowing now shows the video on top with practice below, all on one screen. The extra item on the home panel now suggests an article.']],
+          t: 'Change the voice from anywhere', d: 'When a word or sentence plays, a small “Voice” tab slides in on the left. Tap it to switch voices and preview them. Natural voices are a Premium feature; the free plan includes 10 clips a day.', cta: 'Try it' },
+        ko: { pages: [['어디서든 낭독 음성을 바꿀 수 있어요', '단어나 예문이 재생되면 화면 왼쪽에 “Voice” 탭이 나타나요. 눌러서 음성을 바꾸고 미리 들어 볼 수 있어요. 자연 음성은 Premium 기능이고, 무료는 하루 10문장까지 들어 볼 수 있어요.']],
+          t: '어디서든 낭독 음성을 바꿀 수 있어요', d: '단어나 예문이 재생되면 화면 왼쪽에 “Voice” 탭이 나타나요. 눌러서 음성을 바꾸고 미리 들어 볼 수 있어요. 자연 음성은 Premium 기능이고, 무료는 하루 10문장까지 들어 볼 수 있어요.', cta: '바꿔 보기' },
+        vi: { pages: [['Đổi giọng đọc ở bất cứ đâu', 'Khi một từ hay câu được phát, tab “Voice” sẽ trượt ra ở mép trái. Chạm vào để đổi giọng và nghe thử. Giọng tự nhiên là tính năng Premium; bản miễn phí được nghe thử 10 câu mỗi ngày.']],
+          t: 'Đổi giọng đọc ở bất cứ đâu', d: 'Khi một từ hay câu được phát, tab “Voice” sẽ trượt ra ở mép trái. Chạm vào để đổi giọng và nghe thử. Giọng tự nhiên là tính năng Premium; bản miễn phí được nghe thử 10 câu mỗi ngày.', cta: 'Thử ngay' },
+        id: { pages: [['Ganti suara dari mana saja', 'Saat kata atau kalimat diputar, tab “Voice” muncul di sisi kiri. Ketuk untuk mengganti suara dan mencobanya. Suara natural adalah fitur Premium; versi gratis bisa mencoba 10 kalimat per hari.']],
+          t: 'Ganti suara dari mana saja', d: 'Saat kata atau kalimat diputar, tab “Voice” muncul di sisi kiri. Ketuk untuk mengganti suara dan mencobanya. Suara natural adalah fitur Premium; versi gratis bisa mencoba 10 kalimat per hari.', cta: 'Coba' },
+        th: { pages: [['เปลี่ยนเสียงอ่านได้จากทุกหน้า', 'เมื่อเล่นเสียงคำศัพท์หรือประโยค จะมีแท็บ “Voice” เลื่อนออกมาทางซ้าย แตะเพื่อเปลี่ยนเสียงและลองฟังได้ เสียงธรรมชาติเป็นฟีเจอร์ Premium เวอร์ชันฟรีลองฟังได้วันละ 10 ประโยค']],
+          t: 'เปลี่ยนเสียงอ่านได้จากทุกหน้า', d: 'เมื่อเล่นเสียงคำศัพท์หรือประโยค จะมีแท็บ “Voice” เลื่อนออกมาทางซ้าย แตะเพื่อเปลี่ยนเสียงและลองฟังได้ เสียงธรรมชาติเป็นฟีเจอร์ Premium เวอร์ชันฟรีลองฟังได้วันละ 10 ประโยค', cta: 'ลองเลย' },
+      },
+    },
+    {
       // 歌曲逐句拆解只有中文介面有(說明是中文寫的),YouTube 跟讀被藏起來的環境也不公告
       id: '2026-12-song-breakdown', date: '2026-12-18', icon: 'headphones',
       ok: () => { try { return /^zh/.test(lang()) && !document.documentElement.classList.contains('no-yt'); } catch (e) { return false; } },
