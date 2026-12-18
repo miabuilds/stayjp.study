@@ -31,10 +31,24 @@ const WhatsNew = (() => {
       ok: () => { try { return /^zh/.test(lang()) && !document.documentElement.classList.contains('no-yt'); } catch (e) { return false; } },
       go: () => { location.href = 'yt-shadow.html?v=tLQLa6lM3Us'; },
       tx: {
-        'zh-TW': { pages: [['用日文歌學日文', 'YouTube 跟讀裡的 25 首歌，每句歌詞下面多了「這句拆解」：這句的重點單字和文法，直接攤開給你看。'], ['喜歡的字連歌詞一起存', '按單字旁邊的＋，單字會連同那句歌詞存進「我的單字本」，之後複習和翻卡都會出現。']],
+        'zh-TW': { pages: [['用日文歌學日文', 'YouTube 跟讀裡的 31 首歌，每句歌詞下面多了「這句拆解」：這句的重點單字和文法，直接攤開給你看。'], ['喜歡的字連歌詞一起存', '按單字旁邊的＋，單字會連同那句歌詞存進「我的單字本」，之後複習和翻卡都會出現。'], ['聲音問題修好了', '完整版「自然語音」有些句子按了沒聲音，已經修好；念錯的 57 句也重錄了。還有哪句怪怪的，用「回報問題」跟我們說。']],
           t: '歌曲跟讀多了「這句拆解」',
-          d: 'YouTube 跟讀裡的 25 首歌，每句歌詞下面直接列出重點單字和文法；按＋就把單字連同那句歌詞存進單字本、排進複習。',
+          d: 'YouTube 跟讀裡的 31 首歌，每句歌詞下面直接列出重點單字和文法；按＋就把單字連同那句歌詞存進單字本、排進複習。',
           cta: '去聽一首' },
+      },
+    },
+    {
+      // 修正公告(2026-12-18 Mia:「現在有更新或修復,user 打開 app 時要跳顯示」)。中文介面併在上面那則的第三頁,這則給其他語言
+      id: '2026-12-audio-fix', date: '2026-12-18', icon: 'headphones', days: 14,
+      ok: () => { try { return !/^zh/.test(lang()); } catch (e) { return false; } },
+      go: () => {},
+      tx: {
+        'zh-TW': { t: '聲音問題修好了', d: '完整版「自然語音」有些句子按了沒聲音，已經修好；念錯的 57 句也重錄了。還有哪句怪怪的，用「回報問題」跟我們說。', cta: '知道了' },
+        en: { t: 'Audio fixed', d: 'Some sentences had no sound with the Premium natural voice. That is fixed, and 57 mispronounced sentences were re-recorded. If anything still sounds off, tell us through “Report a problem”.', cta: 'Got it' },
+        ko: { t: '소리 문제를 고쳤어요', d: 'Premium 자연 음성에서 일부 문장이 재생되지 않던 문제를 고쳤고, 잘못 읽던 57개 문장도 다시 녹음했어요. 아직 이상한 문장이 있으면 “Report a problem”로 알려 주세요.', cta: '확인' },
+        vi: { t: 'Đã sửa lỗi âm thanh', d: 'Một số câu không phát được với giọng tự nhiên Premium, nay đã sửa xong; 57 câu đọc sai cũng đã được thu lại. Nếu còn câu nào nghe lạ, hãy báo cho chúng tôi qua “Report a problem”.', cta: 'Đã hiểu' },
+        id: { t: 'Masalah suara sudah diperbaiki', d: 'Beberapa kalimat tidak bersuara dengan suara natural Premium. Itu sudah diperbaiki, dan 57 kalimat yang salah baca sudah direkam ulang. Kalau masih ada yang aneh, beri tahu kami lewat “Report a problem”.', cta: 'Oke' },
+        th: { t: 'แก้ปัญหาเสียงแล้ว', d: 'บางประโยคไม่มีเสียงเมื่อใช้เสียงธรรมชาติ Premium ตอนนี้แก้แล้ว และอัดเสียง 57 ประโยคที่อ่านผิดใหม่แล้ว ถ้ายังมีประโยคไหนฟังแปลก ๆ แจ้งเราได้ที่ “Report a problem”', cta: 'รับทราบ' },
       },
     },
     {
