@@ -24,9 +24,8 @@ const FN = "https://asia-east1-jpnote-1bdd6.cloudfunctions.net";
 const CORS = [/^https:\/\/miabuilds\.dev$/, /^https:\/\/stayjp\.study$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const DAILY_CAP = 200;                 // SMTP 每天 300,留 100 給試用信/系統信
 const REPLY_TO = "mia@miabuilds.dev";   // 2026-12-18 Cloudflare Email Routing 轉到 stayjpplan@gmail.com
-// 寄件人先留 founder@stayjp.study:miabuilds.dev 還沒在 Brevo 做網域驗證,直接換會被改寫或進垃圾信。驗證好再換。
-// 寄件人:founder@ 已在 Brevo 驗證(見 stayjp-domain-email)。SMTP 不認的話信會被退或改寫,上線後先用真信箱測一次確認信。
-const FROM = "Mia｜一人公司實驗室 <founder@stayjp.study>";
+// 寄件人:miabuilds.dev 2026-12-18 已在 Brevo 驗證網域(DKIM brevo1/brevo2、DMARC p=none,DNS 查過)。換寄件人後先用真信箱訂一次看歡迎信。
+const FROM = "Mia｜一人公司實驗室 <mia@miabuilds.dev>";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const idOf = (email: string) => crypto.createHash("sha256").update(email).digest("hex").slice(0, 32);
