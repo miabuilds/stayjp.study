@@ -17,6 +17,8 @@ window.TTS_G_REV = { '24d7060bada9': 2 };
 'ced6e11944d5 8b76a2b1eb4b 08e1f17bb3dc 7b5bd4cd970e 17bfa205b207 f5ec8e9478ad f4572268efdf bb1351bd77d2 a3169e85abfb dbdecfa12872 ca5e81fe2081 e9dbae79ef4b 4ea2f425e198 6b2f5c7a43e5 ddb23a2d2344 b43853004832 d6e230ff510d 8e5931887839'.split(' ').forEach(function (h) { window.TTS_G_REV[h] = 2; });
 // 2026-12-18 複合詞讀音修正後重錄的 14 句(航空会社/目覚まし時計/大一番…):版次 2
 '16a6251203a0 682a3ce7f3c3 13c42f5cc294 7dec00f0feca 463e451b900f 22bcfe6de030 eaf7b08faab0 83528dcbf7ec f31f55403f20 10dfb7d8bd98 04020e0912aa b21f920f8696 6a527fabe1b9 e6f9d031db8d'.split(' ').forEach(function (h) { window.TTS_G_REV[h] = 2; });
+// 2026-12-18 文章朗讀讀音修正後重錄的 23 句(保証会社/海の幸/歩いて十分…):版次 2
+'816509bc6636 361bb80b55b2 8ae47a64175b 069c47ae8d1f 7ae7a106ee23 8f1c1a8257bc 1512ae8f876a a2cf38fc43ad f2dc59007e7c 45640ad92db0 698498bab816 e59ee2962cf1 9451e59a86e3 23bdc69865f4 7fb10159485f 7babeb6a41b6 709d65a48f6c 7c72aedbadf1 196be79a6e6a 09694c0f1ac7 d2cd0fa7a376 ab6b28821821 31c91ccb01da'.split(' ').forEach(function (h) { window.TTS_G_REV[h] = 2; });
 // Premium 還沒產檔的句子(scripts/tts/gen-g-miss.mjs 自動維護,不要手改):這些一律給標準聲。
 // 沒有這張表時,選自然語音的人在文章朗讀、聽力、打字等頁面會拿到不存在的網址 → 沒聲音。
 window.TTS_G_MISS = {};

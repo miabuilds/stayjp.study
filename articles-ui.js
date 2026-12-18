@@ -168,18 +168,19 @@ window.Articles = (function () {
   // 2026-12-18 全文章對第三套斷詞字典比對後人工挑出來的;新文章有同型的錯直接加一列。
   var ART_READ_FIX = [
     ['何です', '何', 'なん'], ['何でしょう', '何', 'なん'], ['何回', '何', 'なん'], ['何番線', '何', 'なん'],
-    ['保証会社', '会社', 'がいしゃ'], ['保険会社', '会社', 'がいしゃ'], ['分別', '分別', 'ぶんべつ'], ['日本人', '日本人', 'にほんじん'],
+    ['保証会社', '会社', 'がいしゃ'], ['保険会社', '会社', 'がいしゃ'], ['分別', '分別', 'ぶんべつ'],
     ['連・相', '相', 'そう'], ['いて十分', '十分', 'じっぷん'], ['大勢', '大勢', 'おおぜい'], ['着がえ', '着', 'き'],
-    ['を開く', '開', 'ひら'], ['つく間も', '間', 'ま'], ['て間もない', '間', 'ま'], ['その間に', 'その間', 'そのあいだ'],
+    ['を開く', '開', 'ひら'], ['つく間も', '間', 'ま'], ['て間もない', '間', 'ま'],
     ['宝物', '宝物', 'たからもの'], ['海の幸', '幸', 'さち'], ['山の幸', '幸', 'さち'], ['た後の', '後', 'あと'], ['た後に', '後', 'あと'], ['は後から', '後', 'あと'],
     ['入り口', '入り口', 'いりぐち'], ['実のところ', '実', 'じつ'], ['を築け', '築', 'きず'], ['なくても行って', '行', 'い'],
     ['軒を連ね', '軒', 'のき'], ['へ通って', '通', 'かよ'], ['長ければ', '長', 'なが'], ['何物', '物', 'もの'], ['毎日顔を', '顔', 'かお'],
-    ['数週間', '数', 'すう'], ['数日', '数', 'すう'], ['数年', '数', 'すう'], ['数人', '数', 'すう'], ['数回', '数', 'すう'], ['数百', '数', 'すう'], ['数千', '数', 'すう'], ['数万', '数', 'すう'], ['数十', '数', 'すう'], ['数時間', '数', 'すう'], ['数分', '数', 'すう'], ['数か月', '数', 'すう'], ['数ヶ月', '数', 'すう']
+    ['数週間', '数', 'すう'], ['数日', '数', 'すう'], ['数年', '数', 'すう'], ['数人', '数', 'すう'], ['数回', '数', 'すう'], ['数百', '数', 'すう'], ['数千', '数', 'すう'], ['数万', '数', 'すう'], ['数十', '数', 'すう'], ['数時間', '数', 'すう'], ['数分', '数', 'すう'], ['数か月', '数', 'すう'], ['数ヶ月', '数', 'すう'],
+    // 對朗讀音檔比出來的(音檔念對、標音錯)
+    ['九時', '九', 'く'], ['七時', '七', 'しち'], ['柄が少し', '柄', 'え'], ['が空いて', '空', 'す'], ['三千円', '千', 'ぜん'], ['人手不足', '不足', 'ぶそく'], ['外出日和', '日和', 'びより'],
+    ['と一匹', '一', 'いっ'], ['一匹', '匹', 'ぴき'], ['一品ずつ', '一', 'いっ'], ['一品ずつ', '品', 'ぴん'], ['一か月', '一', 'いっ'], ['自転車で行った', '行', 'い']
   ];
-  function frTok(s) {
-    var clean = s.replace(/\s/g, '');
-    var toks = window.ARTICLE_TOKENS && window.ARTICLE_TOKENS[clean];
-    if (!toks) return fr(s);                        // 無斷詞資料 → 退回既有引擎
+  // 文章一句話的斷詞整理:合併複合詞、套逐句讀音更正,並給出每個詞該用的讀音(readOf)。標音(frTok)和羅馬拼音共用,兩邊讀音才會一致。
+  function artPrep(clean, toks, noMerge) {   // noMerge:羅馬拼音用,不合併複合詞(合併會把助詞黏進去,分寫會亂)
     var look = window.furiLookup || function () { return null; };
     var NUMK = /^[一二三四五六七八九十百千万]+$/;   // 純數字漢字 token
     // 斷詞把複合名詞切開(駐車|場 → ちゅうしゃ+ば、今週|末 → こんしゅう+すえ;用戶回饋 2026-11-04):
@@ -188,6 +189,7 @@ window.Articles = (function () {
     var merged = [];
     for (var mi = 0; mi < toks.length; mi++) {
       var took = false;
+      if (noMerge) { merged.push(toks[mi]); continue; }
       for (var ln = 3; ln >= 2; ln--) {
         if (mi + ln > toks.length) continue;
         var parts = toks.slice(mi, mi + ln);
@@ -207,7 +209,7 @@ window.Articles = (function () {
         from = at + fx[0].length;
         for (var ti0 = 0, off = 0; ti0 < toks.length; off += toks[ti0].s.length, ti0++) {
           var tk = toks[ti0];
-          if (off < at || off >= from || tk.s.indexOf(fx[1]) !== 0) continue;
+          if (off < at || off >= from || tk.s.indexOf(fx[1]) !== 0 || /[一-鿿々]/.test(tk.s.slice(fx[1].length))) continue;   // 後面還有漢字的詞(十分以内)不換,不然讀音裡會夾漢字
           var cp = {}; for (var kk in tk) cp[kk] = tk[kk];
           cp.r = fx[2] + tk.s.slice(fx[1].length); cp.fx = 1; toks[ti0] = cp; break;
         }
@@ -225,6 +227,16 @@ window.Articles = (function () {
       }
       return (eSurf && eSurf.r) || t.r || '';
     }
+    return { toks: toks, readOf: readOf };
+  }
+  function frTok(s) {
+    var clean = s.replace(/\s/g, '');
+    var toks = window.ARTICLE_TOKENS && window.ARTICLE_TOKENS[clean];
+    if (!toks) return fr(s);                        // 無斷詞資料 → 退回既有引擎
+    var look = window.furiLookup || function () { return null; };
+    var NUMK = /^[一二三四五六七八九十百千万]+$/;   // 純數字漢字 token
+    var PREP = artPrep(clean, toks), readOf = PREP.readOf;
+    toks = PREP.toks;
     function rubyOf(t, ti) {                        // 單一 token 的讀音標註(合併塊裡的每個小段也用這個)
       var surf = t.s, eSurf = look(surf), isNum = NUMK.test(surf);
       var prevNum = ti > 0 && NUMK.test(toks[ti - 1].s), nextNum = ti + 1 < toks.length && NUMK.test(toks[ti + 1].s);
@@ -1162,7 +1174,7 @@ window.Articles = (function () {
   function romajiForSentence(clean) {
     var toks = window.ARTICLE_TOKENS && window.ARTICLE_TOKENS[clean];
     if (!toks) return null;
-    var look = window.furiLookup || function () { return null; };
+    var PREP = artPrep(clean, toks, true); toks = PREP.toks;
     // 先按「詞組」聚合假名,整組一次轉羅馬字 → 促音/長音跨 token 不會斷(あらっ+て=aratte)
     var groups = [];   // {kana, fixed(助詞變音), p(助詞), punct(標點)}
     for (var gi = 0; gi < toks.length; gi++) {
@@ -1172,9 +1184,8 @@ window.Articles = (function () {
         groups.push(typeof PARTICLES[t.s] === 'string' ? { fixed: PARTICLES[t.s], p: true } : { kana: (t.r || t.s), p: true });
         continue;
       }
-      var e = look(t.s);
-      // 數字漢字同 frTok:不用單字表的單獨讀法(十=とお),用斷詞的語境讀音(じゅう)
-      var rd = /^[一二三四五六七八九十百千万]+$/.test(t.s) ? (t.r || t.s) : ((e && e.r) || t.r || t.s);
+      // 讀音跟 frTok 同一套(數字用斷詞讀音、複合詞裡的單字用語境讀音、逐句更正表)
+      var rd = /^[一二三四五六七八九十百千万]+$/.test(t.s) ? (t.r || t.s) : (PREP.readOf(t, gi) || t.s);
       var prev = groups[groups.length - 1];
       if (!t.k && prev && !prev.p && !prev.punct) { prev.kana += rd; continue; }   // 語尾(ます/た/て…)接前一個內容詞組
       groups.push({ kana: rd });

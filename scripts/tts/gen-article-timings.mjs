@@ -8,6 +8,30 @@ import { audioQuery, loadOverrides, applyOverrides, ROOT } from './_lib.mjs';
 const T = (new Function('window', fs.readFileSync(path.join(ROOT, 'article-tokens.js'), 'utf8') + ';return window.ARTICLE_TOKENS'))({});
 const ARTICLES = (new Function('window', fs.readFileSync(path.join(ROOT, 'articles.js'), 'utf8') + ';return window.ARTICLES;'))({}) || [];
 
+// 文章逐句讀音更正(articles-ui.js 的 ART_READ_FIX)也套到這裡的拍數計算:
+// 不套的話,更正過讀音的句子(十分=じっぷん、宝物=たからもの)詞的拍數跟音檔對不上 → 整句被判「拍不齊」丟掉,沒有逐詞高亮。
+try {
+  const ui = fs.readFileSync(path.join(ROOT, 'articles-ui.js'), 'utf8');
+  const m = ui.match(/var ART_READ_FIX = (\[[\s\S]*?\n  \]);/);
+  const FIX = m ? (new Function('return ' + m[1]))() : [];
+  let nfix = 0;
+  for (const clean of Object.keys(T)) {
+    const toks = T[clean];
+    for (const fx of FIX) {
+      let from = 0, at;
+      while ((at = clean.indexOf(fx[0], from)) >= 0) {
+        from = at + fx[0].length;
+        for (let i = 0, off = 0; i < toks.length; off += toks[i].s.length, i++) {
+          const tk = toks[i];
+          if (off < at || off >= from || tk.s.indexOf(fx[1]) !== 0 || /[一-鿿々]/.test(tk.s.slice(fx[1].length))) continue;
+          toks[i] = { ...tk, r: fx[2] + tk.s.slice(fx[1].length) }; nfix++; break;
+        }
+      }
+    }
+  }
+  console.log(`讀音更正套用 ${nfix} 處(ART_READ_FIX ${FIX.length} 條)`);
+} catch (e) { console.log('讀音更正表讀不到,照原斷詞算:', e.message); }
+
 const SMALL = 'ゃゅょぁぃぅぇぉャュョァィゥェォ';   // 拗音併入前一拍(平+片假名)
 const moraCount = k => { if (!k) return 0; let n = 0; for (const c of k) if (!SMALL.includes(c)) n++; return n; };
 const isKanji = s => /[一-鿿々]/.test(s);
