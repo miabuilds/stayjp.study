@@ -2,9 +2,9 @@
 // 新增一句:七個語言都要補;漏了會退回英文,再退回繁中。{x} 是會被換掉的變數。
 KolI18n.add({
   'zh-TW': {
-    pt_title: '合作夥伴計畫 — 一組推薦碼，五個語言學習 App 都能分潤', pt_logo: '合作夥伴計畫', pt_home: '回首頁',
-    pt_h1: '一組推薦碼，<br>五個語言 App 都能分潤',
-    pt_lead: '日文、韓文、英文、華語、西班牙文，一組推薦碼全部通用。免費加入、自助拿專屬連結，成交才計分潤。',
+    pt_title: '合作夥伴計畫 — 一組推薦碼，十個語言學習 App 都能分潤', pt_logo: '合作夥伴計畫', pt_home: '回首頁',
+    pt_h1: '一組推薦碼，<br>十個語言 App 都能分潤',
+    pt_lead: '日文、韓文、英文、華語、西班牙文、泰文、德文、法文、越南文、義大利文，一組推薦碼全部通用。免費加入、自助拿專屬連結，成交才計分潤。',
     pt_cta: '免費加入，拿專屬連結 →',
     pt_apps_h: '你可以推哪些 App',
     pt_f1: '<b>一組碼全部通用</b>，每個 App 都有自己的專屬連結', pt_f2: '用你的連結來的人，<b>年費和買斷都 9 折</b>',
@@ -50,9 +50,9 @@ KolI18n.add({
     pt_open_stats: '打開我的成效頁'
   },
   en: {
-    pt_title: 'Partner Program — one referral code, commission on five language apps', pt_logo: 'Partner Program', pt_home: 'Home',
-    pt_h1: 'One referral code,<br>commission on five language apps',
-    pt_lead: 'Japanese, Korean, English, Mandarin and Spanish: one code works for all of them. Free to join, get your links yourself, and earn only when a sale happens.',
+    pt_title: 'Partner Program — one referral code, commission on ten language apps', pt_logo: 'Partner Program', pt_home: 'Home',
+    pt_h1: 'One referral code,<br>commission on ten language apps',
+    pt_lead: 'Japanese, Korean, English, Mandarin, Spanish, Thai, German, French, Vietnamese and Italian: one code works for all of them. Free to join, get your links yourself, and earn only when a sale happens.',
     pt_cta: 'Join free and get your links →',
     pt_apps_h: 'Apps you can promote',
     pt_f1: '<b>One code for everything</b>, with a dedicated link for each app', pt_f2: 'People who come through your link get <b>10% off yearly and lifetime plans</b>',
@@ -98,9 +98,9 @@ KolI18n.add({
     pt_open_stats: 'Open my dashboard'
   },
   ja: {
-    pt_title: 'パートナープログラム — 1つの紹介コードで5つの語学アプリの報酬', pt_logo: 'パートナープログラム', pt_home: 'ホーム',
-    pt_h1: '1つの紹介コードで、<br>5つの語学アプリの報酬',
-    pt_lead: '日本語・韓国語・英語・中国語・スペイン語。1つのコードがすべてのアプリで使えます。参加は無料、リンクはご自身で取得でき、成約したときだけ報酬が発生します。',
+    pt_title: 'パートナープログラム — 1つの紹介コードで10の語学アプリの報酬', pt_logo: 'パートナープログラム', pt_home: 'ホーム',
+    pt_h1: '1つの紹介コードで、<br>10の語学アプリの報酬',
+    pt_lead: '日本語・韓国語・英語・中国語・スペイン語・タイ語・ドイツ語・フランス語・ベトナム語・イタリア語。1つのコードがすべてのアプリで使えます。参加は無料、リンクはご自身で取得でき、成約したときだけ報酬が発生します。',
     pt_cta: '無料で参加してリンクを取得 →',
     pt_apps_h: '紹介できるアプリ',
     pt_f1: '<b>1つのコードで全アプリ共通</b>。アプリごとに専用リンクがあります', pt_f2: 'あなたのリンクから来た方は<b>年額・買い切りプランが10%オフ</b>',
@@ -146,9 +146,9 @@ KolI18n.add({
     pt_open_stats: '成果ページを開く'
   },
   ko: {
-    pt_title: '파트너 프로그램 — 추천 코드 하나로 5개 어학 앱 수수료', pt_logo: '파트너 프로그램', pt_home: '홈',
-    pt_h1: '추천 코드 하나로,<br>5개 어학 앱 수수료',
-    pt_lead: '일본어, 한국어, 영어, 중국어, 스페인어. 코드 하나가 모든 앱에서 통합니다. 무료로 참여하고, 링크는 직접 받으며, 결제가 일어날 때만 수수료가 발생합니다.',
+    pt_title: '파트너 프로그램 — 추천 코드 하나로 10개 어학 앱 수수료', pt_logo: '파트너 프로그램', pt_home: '홈',
+    pt_h1: '추천 코드 하나로,<br>10개 어학 앱 수수료',
+    pt_lead: '일본어, 한국어, 영어, 중국어, 스페인어, 태국어, 독일어, 프랑스어, 베트남어, 이탈리아어. 코드 하나가 모든 앱에서 통합니다. 무료로 참여하고, 링크는 직접 받으며, 결제가 일어날 때만 수수료가 발생합니다.',
     pt_cta: '무료로 참여하고 링크 받기 →',
     pt_apps_h: '추천할 수 있는 앱',
     pt_f1: '<b>코드 하나로 모든 앱 공통</b>, 앱마다 전용 링크가 있습니다', pt_f2: '내 링크로 들어온 분은 <b>연간·평생 플랜 10% 할인</b>',
@@ -194,9 +194,9 @@ KolI18n.add({
     pt_open_stats: '내 성과 페이지 열기'
   },
   vi: {
-    pt_title: 'Chương trình đối tác — một mã giới thiệu, hoa hồng từ năm ứng dụng học ngoại ngữ', pt_logo: 'Chương trình đối tác', pt_home: 'Trang chủ',
-    pt_h1: 'Một mã giới thiệu,<br>hoa hồng từ năm ứng dụng ngoại ngữ',
-    pt_lead: 'Tiếng Nhật, tiếng Hàn, tiếng Anh, tiếng Trung và tiếng Tây Ban Nha: một mã dùng cho tất cả. Tham gia miễn phí, tự lấy liên kết, chỉ tính hoa hồng khi có đơn.',
+    pt_title: 'Chương trình đối tác — một mã giới thiệu, hoa hồng từ mười ứng dụng học ngoại ngữ', pt_logo: 'Chương trình đối tác', pt_home: 'Trang chủ',
+    pt_h1: 'Một mã giới thiệu,<br>hoa hồng từ mười ứng dụng ngoại ngữ',
+    pt_lead: 'Tiếng Nhật, tiếng Hàn, tiếng Anh, tiếng Trung, tiếng Tây Ban Nha, tiếng Thái, tiếng Đức, tiếng Pháp, tiếng Việt và tiếng Ý: một mã dùng cho tất cả. Tham gia miễn phí, tự lấy liên kết, chỉ tính hoa hồng khi có đơn.',
     pt_cta: 'Tham gia miễn phí và lấy liên kết →',
     pt_apps_h: 'Các ứng dụng bạn có thể giới thiệu',
     pt_f1: '<b>Một mã cho tất cả</b>, mỗi ứng dụng có liên kết riêng', pt_f2: 'Người vào từ liên kết của bạn được <b>giảm 10% gói năm và gói trọn đời</b>',
@@ -242,9 +242,9 @@ KolI18n.add({
     pt_open_stats: 'Mở trang kết quả'
   },
   id: {
-    pt_title: 'Program Mitra — satu kode referral, komisi dari lima aplikasi bahasa', pt_logo: 'Program Mitra', pt_home: 'Beranda',
-    pt_h1: 'Satu kode referral,<br>komisi dari lima aplikasi bahasa',
-    pt_lead: 'Jepang, Korea, Inggris, Mandarin, dan Spanyol: satu kode berlaku untuk semuanya. Gratis bergabung, ambil tautan sendiri, komisi dihitung hanya saat ada transaksi.',
+    pt_title: 'Program Mitra — satu kode referral, komisi dari sepuluh aplikasi bahasa', pt_logo: 'Program Mitra', pt_home: 'Beranda',
+    pt_h1: 'Satu kode referral,<br>komisi dari sepuluh aplikasi bahasa',
+    pt_lead: 'Jepang, Korea, Inggris, Mandarin, Spanyol, Thai, Jerman, Prancis, Vietnam, dan Italia: satu kode berlaku untuk semuanya. Gratis bergabung, ambil tautan sendiri, komisi dihitung hanya saat ada transaksi.',
     pt_cta: 'Gabung gratis dan ambil tautan →',
     pt_apps_h: 'Aplikasi yang bisa Anda promosikan',
     pt_f1: '<b>Satu kode untuk semua</b>, tiap aplikasi punya tautan sendiri', pt_f2: 'Orang yang datang lewat tautan Anda mendapat <b>diskon 10% paket tahunan dan seumur hidup</b>',
@@ -290,9 +290,9 @@ KolI18n.add({
     pt_open_stats: 'Buka halaman hasil'
   },
   th: {
-    pt_title: 'โปรแกรมพาร์ตเนอร์ — รหัสแนะนำเดียว รับค่าคอมมิชชันจากแอปภาษา 5 แอป', pt_logo: 'โปรแกรมพาร์ตเนอร์', pt_home: 'หน้าแรก',
-    pt_h1: 'รหัสแนะนำเดียว<br>รับค่าคอมมิชชันจากแอปภาษา 5 แอป',
-    pt_lead: 'ญี่ปุ่น เกาหลี อังกฤษ จีน และสเปน รหัสเดียวใช้ได้ทั้งหมด เข้าร่วมฟรี รับลิงก์ได้เอง และคิดค่าคอมมิชชันเมื่อมียอดขายเท่านั้น',
+    pt_title: 'โปรแกรมพาร์ตเนอร์ — รหัสแนะนำเดียว รับค่าคอมมิชชันจากแอปภาษา 10 แอป', pt_logo: 'โปรแกรมพาร์ตเนอร์', pt_home: 'หน้าแรก',
+    pt_h1: 'รหัสแนะนำเดียว<br>รับค่าคอมมิชชันจากแอปภาษา 10 แอป',
+    pt_lead: 'ญี่ปุ่น เกาหลี อังกฤษ จีน สเปน ไทย เยอรมัน ฝรั่งเศส เวียดนาม และอิตาลี รหัสเดียวใช้ได้ทั้งหมด เข้าร่วมฟรี รับลิงก์ได้เอง และคิดค่าคอมมิชชันเมื่อมียอดขายเท่านั้น',
     pt_cta: 'เข้าร่วมฟรีและรับลิงก์ →',
     pt_apps_h: 'แอปที่คุณแนะนำได้',
     pt_f1: '<b>รหัสเดียวใช้ได้ทุกแอป</b> แต่ละแอปมีลิงก์ของตัวเอง', pt_f2: 'คนที่เข้ามาจากลิงก์ของคุณได้ <b>ส่วนลด 10% แพ็กเกจรายปีและแบบซื้อขาด</b>',

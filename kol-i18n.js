@@ -42,7 +42,7 @@
       st_void: '已退費', st_paid: '已付款', st_locked: '可領', st_pending: '鎖定中',
       paid_on: '{d} 已匯款', pay_n: '{n} 筆分潤', pay_claw: '・已扣退款 {a}',
       pay_pre: '其中 {n} 筆（{a}）撥款時還在 30 天退款期內，已提前支付；之後若有用戶退款，會在下次撥款時扣除，不需要另外退回。',
-      l_stayjp: '日文', l_staykr: '韓文', l_staytw: '華語', l_pollytalk: '英文', l_stayth: '泰文', l_ajolito: '西班牙文', l_igelchen: '德文', l_coquelet: '法文', l_ruarua: '越南文',
+      l_stayjp: '日文', l_staykr: '韓文', l_staytw: '華語', l_pollytalk: '英文', l_stayth: '泰文', l_ajolito: '西班牙文', l_igelchen: '德文', l_coquelet: '法文', l_ruarua: '越南文', l_polpetto: '義大利文',
       c_yearly: '年費', c_lifetime: '買斷', c_left_on: '剩 {n} 天', c_left_soon: '還有 {n} 天', c_tz: '（台灣時間）',
       c_note: '活動價所有人都看得到；透過你的連結成交一樣計分潤。',
       pay_foreign: ''
@@ -81,7 +81,7 @@
       st_void: 'Refunded', st_paid: 'Paid out', st_locked: 'Available', st_pending: 'Pending',
       paid_on: 'Paid {d}', pay_n: '{n} orders', pay_claw: ' · {a} refund deducted',
       pay_pre: '{n} of these ({a}) were still inside the 30-day refund period and were paid early. If any of them is refunded later, it will be deducted from your next payout. You do not need to send anything back.',
-      l_stayjp: 'Japanese', l_staykr: 'Korean', l_staytw: 'Mandarin', l_pollytalk: 'English', l_stayth: 'Thai', l_ajolito: 'Spanish', l_igelchen: 'German', l_coquelet: 'French', l_ruarua: 'Vietnamese',
+      l_stayjp: 'Japanese', l_staykr: 'Korean', l_staytw: 'Mandarin', l_pollytalk: 'English', l_stayth: 'Thai', l_ajolito: 'Spanish', l_igelchen: 'German', l_coquelet: 'French', l_ruarua: 'Vietnamese', l_polpetto: 'Italian',
       c_yearly: 'Yearly', c_lifetime: 'Lifetime', c_left_on: '{n} days left', c_left_soon: 'starts in {n} days', c_tz: '(Taiwan time)',
       c_note: 'Everyone sees the sale price. Sales through your link still earn commission.',
       pay_foreign: 'The payout form is in Chinese for now. Partners outside Taiwan are paid by PayPal. If you need help, contact us and we will walk you through it.'
@@ -120,7 +120,7 @@
       st_void: '返金済み', st_paid: '支払い済み', st_locked: '受け取り可', st_pending: '確定待ち',
       paid_on: '{d} 支払い済み', pay_n: '{n} 件', pay_claw: '・返金分 {a} を差し引き済み',
       pay_pre: 'このうち {n} 件（{a}）は30日の返金期間中でしたが、先にお支払いしました。後で返金があった場合は次回のお支払いから差し引きます。返金の手続きは不要です。',
-      l_stayjp: '日本語', l_staykr: '韓国語', l_staytw: '中国語', l_pollytalk: '英語', l_stayth: 'タイ語', l_ajolito: 'スペイン語', l_igelchen: 'ドイツ語', l_coquelet: 'フランス語', l_ruarua: 'ベトナム語',
+      l_stayjp: '日本語', l_staykr: '韓国語', l_staytw: '中国語', l_pollytalk: '英語', l_stayth: 'タイ語', l_ajolito: 'スペイン語', l_igelchen: 'ドイツ語', l_coquelet: 'フランス語', l_ruarua: 'ベトナム語', l_polpetto: 'イタリア語',
       c_yearly: '年額', c_lifetime: '買い切り', c_left_on: '残り {n} 日', c_left_soon: 'あと {n} 日で開始', c_tz: '（台湾時間）',
       c_note: 'セール価格はどなたにも表示されます。あなたのリンク経由の成約には通常どおり報酬が付きます。',
       pay_foreign: '申請フォームは現在中国語のみです。台湾以外にお住まいの方には PayPal でお支払いします。ご不明な点はお問い合わせください。手順をご案内します。'
@@ -159,7 +159,7 @@
       st_void: '환불됨', st_paid: '지급 완료', st_locked: '수령 가능', st_pending: '확정 대기',
       paid_on: '{d} 지급 완료', pay_n: '{n}건', pay_claw: ' · 환불 {a} 차감',
       pay_pre: '이 중 {n}건({a})은 30일 환불 기간 중이었지만 먼저 지급했습니다. 이후 환불이 발생하면 다음 정산에서 차감하며, 따로 돌려주실 필요는 없습니다.',
-      l_stayjp: '일본어', l_staykr: '한국어', l_staytw: '중국어', l_pollytalk: '영어', l_stayth: '태국어', l_ajolito: '스페인어', l_igelchen: '독일어', l_coquelet: '프랑스어', l_ruarua: '베트남어',
+      l_stayjp: '일본어', l_staykr: '한국어', l_staytw: '중국어', l_pollytalk: '영어', l_stayth: '태국어', l_ajolito: '스페인어', l_igelchen: '독일어', l_coquelet: '프랑스어', l_ruarua: '베트남어', l_polpetto: '이탈리아어',
       c_yearly: '연간', c_lifetime: '평생', c_left_on: '{n}일 남음', c_left_soon: '{n}일 후 시작', c_tz: '(대만 시간)',
       c_note: '세일 가격은 누구에게나 표시됩니다. 내 링크를 통한 결제에는 평소처럼 수수료가 지급됩니다.',
       pay_foreign: '정산 신청서는 현재 중국어로만 제공됩니다. 대만 외 거주 파트너에게는 PayPal로 지급합니다. 도움이 필요하면 문의해 주세요. 절차를 안내해 드립니다.'
@@ -198,7 +198,7 @@
       st_void: 'Đã hoàn tiền', st_paid: 'Đã trả', st_locked: 'Có thể rút', st_pending: 'Chờ xác nhận',
       paid_on: 'Đã trả ngày {d}', pay_n: '{n} đơn', pay_claw: ' · đã trừ hoàn tiền {a}',
       pay_pre: 'Trong đó {n} đơn ({a}) vẫn còn trong 30 ngày hoàn tiền nhưng đã được trả trước. Nếu sau này có hoàn tiền, khoản đó sẽ được trừ vào lần thanh toán sau. Bạn không cần gửi lại.',
-      l_stayjp: 'Tiếng Nhật', l_staykr: 'Tiếng Hàn', l_staytw: 'Tiếng Trung', l_pollytalk: 'Tiếng Anh', l_stayth: 'Tiếng Thái', l_ajolito: 'Tiếng Tây Ban Nha', l_igelchen: 'Tiếng Đức', l_coquelet: 'Tiếng Pháp', l_ruarua: 'Tiếng Việt',
+      l_stayjp: 'Tiếng Nhật', l_staykr: 'Tiếng Hàn', l_staytw: 'Tiếng Trung', l_pollytalk: 'Tiếng Anh', l_stayth: 'Tiếng Thái', l_ajolito: 'Tiếng Tây Ban Nha', l_igelchen: 'Tiếng Đức', l_coquelet: 'Tiếng Pháp', l_ruarua: 'Tiếng Việt', l_polpetto: 'Tiếng Ý',
       c_yearly: 'Gói năm', c_lifetime: 'Trọn đời', c_left_on: 'còn {n} ngày', c_left_soon: 'bắt đầu sau {n} ngày', c_tz: '(giờ Đài Loan)',
       c_note: 'Mọi người đều thấy giá khuyến mãi. Đơn qua liên kết của bạn vẫn được tính hoa hồng.',
       pay_foreign: 'Biểu mẫu thanh toán hiện chỉ có tiếng Trung. Đối tác ngoài Đài Loan được trả qua PayPal. Nếu cần hỗ trợ, hãy liên hệ, chúng tôi sẽ hướng dẫn từng bước.'
@@ -237,7 +237,7 @@
       st_void: 'Dana dikembalikan', st_paid: 'Sudah dibayar', st_locked: 'Bisa ditarik', st_pending: 'Menunggu',
       paid_on: 'Dibayar {d}', pay_n: '{n} pesanan', pay_claw: ' · dipotong pengembalian {a}',
       pay_pre: '{n} di antaranya ({a}) masih dalam masa pengembalian dana 30 hari tetapi sudah dibayar lebih dulu. Jika nanti ada pengembalian dana, jumlahnya dipotong dari pencairan berikutnya. Anda tidak perlu mengirim balik.',
-      l_stayjp: 'Jepang', l_staykr: 'Korea', l_staytw: 'Mandarin', l_pollytalk: 'Inggris', l_stayth: 'Thai', l_ajolito: 'Spanyol', l_igelchen: 'Jerman', l_coquelet: 'Prancis', l_ruarua: 'Vietnam',
+      l_stayjp: 'Jepang', l_staykr: 'Korea', l_staytw: 'Mandarin', l_pollytalk: 'Inggris', l_stayth: 'Thai', l_ajolito: 'Spanyol', l_igelchen: 'Jerman', l_coquelet: 'Prancis', l_ruarua: 'Vietnam', l_polpetto: 'Italia',
       c_yearly: 'Tahunan', c_lifetime: 'Seumur hidup', c_left_on: 'sisa {n} hari', c_left_soon: 'mulai {n} hari lagi', c_tz: '(waktu Taiwan)',
       c_note: 'Semua orang melihat harga promo. Transaksi lewat tautan Anda tetap mendapat komisi.',
       pay_foreign: 'Formulir pencairan saat ini hanya dalam bahasa Mandarin. Mitra di luar Taiwan dibayar lewat PayPal. Jika butuh bantuan, hubungi kami dan kami akan memandu Anda.'
@@ -276,7 +276,7 @@
       st_void: 'คืนเงินแล้ว', st_paid: 'จ่ายแล้ว', st_locked: 'ถอนได้', st_pending: 'รอยืนยัน',
       paid_on: 'จ่ายแล้ว {d}', pay_n: '{n} รายการ', pay_claw: ' · หักเงินคืน {a}',
       pay_pre: 'ในจำนวนนี้ {n} รายการ ({a}) ยังอยู่ในช่วงคืนเงิน 30 วันแต่เราจ่ายให้ก่อน หากภายหลังมีการคืนเงิน จะหักจากการจ่ายครั้งถัดไป คุณไม่ต้องโอนคืน',
-      l_stayjp: 'ภาษาญี่ปุ่น', l_staykr: 'ภาษาเกาหลี', l_staytw: 'ภาษาจีน', l_pollytalk: 'ภาษาอังกฤษ', l_stayth: 'ภาษาไทย', l_ajolito: 'ภาษาสเปน', l_igelchen: 'ภาษาเยอรมัน', l_coquelet: 'ภาษาฝรั่งเศส', l_ruarua: 'ภาษาเวียดนาม',
+      l_stayjp: 'ภาษาญี่ปุ่น', l_staykr: 'ภาษาเกาหลี', l_staytw: 'ภาษาจีน', l_pollytalk: 'ภาษาอังกฤษ', l_stayth: 'ภาษาไทย', l_ajolito: 'ภาษาสเปน', l_igelchen: 'ภาษาเยอรมัน', l_coquelet: 'ภาษาฝรั่งเศส', l_ruarua: 'ภาษาเวียดนาม', l_polpetto: 'ภาษาอิตาลี',
       c_yearly: 'รายปี', c_lifetime: 'ซื้อขาด', c_left_on: 'เหลือ {n} วัน', c_left_soon: 'เริ่มในอีก {n} วัน', c_tz: '(เวลาไต้หวัน)',
       c_note: 'ทุกคนเห็นราคาโปรโมชัน ยอดขายผ่านลิงก์ของคุณยังได้ค่าคอมมิชชันตามปกติ',
       pay_foreign: 'แบบฟอร์มขอรับเงินตอนนี้มีเฉพาะภาษาจีน พาร์ตเนอร์นอกไต้หวันรับเงินผ่าน PayPal หากต้องการความช่วยเหลือ ติดต่อเราได้ เราจะแนะนำทีละขั้นตอน'

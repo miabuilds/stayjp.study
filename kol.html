@@ -114,7 +114,7 @@
 </div>
 <script src="campaign.js?v=kc1"></script>
 <script src="kol-campaign.js?v=1"></script>
-<script src="kol-i18n.js?v=2"></script>
+<script src="kol-i18n.js?v=3"></script>
 <script>
   const T = KolI18n.t, LANG = KolI18n.lang;
   document.documentElement.lang = LANG === 'zh-TW' ? 'zh-Hant' : LANG;
@@ -142,9 +142,9 @@
 
   // 2026-11-24 改版(Mia:各 App 要一清二楚):總覽 → 一個 App 一列(成交/本月/累計/連結) → 明細與領款。
   // 主力五個直接列,其餘(還沒有成交的)收在「其他 App」;有成交就自動浮上來。
-  const TEACH = {}; ['stayjp','staykr','staytw','pollytalk','stayth','ajolito','igelchen','coquelet','ruarua'].forEach(k => { TEACH[k] = T('l_' + k); });
-  const MAIN = ['stayjp', 'staykr', 'staytw', 'pollytalk', 'ajolito'];   // 2026-11-24 Mia:App 太多,先只列這四個;11/27 西班牙文 Ajolito 雙平台上架,加進主力。其他的有成交才會自動出現
-  const SITES = { staykr: ['StayKR', 'https://staykr.pages.dev'], staytw: ['StayTW', 'https://staytw.pages.dev'], pollytalk: ['BirdSpeak', 'https://birdspeak.app'], ajolito: ['Ajolito', 'https://ajolito.pages.dev'] };
+  const TEACH = {}; ['stayjp','staykr','staytw','pollytalk','stayth','ajolito','igelchen','coquelet','ruarua','polpetto'].forEach(k => { TEACH[k] = T('l_' + k); });
+  const MAIN = ['stayjp', 'staykr', 'staytw', 'pollytalk', 'ajolito', 'stayth', 'igelchen', 'coquelet', 'ruarua', 'polpetto'];   // 2026-12-18 Mia:所有 App 都要可以推廣(熟記本除外),全部直接列。   // 2026-11-24 Mia:App 太多,先只列這四個;11/27 西班牙文 Ajolito 雙平台上架,加進主力。其他的有成交才會自動出現
+  const SITES = { staykr: ['StayKR', 'https://staykr.pages.dev'], staytw: ['StayTW', 'https://staytw.pages.dev'], pollytalk: ['BirdSpeak', 'https://birdspeak.app'], ajolito: ['Ajolito', 'https://ajolito.pages.dev'], stayth: ['StayTH', 'https://stayth.pages.dev'], igelchen: ['Igelchen', 'https://igelchen.pages.dev'], coquelet: ['Coquelet', 'https://coquelet.pages.dev'], ruarua: ['StayVN', 'https://stayvn.pages.dev'], polpetto: ['Polpetto', 'https://polpetto.pages.dev'] };
   let HQD = null;
   // StayJP 的分潤明細裡也含其他 App 併進來的(plan=App 名,origin:hq)。分開算,不然 StayJP 那列和各 App 那列會重複。
   const OTHER_NAMES = ['StayKR', 'StayTW', 'BirdSpeak', 'PollyTalk', 'StayTH', 'Ajolito', 'Igelchen', 'Coquelet', 'StayVN', 'Ruarua', '熟記本'];
@@ -192,7 +192,7 @@
     APPS = [{ key: 'stayjp', name: 'StayJP', link: jpHq.link || ('https://stayjp.study/?ref=' + encodeURIComponent(d.code)),
       rate: d.commission_pct != null ? d.commission_pct : jpHq.rate_pct, orders: jpRows.filter(r => r.plan !== 'adjustment').length,
       month: amt(jpRows.filter(inMonth)), total: amt(jpRows), clicks: Number(d.clicks) || 0, signups: Number(d.total) || 0 }]
-      .concat(hq ? hq.products.filter(p => p.key !== 'stayjp').map(p => ({ key: p.key, name: p.name, link: p.link, rate: p.rate_pct,
+      .concat(hq ? hq.products.filter(p => p.key !== 'stayjp' && p.key !== 'shuji').map(p => ({ key: p.key, name: p.name, link: p.link, rate: p.rate_pct,
         orders: p.orders || 0, month: p.commission_month || 0, total: p.commission || 0,
         clicks: p.clicks != null ? Number(p.clicks) || 0 : null, signups: p.signups != null ? Number(p.signups) || 0 : null }))
         : Object.keys(SITES).map(k => ({ key: k, name: SITES[k][0], link: SITES[k][1] + '/?ref=' + encodeURIComponent(d.code), rate: d.commission_pct, orders: 0, month: 0, total: 0, clicks: null, signups: null })));
