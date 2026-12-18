@@ -1,0 +1,28 @@
+/* silk.css — 全站手感的共用規則(2026-12-18 Mia:「全部的頁面都不夠絲滑,像新的通知動畫就很絲滑」)。
+   動作語言跟 intro-sheet.js 同一套:只動 transform / opacity;進場 cubic-bezier(.32,.72,0,1)、內容 cubic-bezier(.22,1,.36,1)。
+   這支只放「一條規則管全站」的東西;各畫面自己的動畫留在各自的檔案。 */
+
+/* ① 點下去不要閃一塊灰(WebView 預設的 tap highlight),長按按鈕不跳系統選單 */
+html{-webkit-tap-highlight-color:transparent}
+button,[role=button],.more-item{-webkit-touch-callout:none}
+
+/* ② 按下去馬上有反應:站上有一條全域的 .2s 顏色漸變,快點一下幾乎看不到按下的樣子 → 按住的那一刻不漸變 */
+button:active,a:active,[role=button]:active{transition-duration:0s!important}
+/* 原本完全沒有按下樣式的幾種列 */
+.hg-it:active,.hg-explore:active,.hg-streak:active,.hg-after:active,.hg-lv button:active,.pf-login:active{opacity:.6}
+
+/* ③ 整頁蓋上來的畫面(我的單字本、用聽的背、五十音、入門課)原本是瞬間出現 → 從下面滑上來 */
+@keyframes silkPageUp{from{transform:translate3d(0,100%,0)}to{transform:none}}
+.mv-mask,.vl-mask,#kanaMask,.ess-mask{animation:silkPageUp .5s cubic-bezier(.32,.72,0,1)}
+
+/* ④ 頁面之間換頁(主程式 ⇄ 跟讀、打字、會話…):支援的瀏覽器用淡入淡出接起來,不支援的當沒這段 */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:silkOut .22s ease both}
+::view-transition-new(root){animation:silkIn .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes silkOut{to{opacity:0}}
+@keyframes silkIn{from{opacity:0}}
+
+@media(prefers-reduced-motion:reduce){
+  .mv-mask,.vl-mask,#kanaMask,.ess-mask{animation:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
