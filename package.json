@@ -13,6 +13,7 @@
     "tts:google:qa": "node scripts/tts/qa-google.mjs --voice all",
     "tts:google:upload": "sh scripts/tts/upload-google-r2-fast.sh leda 4 && sh scripts/tts/upload-google-r2-fast.sh charon 4 && node scripts/tts/gen-g-miss.mjs",
     "tts:google:miss": "node scripts/tts/gen-g-miss.mjs",
+    "tts:shipcheck": "node scripts/tts/ship-check.mjs",
     "tts": "node scripts/tts/collect.mjs && node scripts/tts/generate.mjs",
     "usage:generate": "node scripts/usage/generate.mjs"
   },

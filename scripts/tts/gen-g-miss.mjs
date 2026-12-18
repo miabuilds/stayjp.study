@@ -13,7 +13,15 @@ const gdir = process.env.TTS_G_DIR || path.resolve(root, '../stay-jp-audio/tts-g
 const win = {}; new Function('window', fs.readFileSync(path.join(root, 'audio/tts/manifest.js'), 'utf8'))(win);
 const hashes = [...new Set(Object.values(win.__TTS))].sort();
 const voices = ['leda', 'charon'];
-const have = voices.map(v => new Set(fs.readdirSync(path.join(gdir, v)).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4))));
+// 「有檔」= 本機有檔而且已經傳上 R2(上傳紀錄 scripts/out/tts-g/<聲音>/uploaded.txt)。
+// 2026-12-18:只看本機的話,補錄到一半(產了還沒上傳)跑這支會把那些句子從缺檔表拿掉 → 線上 404 沒聲音。沒有上傳紀錄時才退回只看本機。
+const have = voices.map(v => {
+  const local = new Set(fs.readdirSync(path.join(gdir, v)).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)));
+  const log = path.join(root, 'scripts/out/tts-g', v, 'uploaded.txt');
+  if (!fs.existsSync(log)) return local;
+  const up = new Set(fs.readFileSync(log, 'utf8').split('\n').map(x => x.trim().replace(/\.mp3$/, '')).filter(Boolean));
+  return new Set([...local].filter(h => up.has(h)));
+});
 const miss = hashes.filter(h => !have.every(s => s.has(h)));
 const cfgPath = path.join(root, 'tts-config.js');
 const cfg = fs.readFileSync(cfgPath, 'utf8');
