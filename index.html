@@ -4,15 +4,12 @@
 <script src="campaign.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 首頁改版預覽(未上線):不給搜尋引擎收。定案搬進 index.html 時把這行拿掉。 -->
 <link rel="canonical" href="https://stayjp.study/">
 <title>日本再留計劃 — JLPT N5~N1 備考工具｜單字・文法・模考，可以免費開始</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WP4D34LE3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-2WP4D34LE3',{'app_platform':(window.STAYJP_NATIVE&&window.STAYJP_NATIVE.isNativeApp)?'app':'web'});</script>
-<!-- 已在原生 App 裡 → 標記 html.stayjp-native,隱藏「下載 App」按鈕(早期執行、免閃爍)
-     ⚠️ 下面這行 inline script 只在「當下」讀一次 STAYJP_NATIVE,iOS 可靠、Android 不可靠:
-        Android 的 injectedJavaScriptBeforeContentLoaded 是在 onPageStarted 才 evaluate,
-        會跟這行搶跑 → 讀到 undefined → class 沒加上 → App 裡照樣出現「下載 iOS App」。
-        真正的保險在 native-ui.js(會持續重試到偵測成功);這行留著是為了 iOS 上不閃爍。 -->
+<!-- 與 index.html 相同:原生 App 內標記 html.stayjp-native、隱藏下載鈕(native-ui.js 會持續重試到偵測成功) -->
 <script src="native-ui.js"></script>
 <script src="icons.js"></script>
 <script>try{if(window.STAYJP_NATIVE&&window.STAYJP_NATIVE.isNativeApp)document.documentElement.classList.add('stayjp-native')}catch(e){}</script>
@@ -68,37 +65,48 @@
 </script>
 <style>
 /* ======================================================
-   日本再留計劃 — Landing Page
+   StayJP — Landing(2026-12-18 改版:第一屏放 App 畫面、三種學法、下半部少字)
+   主題變數、表頭、頁尾沿用 index.html;其餘是新版區塊。
+   動效照 intro-sheet.js:面 cubic-bezier(.32,.72,0,1)、內容 cubic-bezier(.22,1,.36,1),
+   只動 transform / opacity,按下縮 .97,尊重「減少動態效果」。不用 View Transitions。
    ====================================================== */
 
-/* == Theme · 和紙 + 朱印 == */
+/* == Theme · 和紙 + 朱印(同 index.html) == */
 :root {
-  --bg: #FAF8F3;       /* 和紙 */
+  --bg: #FAF8F3;
   --bg2: #FFFFFF;
   --bg3: #F2EEE5;
   --hd: #FAF8F3;
-  --tx: #1C1C1E;       /* 墨 */
+  --tx: #1C1C1E;
   --tx2: #6A6A6A;
   --tx-s: #A9A9A9;
   --tx3: #A9A9A9;
-  --ac: #B8362A;       /* 朱印 */
+  --ac: #B8362A;
   --ac-soft: rgba(184,54,42,.08);
-  --ac2: #2F5D7A;      /* 藍墨 */
-  --bd: #E5DECF;       /* 米色細線 */
+  --ac2: #2F5D7A;
+  --bd: #E5DECF;
   --line: #DDD5C0;
   --sh: 0 1px 3px rgba(0,0,0,.03);
   --sh2: 0 2px 8px rgba(0,0,0,.04);
   --r: 10px;
-  --hh: 56px;
+  --hh: 60px;
   --ease: cubic-bezier(.25,.1,.25,1);
   --serif: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", "游明朝", "Songti TC", serif;
+  /* 新版加的 */
+  --e-surf: cubic-bezier(.32,.72,0,1);
+  --e-cont: cubic-bezier(.22,1,.36,1);
+  --frame: #1C1C1E;                       /* 手機外框 */
+  --on-ac: #FFFFFF;                       /* 朱色按鈕上的字 */
+  --lift: 0 18px 40px -18px rgba(60,40,20,.34), 0 2px 6px rgba(60,40,20,.06);
+  --cta-sh: 0 12px 24px -12px rgba(184,54,42,.6);
+  --pad: 20px;
 }
 [data-theme="dark"] {
-  --bg: #121113;       /* 夜墨 */
+  --bg: #121113;
   --bg2: #1B1A1C;
   --bg3: #1F1E20;
   --hd: #121113;
-  --tx: #EDE8DE;       /* 月白 */
+  --tx: #EDE8DE;
   --tx2: #8F8A7E;
   --tx-s: #5D5A53;
   --tx3: #5D5A53;
@@ -109,16 +117,18 @@
   --line: #2C2A27;
   --sh: none;
   --sh2: none;
+  --frame: #3B3936;
+  --on-ac: #1A1210;
+  --lift: 0 18px 40px -18px rgba(0,0,0,.7);
+  --cta-sh: 0 12px 24px -14px rgba(228,113,95,.5);
 }
 
-/* == Reset & Transitions == */
+/* == Reset == */
 *{margin:0;padding:0;box-sizing:border-box;
   transition: color .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease), opacity .2s var(--ease);
 }
 html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-html, body { overflow-x: hidden; }  /* 安全網：任何來源的水平溢出都不讓 body 被撐開（避免手機橫向捲軸→文字擠成超窄欄→大空白） */
+html, body { overflow-x: hidden; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "PingFang TC", system-ui, sans-serif;
   background: var(--bg); color: var(--tx);
@@ -126,14 +136,17 @@ body {
   letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-
 a { color: var(--ac2); text-decoration: none; }
 a:hover { text-decoration: underline; }
+img { max-width: 100%; }
+button { font-family: inherit; }
 
-/* == Header == */
+/* == Header(同 index.html,按鈕點擊範圍補到 44px) == */
 .hd {
   position: fixed; top: 0; left: 0; right: 0;
+  background: var(--bg);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   z-index: 100;
   border-bottom: 1px solid var(--line);
@@ -145,535 +158,418 @@ a:hover { text-decoration: underline; }
   display: flex; align-items: center;
   padding: 0 32px; height: var(--hh); gap: 12px;
 }
-.hd h1 {
-  color: var(--tx); font-size: 15px; font-weight: 700;
-  white-space: nowrap; letter-spacing: .02em;
-  font-family: var(--serif);
-}
+.hd-brand { color: var(--tx); display: inline-flex; align-items: center; gap: 9px; min-height: 44px; min-width: 0; text-decoration: none; }
+.hd-brand:hover { text-decoration: none; }
+.hd-brand:active { opacity: .6; }
+.hd-brand img { width: 34px; height: 34px; border-radius: 9px; display: block; flex: none; }
+.hd-name { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.hd-name b { font-family: var(--serif); font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: .03em; white-space: nowrap; color: var(--tx); }
+.hd-name small { font-size: 9.5px; font-weight: 700; line-height: 1.3; letter-spacing: .2em; color: var(--ac); white-space: nowrap; }
 .hd-links { display: flex; gap: 6px; margin-left: auto; align-items: center; }
 .hd-links a {
   color: var(--tx2); text-decoration: none; font-size: 13px;
-  padding: 5px 0; font-weight: 500; letter-spacing: .02em;
+  padding: 11px 0; font-weight: 500; letter-spacing: .02em;
   transition: color .2s var(--ease); white-space: nowrap;
   background: transparent; position: relative;
 }
+.hd-links > a { margin: 0 5px; }
 .hd-links a::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  content: ''; position: absolute; left: 0; right: 0; bottom: 8px;
   height: 1px; background: var(--ac); transform: scaleX(0);
   transform-origin: right; transition: transform .3s var(--ease);
 }
 .hd-links a:hover { color: var(--tx); text-decoration: none; }
 .hd-links a:hover::after { transform: scaleX(1); transform-origin: left; }
-
-/* 手機漢堡選單 — 桌面隱藏,≤600px 才出現(取代被收起的文字導覽) */
-.hd-burger { display: inline-flex; background: none; border: 0; cursor: pointer; color: var(--tx2); padding: 6px; border-radius: 10px; align-items: center; justify-content: center; flex-shrink: 0; }
+.hd-burger { display: inline-flex; background: none; border: 0; cursor: pointer; color: var(--tx2); width: 44px; height: 44px; margin-left: -10px; border-radius: 12px; align-items: center; justify-content: center; flex-shrink: 0; }
 .hd-burger:hover { color: var(--ac); }
+.hd-burger:active { opacity: .5; }
 .hd-burger svg { width: 22px; height: 22px; }
 .hd-burger-wrap { position: relative; display: none; }
-.hd-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 180px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.22); z-index: 300; display: none; }
-.hd-menu.show { display: block; }
-.hd-menu a { display: block; padding: 10px 14px; font-size: 14px; color: var(--tx); text-decoration: none; border-radius: 8px; white-space: nowrap; }
+.hd-menu { position: absolute; top: calc(100% + 8px); left: 0; min-width: 180px; max-height: 70vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.22); z-index: 300; display: none; }
+.hd-menu.show { display: block; animation: menuIn .28s var(--e-cont) both; transform-origin: top left; }
+@keyframes menuIn { from { opacity: 0; transform: translate3d(0,-6px,0) scale(.98); } to { opacity: 1; transform: none; } }
+.hd-menu a { display: block; padding: 11px 14px; font-size: 14px; color: var(--tx); text-decoration: none; border-radius: 8px; white-space: nowrap; }
+.hd-menu a::after { display: none; }
+.hd-menu-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 11px 14px; margin-top: 4px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--tx2); font-size: 14px; text-align: left; cursor: pointer; white-space: nowrap; }
+.hd-menu-btn:active { opacity: .5; }
 .hd-menu a:hover { background: var(--bg3); text-decoration: none; }
 .hd-more-wrap { position: relative; display: inline-flex; align-items: center; }
-.hd-more-btn { display: inline-flex; align-items: center; gap: 2px; background: none; border: 0; cursor: pointer; color: var(--tx2); font-size: 14px; font-family: inherit; padding: 6px 4px; border-radius: 8px; }
+.hd-more-btn { display: inline-flex; align-items: center; gap: 2px; background: none; border: 0; cursor: pointer; color: var(--tx2); font-size: 14px; font-family: inherit; padding: 6px 4px; min-height: 44px; border-radius: 8px; }
 .hd-more-btn:hover { color: var(--tx); }
-.hd-more-menu { left: auto; right: 0; }
-
-/* Theme toggle */
+.hd-more-menu { left: auto; right: 0; transform-origin: top right; }
+/* 登入鈕(auth-header.js 共用樣式)外觀不動,點擊範圍往外擴到 44px */
+.hd .ahx-btn { position: relative; }
+.hd .ahx-btn::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: 44px; transform: translateY(-50%); }
 .theme-btn {
   background: none; border: none; cursor: pointer;
-  color: var(--tx3); padding: 6px;
-  border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  transition: color .2s var(--ease), background .2s var(--ease);
+  color: var(--tx3); width: 44px; height: 44px;
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
 .theme-btn:hover { color: var(--tx); background: var(--bg3); }
+.theme-btn:active { opacity: .5; }
 .theme-btn svg { width: 18px; height: 18px; }
-
-/* Language toggle */
 .lang-btn {
   background: var(--bg3); border: 1px solid var(--bd); cursor: pointer;
   color: var(--tx2); padding: 2px 8px; font-size: 11px; font-weight: 600;
   border-radius: 8px; font-family: inherit; white-space: nowrap;
-  transition: color .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease);
 }
 .lang-btn:hover { color: var(--ac); border-color: var(--ac); }
-select.lang-btn { -webkit-appearance: none; appearance: none; padding-right: 8px; max-width: 110px; }
+/* 看起來 30px 高、實際點擊範圍 44px:上下各 7px 透明邊框,底色只畫到 padding */
+select.lang-btn { -webkit-appearance: none; appearance: none; padding: 0 10px; height: 44px; max-width: 110px; font-size: 12px; text-align: center; text-align-last: center; border: solid transparent; border-width: 7px 0; background-clip: padding-box; border-radius: 16px; }
 select.lang-btn option { color: var(--tx); background: var(--bg); }
 
-/* == Hero · 日系排版 == */
-.hero {
-  padding: calc(var(--hh) + 52px) 32px 96px;
-  position: relative; overflow: hidden;
+/* == 共用 == */
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 var(--pad); }
+.sec { padding: 44px 0 0; }
+.sec-h {
+  font-size: 23px; font-weight: 800; line-height: 1.35; letter-spacing: .005em;
+  color: var(--tx); overflow-wrap: anywhere;
 }
-.hero-inner { max-width: 1100px; margin: 0 auto; }
+.sec-h em { font-style: normal; color: var(--ac); }
+.sec-sub { margin-top: 6px; font-size: 14px; color: var(--tx2); line-height: 1.6; }
+.sec-body { margin-top: 18px; }
+
+/* 主按鈕 */
+.btn-main {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 56px; padding: 10px 22px;
+  background: var(--ac); color: var(--on-ac);
+  border-radius: 28px; border: 0; cursor: pointer;
+  font-size: 17px; font-weight: 800; letter-spacing: .04em; line-height: 1.3;
+  text-decoration: none; text-align: center;
+  box-shadow: var(--cta-sh);
+  transition: transform .18s var(--e-cont), opacity .18s ease, background .2s var(--ease);
+  -webkit-user-select: none; user-select: none;
+}
+.btn-main:hover { text-decoration: none; color: var(--on-ac); }
+.btn-main:active { transform: scale(.97); opacity: .92; }
+.btn-main svg { width: 18px; height: 18px; flex: none; transition: transform .3s var(--e-cont); }
+.btn-main:hover svg { transform: translate3d(3px,0,0); }
+.btn-line {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 8px 24px;
+  border: 1.5px solid var(--tx); border-radius: 24px;
+  color: var(--tx); font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: transform .18s var(--e-cont), opacity .18s ease, background .2s var(--ease), color .2s var(--ease);
+}
+.btn-line:hover { text-decoration: none; background: var(--tx); color: var(--bg); }
+.btn-line:active { transform: scale(.97); opacity: .85; }
+.btn-line svg { width: 16px; height: 16px; }
+
+/* 商店徽章:網頁一律兩顆都顯示(同 index.html 的作法,權重要高過 native-ui 的裝置規則);App 內由 native-ui 全藏 */
+.dl-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.dl-row .store-badge { padding: 0; border: 0; background: none; line-height: 0; border-radius: 9px; min-height: 44px; align-items: center; transition: transform .18s var(--e-cont), opacity .18s ease; }
+.dl-row .store-badge:active { transform: scale(.965); opacity: .85; }
+.dl-row .store-badge img { height: 46px; width: auto; display: block; }
+html:not(.stayjp-native) .dl-row .app-ios,
+html:not(.stayjp-native) .dl-row .app-android { display: inline-flex !important; }
+html.stayjp-native .dl-row { display: none; }
+
+/* 橫向滑動列:scroll-snap + 慣性,捲軸藏起來;左右出血到螢幕邊,但不會撐寬頁面 */
+.hrow {
+  display: flex; gap: 14px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-padding: 0 var(--pad);
+  margin: 0 calc(var(--pad) * -1);
+  padding: 8px var(--pad) 22px;
+  scrollbar-width: none;
+}
+.hrow::-webkit-scrollbar { display: none; }
+.hrow > * { scroll-snap-align: start; flex: 0 0 auto; }
+.hrow::after { content: ''; flex: 0 0 1px; }            /* 讓最後一張右邊也留得到邊 */
+.dots { display: flex; justify-content: center; gap: 6px; margin-top: -8px; }
+.dots i { display: block; width: 6px; height: 6px; border-radius: 3px; background: var(--bd); transition: width .38s var(--e-cont), background .3s ease; }
+.dots i.on { width: 20px; background: var(--ac); }
+
+/* == Hero == */
+.hero { padding: calc(var(--hh) + 18px) 0 0; }
+.hero-grid { display: block; }
 .hero-rank {
-  display: flex; width: fit-content; align-items: center; gap: 6px; margin: 0 0 16px;
-  font-size: 12.5px; font-weight: 700; color: var(--tx2);
-  border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 99px; padding: 4px 12px;
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  font-size: 12.5px; font-weight: 700; color: var(--tx2); line-height: 1.5;
+  border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px;
+  background: var(--bg2);
 }
-.hero-rank b { color: var(--ac); }
-.hero-eyebrow {
-  font-size: 11px; letter-spacing: .28em; color: var(--ac);
-  font-weight: 700; margin-bottom: 18px;
-  display: inline-flex; align-items: center; gap: 12px;
-}
-.hero-eyebrow::before {
-  content: ''; width: 28px; height: 1px; background: var(--ac);
-}
-.hero-kana {
-  font-family: var(--serif);
-  font-size: clamp(28px, 3.6vw, 42px);
-  font-weight: 400; color: var(--tx2);
-  letter-spacing: .08em; line-height: 1.2;
-  margin-bottom: 10px;
-}
+.hero-rank b { color: var(--ac); white-space: nowrap; }
 .hero-title {
-  font-family: var(--serif);
-  font-size: clamp(44px, 6.2vw, 72px);
-  font-weight: 700; line-height: 1.12; letter-spacing: -.01em;
-  color: var(--tx); margin-bottom: 22px;
-  max-width: 820px;
+  margin-top: 14px;
+  font-size: clamp(25px, 7.9vw, 34px);
+  font-weight: 900; line-height: 1.28; letter-spacing: -.005em;
+  color: var(--tx); overflow-wrap: anywhere;
 }
-.hero-title em {
-  font-style: normal; color: var(--ac);
-  position: relative; display: inline-block;
+.hero-title em { font-style: normal; color: var(--ac); display: inline-block; }
+.hero-desc { margin-top: 10px; font-size: 15px; color: var(--tx2); line-height: 1.65; }
+.chips { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 6px; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0;
+  background: none; border: 0; cursor: pointer; color: var(--ac);
 }
-.hero-title em::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -6px;
-  height: 2px; background: var(--ac); transform: scaleX(0);
-  transform-origin: left; animation: underlineIn 1s .3s var(--ease) forwards;
+.chip span {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 4px 13px; border-radius: 17px;
+  background: var(--ac-soft); border: 1px solid transparent;
+  font-size: 13.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+  transition: transform .18s var(--e-cont), background .25s ease, color .25s ease, border-color .25s ease;
 }
-@keyframes underlineIn { to { transform: scaleX(1); } }
-.hero-desc {
-  max-width: 560px; font-size: 16px;
-  color: var(--tx2); line-height: 1.8; margin-bottom: 26px;
+.chip:active span { transform: scale(.965); }
+.chip.on span { background: var(--ac); color: var(--on-ac); }
+.hero-phones { margin-top: 6px; }
+.phone { width: min(54vw, 212px); }
+.phone-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: inherit; color: inherit; }
+.ph {
+  display: block; position: relative; padding: 6px; border-radius: 30px;
+  background: var(--frame); box-shadow: var(--lift);
+  transition: transform .3s var(--e-cont);
 }
-.hero-desc strong { color: var(--tx); font-weight: 600; }
-.hero-cta-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-.cta-dl { display: inline-flex; align-items: center; gap: 20px; }
-.hero-dl { display: none; }   /* 桌機隱藏(桌機用 CTA 列的 badge);手機才顯示在浣熊下方 */
-/* 網頁版一律顯示兩顆下載鈕(不分裝置,避免 Mac/桌機被 native-ui 誤判成單一商店);
-   specificity 高於 native-ui 的 html.stayjp-dev-* 規則。只有真正在原生 App 內(stayjp-native)才隱藏。
-   容器層級(.cta-dl / .hero-dl)仍各自控制桌機/手機顯示哪一組,display:none 容器勝過子層 inline-flex。 */
-html:not(.stayjp-native) .cta-dl .app-ios,
-html:not(.stayjp-native) .cta-dl .app-android,
-html:not(.stayjp-native) .hero-dl .app-ios,
-html:not(.stayjp-native) .hero-dl .app-android { display: inline-flex !important; }
-.hero-cta {
-  display: inline-flex; align-items: center; gap: 10px;
-  background: var(--tx); color: var(--bg);
-  padding: 16px 32px; border-radius: 100px;
-  font-size: 15px; font-weight: 600; letter-spacing: .02em;
-  text-decoration: none; position: relative;
-  transition: transform .2s var(--ease), background .2s var(--ease);
-}
-.store-badge { padding: 0; border: 0; background: none; box-shadow: none; line-height: 0; border-radius: 8px; transition: transform .2s var(--ease); }
-.store-badge:hover { transform: translateY(-1px); }
-.store-badge img { height: 46px; display: block; }
-.hero-cta:hover {
-  background: var(--ac); color: #fff; text-decoration: none;
-  transform: translateY(-1px);
-}
-.hero-cta svg { transition: transform .2s var(--ease); }
-.hero-cta:hover svg { transform: translateX(3px); }
-/* App 下載鈕:黑底 Apple 識別,但加白邊+陰影,深色背景上也清楚看得到、明顯是個按鈕 */
-.hero-cta.app {
-  background: #000; color: #fff; gap: 8px;
-  border: 1.5px solid rgba(255,255,255,.55);
-  box-shadow: 0 8px 24px rgba(0,0,0,.32);
-}
-.hero-cta.app:hover { background: #000; color: #fff; border-color: #fff; transform: translateY(-1px); }
-.hero-cta.app:hover svg { transform: none; }
-.hero-sub {
-  font-size: 12px; color: var(--tx-s);
-  letter-spacing: .15em; text-transform: uppercase;
-}
-
-/* JLPT 倒數 pill — 考試有死線,把急迫感放在 CTA 正上方 */
+.phone-btn:active .ph { transform: scale(.975); }
+.ph-screen { display: block; position: relative; overflow: hidden; border-radius: 24px; background: var(--bg3); padding-top: 202%; }
+.ph-screen img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.phone figcaption { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--tx2); text-align: center; line-height: 1.5; }
+.hero-act { margin-top: 16px; }
+.hero-act .dl-row { margin-top: 14px; }
+.hero-note { margin-top: 8px; font-size: 12.5px; color: var(--tx3); text-align: center; line-height: 1.6; }
+.hero-trust { margin-top: 12px; font-size: 13px; color: var(--tx2); text-align: center; line-height: 1.7; }
+.hero-trust a { color: var(--ac); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; display: inline-block; padding: 12px 0; margin: -12px 0; }
+.hero-count-wrap { text-align: center; }
 .hero-count {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%;
   background: var(--ac-soft); color: var(--ac);
-  font-size: 13px; font-weight: 700; letter-spacing: .04em;
-  padding: 6px 14px; border-radius: 999px; margin-bottom: 24px;
+  font-size: 13px; font-weight: 700; letter-spacing: .02em; line-height: 1.5;
+  padding: 7px 14px; border-radius: 18px; margin-top: 14px; text-align: left;
 }
 
-/* == FAQ == */
-.faq { max-width: 780px; }
-.faq details { border-bottom: 1px solid var(--line); }
-.faq summary {
-  cursor: pointer; font-size: 16px; font-weight: 600; color: var(--tx);
-  padding: 18px 4px; list-style: none;
-  display: flex; justify-content: space-between; align-items: center; gap: 12px;
-}
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: '+'; color: var(--ac); font-size: 22px; font-weight: 400; flex-shrink: 0; }
-.faq details[open] summary::after { content: '−'; }
-.faq .faq-a { font-size: 15px; color: var(--tx2); line-height: 1.9; padding: 0 4px 20px; }
+/* 第一屏進場:一個接一個浮上來(只動 transform / opacity;動畫沒跑也看得到內容) */
+@keyframes upIn { from { opacity: 0; transform: translate3d(0,14px,0); } to { opacity: 1; transform: none; } }
+@keyframes sideIn { from { opacity: 0; transform: translate3d(34px,0,0) scale(.97); } to { opacity: 1; transform: none; } }
+.hi { animation: upIn .7s var(--e-cont) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.phone { animation: sideIn .9s var(--e-surf) both; animation-delay: calc(260ms + var(--i, 0) * 90ms); }
 
-/* 吉祥物：右側站姿，桌機顯示在 hero 文字旁 */
-.hero { display: flex; align-items: center; gap: 60px; }
-.hero-inner { flex: 1; }
-.hero-mascot {
-  flex-shrink: 0; width: clamp(280px, 32vw, 460px);
-  position: relative; z-index: 1;
-}
-.hero-mascot img { width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 32px rgba(0,0,0,.08)); }
-@media (max-width: 900px) {
-  .hero { flex-direction: column; gap: 0; padding-top: calc(var(--hh) + 32px); }
-  .hero-mascot { width: 44vw; max-width: 190px; margin: 0 auto 8px; order: -1; }
-  .hero-dl { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; order: -1; margin: 10px auto 22px; }
-  .cta-dl { display: none; }   /* 手機:下載鈕已移到浣熊下方,避免重複(container 隱藏勝過 native-ui 的 !important) */
-}
+/* 往下捲才出現的區塊:有 JS 才先藏,捲到再浮上來 */
+html.js-rv .rv { opacity: 0; transform: translate3d(0,16px,0); }
+html.js-rv .rv.in { opacity: 1; transform: none; transition: opacity .6s ease, transform .75s var(--e-cont); transition-delay: calc(var(--i, 0) * 70ms); }
 
-/* 舊的和式漢字裝飾保留但不再使用 */
-.hero-deco {
-  display: none;
-  position: absolute; right: 5%; bottom: 12%;
-  font-family: var(--serif); font-size: 160px;
-  color: var(--ac-soft); font-weight: 400;
-  pointer-events: none; line-height: 1;
-  writing-mode: vertical-rl; letter-spacing: .1em;
-  user-select: none;
-}
-@media (max-width: 900px) { .hero-deco { display: none; } }
+/* == 口碑 == */
+.voices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.voice { background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.voice.big { grid-column: 1 / -1; padding: 20px 18px; }
+.voice-q { font-size: 14.5px; line-height: 1.7; color: var(--tx); overflow-wrap: anywhere; }
+.voice.big .voice-q { font-size: 18px; font-weight: 700; line-height: 1.6; }
+.voice-meta { display: flex; align-items: center; gap: 9px; margin-top: auto; }
+.voice-av { width: 32px; height: 32px; border-radius: 50%; background: var(--ac-soft); color: var(--ac); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.voice-who { font-size: 11.5px; color: var(--tx2); line-height: 1.4; min-width: 0; }
+.voice-who strong { display: block; color: var(--tx); font-size: 12.5px; font-weight: 600; }
+.voice-note { margin-top: 12px; font-size: 11.5px; color: var(--tx3); line-height: 1.6; }
 
-/* == Marquee · JLPT 跑馬燈 == */
-.marquee {
-  padding: 28px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  overflow: hidden;
-  background: var(--bg);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+/* == 三種學法(手機左右滑、桌機四欄) == */
+.fcard {
+  width: min(78vw, 300px);
+  display: flex; flex-direction: column;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+  color: inherit; text-decoration: none;
+  transition: transform .25s var(--e-cont), border-color .2s var(--ease);
 }
-.marquee-track {
-  display: flex; gap: 48px; width: max-content;
-  animation: marquee 32s linear infinite;
-}
-.marquee-track:hover { animation-play-state: paused; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-.marquee span {
-  font-family: var(--serif); font-size: 22px;
-  color: var(--tx2); letter-spacing: .05em;
-  white-space: nowrap; display: inline-flex; align-items: center; gap: 48px;
-}
-.marquee span::after {
-  content: '·'; color: var(--ac); font-size: 28px; line-height: 0;
-}
+.fcard:hover { text-decoration: none; border-color: var(--ac); }
+.fcard:active { transform: scale(.975); }
+.fshot { position: relative; height: 196px; overflow: hidden; background: var(--bg3); border-bottom: 1px solid var(--line); }
+.fshot img { position: absolute; left: 0; width: 100%; height: auto; display: block; }
+.fshot img { top: 0; }
+.fshot.s-skit img { transform: translate3d(0,-9%,0); }
+.fshot.s-song img { transform: translate3d(0,-47%,0); }
+.fshot.s-chat img { transform: translate3d(0,-5%,0); }
+.fshot.s-exam { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; }
+.fnum { flex: 1; min-width: 0; text-align: center; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 4px; }
+.fnum b { display: block; font-size: 22px; font-weight: 900; color: var(--tx); line-height: 1.2; letter-spacing: -.01em; }
+.fnum span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--tx2); line-height: 1.4; }
+.fbody { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.ftitle { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; color: var(--tx); line-height: 1.4; }
+.ftitle .fic { width: 30px; height: 30px; border-radius: 10px; background: var(--ac-soft); color: var(--ac); display: flex; align-items: center; justify-content: center; flex: none; }
+.ftitle .fgo { width: 16px; height: 16px; margin-left: auto; flex: none; color: var(--ac); transition: transform .3s var(--e-cont); }
+.fcard:hover .fgo { transform: translate3d(3px,0,0); }
+.fdesc { font-size: 13.5px; color: var(--tx2); line-height: 1.6; }
 
-/* == Section == */
-.section { padding: 120px 32px; position: relative; overflow: hidden; }
-.section-inner { max-width: 1100px; margin: 0 auto; position: relative; z-index: 2; }
-/* 角落點綴狸貓:桌機才顯示,手機隱藏(避免擠到文字) */
-.deco-tanuki { position: absolute; pointer-events: none; z-index: 1; height: auto; opacity: .96; }
-@media (max-width: 820px) { .deco-tanuki { display: none; } .deco-tanuki.keep { display: block; width: 76px !important; } }
-.eyebrow {
-  font-size: 11px; letter-spacing: .28em; color: var(--ac);
-  font-weight: 700; text-transform: uppercase;
-  display: inline-flex; align-items: center; gap: 12px;
-  margin-bottom: 16px;
-}
-.eyebrow::before {
-  content: ''; width: 24px; height: 1px; background: var(--ac);
-}
-.section-title {
-  font-family: var(--serif);
-  font-size: clamp(30px, 4vw, 44px);
-  font-weight: 700; letter-spacing: -.01em;
-  margin-bottom: 64px; line-height: 1.25;
-  max-width: 720px;
-}
-.section-title em { font-style: normal; color: var(--ac); }
-
-/* == Pricing teaser == */
-.pricing-teaser { position: relative; }
-.pt-mascot { position: absolute; top: 24px; right: 5%; width: clamp(80px, 10vw, 140px); opacity: .85; pointer-events: none; }
-.pt-mascot img { width: 100%; height: auto; }
-@media (max-width: 760px) { .pt-mascot { display: none; } }
-.pt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; }
-@media (max-width: 760px) { .pt-grid { grid-template-columns: 1fr; } }
-.pt-card {
-  background: var(--bg2, #FFF); border: 1px solid var(--line);
-  border-radius: 16px; padding: 28px 24px; position: relative;
-  transition: transform .2s var(--ease), border-color .2s var(--ease);
-}
-.pt-card:hover { transform: translateY(-2px); border-color: var(--ac); }
-.pt-featured { border: 2px solid var(--ac); }
-.pt-badge {
-  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-  background: var(--ac); color: #fff; font-size: 11px; font-weight: 700;
-  padding: 4px 12px; border-radius: 999px; white-space: nowrap;
-}
-.pt-badge-best { background: #D946EF; }
-.pt-name { font-size: 16px; font-weight: 700; color: var(--tx); margin-bottom: 12px; }
-.pt-price { font-size: 36px; font-weight: 800; color: var(--tx); line-height: 1; letter-spacing: -.02em; margin-bottom: 8px; }
-.pt-price span { font-size: 16px; font-weight: 600; color: var(--tx2); margin-right: 2px; vertical-align: top; }
-.pt-price small { font-size: 13px; font-weight: 600; color: var(--tx2); margin-left: 4px; }
-.pt-desc { font-size: 13px; color: var(--tx2); }
-.pt-was { font-size: 13px; font-weight: 700; color: var(--ac); margin: 2px 0 8px; }
+/* == 方案 == */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.plan { background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 16px 14px 18px; min-width: 0; }
+.plan.pro { border: 2px solid var(--ac); padding: 15px 13px 17px; }
+.plan-name { font-size: 16px; font-weight: 800; color: var(--tx); display: flex; align-items: center; gap: 6px; }
+.plan.pro .plan-name { color: var(--ac); }
+.plan ul { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.plan li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--tx2); line-height: 1.5; overflow-wrap: anywhere; }
+.plan li i { color: var(--ac); flex: none; }
+.plan li span { min-width: 0; }
+.plan.pro li { color: var(--tx); }
+.prices { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.ptile { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 18px 6px 14px; text-align: center; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.ptile.best { border-color: var(--ac); }
+.price-tag { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); max-width: 96%; font-size: 10.5px; font-weight: 800; color: var(--on-ac); background: var(--ac); border-radius: 10px; padding: 2px 9px; line-height: 1.5; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.price-name { font-size: 12.5px; font-weight: 700; color: var(--tx2); line-height: 1.4; }
+.price-desc { font-size: 11px; color: var(--tx2); line-height: 1.5; margin-top: 4px; overflow-wrap: anywhere; }
+.price-desc:empty { display: none; }
+.pt-price { font-size: 20px; font-weight: 900; color: var(--tx); line-height: 1.25; letter-spacing: -.01em; }
+.pt-price span { display: block; font-size: 10.5px; font-weight: 700; color: var(--tx3); letter-spacing: .04em; line-height: 1.3; }
+.pt-price small { font-size: 11px; font-weight: 600; color: var(--tx2); margin-left: 2px; white-space: nowrap; }
+.pt-was { font-size: 11px; font-weight: 700; color: var(--ac); line-height: 1.4; }
 .pt-was[hidden] { display: none; }
-.pt-was s { color: var(--tx3); font-weight: 600; margin-right: 4px; }
+.pt-was s { color: var(--tx3); font-weight: 600; margin-right: 3px; }
+.trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: 13px; color: var(--tx2); line-height: 1.5; }
+.trust span { display: inline-flex; align-items: center; gap: 6px; }
+.trust i { color: var(--ac); }
+.plans-go { margin-top: 18px; text-align: center; }
 
-/* == Features · 編號式，不用 icon 塗色 == */
-.features {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+/* == FAQ 手風琴(收合;開合有動畫) == */
+.faq { border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-q {
+  width: 100%; min-height: 56px; padding: 15px 2px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  background: none; border: 0; cursor: pointer; text-align: left;
+  font-size: 15.5px; font-weight: 700; color: var(--tx); line-height: 1.5;
 }
-.feature-card {
-  padding: 48px 36px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  position: relative;
-  transition: background .3s var(--ease);
-}
-.feature-card:hover { background: var(--bg3); }
-.feature-num {
-  font-family: var(--serif);
-  font-size: 13px; color: var(--ac);
-  letter-spacing: .2em; font-weight: 500;
-  margin-bottom: 20px;
-}
-.feature-num::before {
-  content: ''; display: inline-block;
-  width: 20px; height: 1px; background: var(--ac);
-  vertical-align: middle; margin-right: 10px;
-}
-.feature-title {
-  font-family: var(--serif);
-  font-size: 22px; font-weight: 700; margin-bottom: 10px;
-  letter-spacing: -.01em; color: var(--tx);
-}
-.feature-desc {
-  font-size: 14px; color: var(--tx2); line-height: 1.9;
+.faq-q:active { opacity: .6; }
+.faq-q .pm { position: relative; width: 16px; height: 16px; flex: none; color: var(--ac); transition: transform .42s var(--e-surf); }
+.faq-q .pm::before, .faq-q .pm::after { content: ''; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; border-radius: 1px; background: currentColor; }
+.faq-q .pm::after { transform: rotate(90deg); transition: transform .42s var(--e-surf), opacity .3s ease; }
+.faq-item.open .pm { transform: rotate(180deg); }
+.faq-item.open .pm::after { transform: rotate(0deg); opacity: 0; }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s var(--e-surf); }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0s linear .42s; }
+.faq-item.open .faq-a > div { visibility: visible; transition-delay: 0s; }
+.faq-a p { padding: 0 2px 18px; font-size: 14.5px; color: var(--tx2); line-height: 1.85; opacity: 0; transform: translate3d(0,-6px,0); transition: opacity .3s ease, transform .45s var(--e-cont); }
+.faq-item.open .faq-a p { opacity: 1; transform: none; transition-delay: .08s; }
+.faq-a strong { color: var(--tx); font-weight: 700; }
+.faq-a a { text-decoration: underline; text-underline-offset: 3px; }
+/* 不支援 grid 列高動畫的舊瀏覽器:直接開合,不卡住內容 */
+@supports not (grid-template-rows: 0fr) {
+  .faq-a { display: block; }
+  .faq-a > div { display: none; }
+  .faq-item.open .faq-a > div { display: block; }
 }
 
-/* == Story · 半面圖文 == */
-.story { background: var(--bg3); }
-.story-wrap {
-  display: grid; grid-template-columns: 1fr 1.3fr; gap: 80px;
-  align-items: start;
-}
-.story-label {
-  font-family: var(--serif); font-size: 14px;
-  color: var(--ac); letter-spacing: .2em;
-  writing-mode: vertical-rl; text-orientation: mixed;
-  align-self: start; height: 280px;
-  display: flex; align-items: flex-start; justify-content: center;
-}
-.story-text {
-  font-family: var(--serif);
-  font-size: 17px; line-height: 2.1; color: var(--tx);
-}
-.story-text p { margin-bottom: 22px; }
-.story-text p:first-child::first-letter {
-  font-size: 52px; font-weight: 700; color: var(--ac);
-  float: left; line-height: .9; margin: 6px 10px 0 0;
-  font-family: var(--serif);
-}
-.story-text strong { color: var(--ac); font-weight: 700; }
-@media (max-width: 820px) {
-  .story-wrap { grid-template-columns: 1fr; gap: 24px; }
-  .story-label { writing-mode: horizontal-tb; height: auto; }
-}
+/* == 收尾 CTA == */
+.final { margin-top: 44px; padding: 28px 0 36px; background: var(--bg3); border-top: 1px solid var(--line); }
+.final-in { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.final img.mascot { width: 104px; height: auto; display: block; }
+.final-h { font-size: 21px; font-weight: 800; line-height: 1.45; color: var(--tx); overflow-wrap: anywhere; }
+.final .btn-main { max-width: 420px; }
+.final-contact { margin-top: 6px; font-size: 13px; color: var(--tx2); line-height: 1.8; }
+.final-contact strong { color: var(--tx); font-weight: 700; }
+.final-contact a { color: var(--ac); font-weight: 700; display: inline-block; padding: 12px 0; margin: -12px 0; }
 
-/* == Stats · 大字排版無框 == */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);   /* 6 項數字 → 2 排×3,不再有單格落單到第二排破版 */
-  gap: 0;
-  border-top: 1px solid var(--line);
-}
-.stat-item {
-  padding: 44px 20px; text-align: left;
-  border-left: 1px solid var(--line);    /* 改用左線:尾格(learners/在線)未載入隱藏時,不會留下懸空的右分隔線 */
-  border-bottom: 1px solid var(--line);
-  min-width: 0;  /* grid item 預設 min-width:auto 會被寬數字撐開 → 視窗溢出；設 0 讓欄位能縮 */
-}
-.stat-item:nth-child(3n+1) { border-left: none; }   /* 每排第一格不要左線 */
-.stat-item:nth-child(n+4)  { border-bottom: none; } /* 底排(第 4–6 格)不要下線 */
-.stat-number {
-  font-family: var(--serif);
-  font-size: clamp(40px, 5vw, 64px);
-  font-weight: 700; color: var(--tx);
-  letter-spacing: -.02em; line-height: 1;
-  display: flex; align-items: baseline; gap: 4px;
-}
-.stat-number sup {
-  font-size: .4em; color: var(--ac); font-weight: 500;
-  letter-spacing: 0;
-}
-.stat-label {
-  font-size: 12px; color: var(--tx2); margin-top: 12px;
-  letter-spacing: .15em; text-transform: uppercase;
-}
-@media (max-width: 680px) {
-  .stats-grid { grid-template-columns: 1fr 1fr; }
-  /* 2 欄重設(用 :nth-child(n) 提高權重蓋過桌面 3n+1 / n+4 規則):左欄無左線、每格都有下線 */
-  .stat-item:nth-child(n) { border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .stat-item:nth-child(odd) { border-left: none; }
-}
-/* 極窄機（≤360px）：縮 padding 與數字級距，2 欄不再被撐到溢出 */
-@media (max-width: 360px) {
-  .stat-item { padding: 28px 12px; }
-  .stat-number { font-size: 34px; }
-}
-
-/* == Footer == */
+/* == Footer(同 index.html) == */
 .ft {
-  padding: 56px 32px; color: var(--tx3);
+  padding: 32px 0 40px; color: var(--tx3);
   font-size: 12px; border-top: 1px solid var(--line);
   background: var(--bg); line-height: 1.9;
-  position: relative; overflow: hidden;
 }
-.ft .ft-inner { position: relative; z-index: 2; }
-.ft-inner {
-  max-width: 1100px; margin: 0 auto;
-  display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 16px;
-}
-.ft-brand { font-family: var(--serif); font-size: 14px; color: var(--tx2); letter-spacing: .05em; }
+.ft-inner { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+.ft-brand { font-size: 14px; font-weight: 700; color: var(--tx2); letter-spacing: .03em; }
 .ft-legal { font-size: 11px; color: var(--tx-s); letter-spacing: .02em; max-width: 640px; line-height: 1.8; margin-top: 10px; }
-.ft a { color: var(--tx2); text-decoration: none; margin-left: 20px; transition: color .2s var(--ease); }
+.ft-legal a { color: var(--tx2); text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 12px 0; margin: -12px 0; }
+.ft-nav { display: flex; flex-wrap: wrap; gap: 0 2px; max-width: 520px; margin: 0 -9px; }
+.ft-nav a { color: var(--tx2); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 9px; font-size: 12.5px; }
 .ft a:hover { color: var(--ac); text-decoration: none; }
-@media (max-width: 600px) { .ft-inner { flex-direction: column; align-items: flex-start; } .ft a { margin: 0 16px 0 0; } }
-/* == Support Section == */
-.support-msg {
-  max-width: 560px; margin: 0 0 40px;
-  font-size: 16px; color: var(--tx2); line-height: 1.9;
-}
-.support-msg strong { color: var(--ac); font-weight: 700; }
-.support-overseas {
-  text-align: center; margin-top: 28px;
-  font-size: 13px; color: var(--tx3);
-}
-.support-overseas a {
-  color: var(--ac); text-decoration: none; font-weight: 600;
-}
-.support-overseas a:hover { text-decoration: underline; }
-/* Contact 區（海外贊助 + 合作洽談） */
-.contact-block {
-  margin-top: 56px; padding: 28px 32px;
-  border-top: 1px solid var(--line);
-  max-width: 560px;
-}
-.contact-label {
-  font-family: var(--serif);
-  font-size: 11px; letter-spacing: .28em; color: var(--ac);
-  font-weight: 700; margin-bottom: 14px;
-}
-.contact-text {
-  font-size: 15px; line-height: 2; color: var(--tx);
-  font-family: var(--serif);
-}
-.contact-text strong { color: var(--ac); font-weight: 700; }
-.contact-mail {
-  display: inline-block; margin-top: 6px;
-  color: var(--tx); font-weight: 600; letter-spacing: .02em;
-  text-decoration: none; position: relative;
-  padding-bottom: 2px;
-}
-.contact-mail::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
-  height: 1px; background: var(--ac); transform: scaleX(1);
-  transform-origin: left; transition: transform .3s var(--ease);
-}
-.contact-mail:hover { text-decoration: none; color: var(--ac); }
-.contact-mail:hover::after { transform: scaleX(1.02); }
 
-.ft-links { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
-
-/* == Scroll reveal · 捲動浮入 == */
-.reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
-.reveal-d1 { transition-delay: .08s; }
-.reveal-d2 { transition-delay: .16s; }
-.reveal-d3 { transition-delay: .24s; }
-.reveal-d4 { transition-delay: .32s; }
-
-/* == Responsive == */
-@media (max-width: 768px) {
-  .hd-inner { padding: 0 20px; }
-  /* 手機:縮短頂部留白 + 例句間距,讓吉祥物小一點、CTA 按鈕一進來就在第一屏看得到 */
-  .hero { padding: calc(var(--hh) + 16px) 24px 56px; }
-  .hero-kana { font-size: 20px; margin-bottom: 8px; }
-  .hero-title { font-size: 40px; margin-bottom: 18px; }
-  .hero-desc { margin-bottom: 24px; }
-  .features { grid-template-columns: 1fr; }
-  .feature-card { padding: 36px 24px; }
-  .feature-card::after { top: 36px; right: 24px; }
-  .section { padding: 72px 24px; }
-  .section-title { margin-bottom: 40px; }
+/* == 平板以上 == */
+@media (min-width: 700px) {
+  :root { --pad: 32px; }
+  .sec { padding-top: 72px; }
+  .sec-h { font-size: 30px; }
+  .voices { grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+  .voice.big { grid-column: auto; }
+  .voice.big .voice-q { font-size: 17px; }
+  .plans { gap: 16px; }
+  .plan, .plan.pro { padding: 22px; }
+  .plan li { font-size: 15px; }
+  .ptile { padding: 22px 10px 18px; }
+  .pt-price { font-size: 24px; }
+  .pricing-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+  .prices { margin-top: 0; }
+  .faq-wrap { max-width: 780px; }
+  .final { margin-top: 72px; padding: 48px 0 56px; }
+  .final-h { font-size: 26px; }
+}
+/* == 桌機:左文案＋右三支手機;功能卡四欄不用滑 == */
+@media (min-width: 900px) {
+  .hd-brand img { width: 38px; height: 38px; }
+  .hd-name b { font-size: 22px; }
+  .hd-name small { font-size: 10px; }
+  .hero { padding-top: calc(var(--hh) + 44px); }
+  .hero-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-areas: "copy phones" "act phones"; column-gap: 48px; align-items: start;
+  }
+  .hero-copy { grid-area: copy; align-self: end; }
+  .hero-act { grid-area: act; max-width: 440px; margin-top: 22px; }
+  .hero-phones { grid-area: phones; margin-top: 0; align-self: center; }
+  .hero-title { font-size: clamp(32px, 3.25vw, 42px); line-height: 1.25; margin-top: 18px; }
+  .hero-desc { font-size: 17px; margin-top: 14px; max-width: 460px; }
+  .chips { margin-top: 12px; }
+  .hero-phones .hrow { overflow: visible; margin: 0; padding: 10px 0 0; gap: 18px; scroll-snap-type: none; }
+  .hero-phones .hrow::after { display: none; }
+  .phone { width: calc((100% - 36px) / 3); }
+  .phone:nth-child(2) { margin-top: 34px; }
+  .hero-phones .dots { display: none; }
+  .hero-act .dl-row { justify-content: flex-start; }
+  .hero-note, .hero-trust { text-align: left; }
+  .hero-count-wrap { text-align: left; }
+  .feat .hrow { overflow: visible; margin: 0; padding: 8px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; scroll-snap-type: none; }
+  .feat .hrow::after { display: none; }
+  .feat .dots, .swipe-hint { display: none; }
+  .fcard { width: auto; }
+  .fshot.s-exam { gap: 6px; padding: 0 10px; }
+  .fnum b { font-size: 18px; white-space: nowrap; }
+  .fcard:hover { transform: translate3d(0,-3px,0); }
+  .fcard:active { transform: scale(.985); }
 }
 @media (max-width: 600px) {
-  /* 手機 header 太擠:把文字導覽(學習工具/動詞變化/意見回饋)收進 ☰ 漢堡選單,
-     保留 logo / 繁 / 主題 / 登入。用 > a 只藏直接子層,才不會連帶藏掉
-     auth-header 帳號選單與漢堡選單裡的 <a>(那些是巢狀的)。 */
   .hd-links > a { display: none; }
   .hd-more-wrap { display: none; }
   .hd-burger-wrap { display: inline-flex; }
-  .hd-inner { padding: 0 16px; gap: 8px; }
-  .hd h1 { font-size: 14px; }
+  .hd-inner { padding: 0 16px; gap: 4px; }
+  .hd-links { gap: 6px; }
+  .hd-links .theme-btn { display: none; }   /* 手機:深色切換收進選單,位置讓給品牌名 */
 }
-@media (max-width: 480px) {
-  .marquee span { font-size: 18px; }
-  .hero-cta { padding: 14px 28px; font-size: 14px; }
-  /* 小螢幕再收一點,兩顆 CTA(含 iOS App)第一屏就完整看到 */
-  .hero { padding-top: calc(var(--hh) + 8px); }
-  .hero-mascot { max-width: 150px; margin-bottom: 6px; }
-  .hero-title { font-size: 34px; margin-bottom: 14px; }
-  .hero-cta-row { gap: 12px; }
+@media (max-width: 350px) {
+  :root { --pad: 16px; }
+  .hd-inner { padding: 0 10px; gap: 2px; }
+  .hd-links { gap: 4px; }
+  .hd-brand { gap: 7px; }
+  .hd-brand img { width: 30px; height: 30px; }
+  .hd-name b { font-size: 16px; letter-spacing: 0; }
+  .hd-name small { font-size: 8.5px; letter-spacing: .14em; }
+  select.lang-btn { padding: 0 5px; max-width: 54px; }
+  .dl-row { gap: 8px; }
+  .dl-row .store-badge img { height: 42px; }
+  .plan { padding: 14px 11px 16px; }
+  .plan.pro { padding: 13px 10px 15px; }
+  .plan li { font-size: 12.5px; gap: 6px; }
+  .pt-price { font-size: 18px; }
+  .prices { gap: 6px; }
 }
-/* Changelog 近期更新 */
-.changelog { border-top: 1px solid var(--line); }
-.cl-item.cl-more { display: none; }
-.changelog.show-all .cl-item.cl-more { display: flex; }
-.cl-toggle {
-  display: block; margin: 18px auto 0; background: none; border: 1px solid var(--line);
-  color: var(--tx2); font-size: 13px; padding: 8px 20px; border-radius: 999px;
-  cursor: pointer; transition: color .2s, border-color .2s; font-family: inherit;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  html.js-rv .rv { opacity: 1; transform: none; }
 }
-.cl-toggle:hover { color: var(--ac); border-color: var(--ac); }
-.cl-item {
-  display: flex; gap: 20px; padding: 22px 4px;
-  border-bottom: 1px solid var(--line); align-items: baseline;
-}
-.cl-date {
-  font-family: var(--serif); font-size: 13px; color: var(--ac);
-  letter-spacing: .12em; white-space: nowrap; flex-shrink: 0; min-width: 70px;
-}
-.cl-tag {
-  display: inline-block; font-size: 11px; font-weight: 700; color: var(--ac);
-  border: 1px solid var(--ac); border-radius: 6px; padding: 1px 7px;
-  margin-right: 8px; letter-spacing: .05em;
-}
-.cl-body { font-size: 15px; line-height: 1.7; color: var(--tx); }
-@media(max-width:600px) { .cl-item { flex-direction: column; gap: 6px; } }
-/* 口碑 / 學員回饋 */
-.voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 8px; }
-.voice-card { background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
-.voice-quote { font-size: 15px; line-height: 1.85; color: var(--tx); }
-.voice-meta { display: flex; align-items: center; gap: 10px; margin-top: auto; }
-.voice-av { width: 36px; height: 36px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
-.voice-handle { font-size: 12px; color: var(--tx2); line-height: 1.4; }
-.voice-handle strong { display: block; color: var(--tx); font-size: 13px; font-weight: 600; }
-/* 信任條 */
-.trust-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 26px; font-size: 14px; color: var(--tx2); }
-.trust-row span { display: inline-flex; align-items: center; gap: 6px; }
-.trust-row b { color: var(--ac); font-weight: 700; }
-@media(max-width:800px) { .voices { grid-template-columns: 1fr; } }
 </style>
 <script>
-// 推薦碼歸因落地:分享連結是 /?ref=CODE(account 頁邀請卡產生)。先存 localStorage,
-// 登入後由 app.html 寫進 users.ref_code、付費時後端發雙方 +7 天。沒這段,分享連結的碼會直接蒸發(審查抓漏)。
+// 推薦碼歸因落地(同 index.html):分享連結 /?ref=CODE 先存 localStorage,登入後由 app.html 寫進帳號。
 try {
   var _rm = (location.search || '').match(/[?&]ref=([A-Za-z0-9_-]{1,32})/);
   if (_rm) localStorage.setItem('stayjp_ref', _rm[1].toUpperCase());
 } catch (e) {}
+// 主題先套(避免深色用戶進來閃一下白底);完整邏輯在頁尾 initTheme
+try {
+  var _th = localStorage.getItem('theme');
+  if (_th) document.documentElement.setAttribute('data-theme', _th);
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'dark');
+} catch (e) {}
+// 有 IntersectionObserver 才啟用「捲到才浮現」;沒有就全部直接顯示
+try { if ('IntersectionObserver' in window) document.documentElement.classList.add('js-rv'); } catch (e) {}
 </script>
 <script src="ui-modal.js?v=2"></script>
 </head>
@@ -703,9 +599,10 @@ try {
         <a href="pricing.html">訂閱方案</a>
         <a href="group.html" data-web-only>揪團方案</a>
         <a href="partner.html">合作分潤・推薦賺錢</a>
+        <button type="button" class="hd-menu-btn" onclick="toggleTheme()"><i data-ic=moon data-sz=16></i> <span>切換深色模式</span></button>
       </div>
     </div>
-    <h1>日本再留計劃</h1>
+    <a class="hd-brand" href="#top" aria-label="日本再留計劃 StayJP Study"><img src="stayjpplan-192.png?v=5" width="192" height="192" alt="" decoding="async"><span class="hd-name"><b>日本再留計劃</b><small data-nolang>STAYJP · STUDY</small></span></a>
     <div class="hd-links">
       <a href="app.html">學習工具</a>
       <a href="about.html">關於</a>
@@ -714,19 +611,19 @@ try {
         <button class="hd-more-btn" id="hdMoreBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleHdMore(event)">更多<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="hd-menu hd-more-menu" id="hdMoreMenu">
           <a href="essentials.html">必學基礎</a>
-        <a href="wordguess.html">看日文猜單字</a>
-        <a href="jlpt-drill.html">JLPT 刷題特區</a>
+          <a href="wordguess.html">看日文猜單字</a>
+          <a href="jlpt-drill.html">JLPT 刷題特區</a>
           <a href="speak.html">AI 跟讀練習</a>
           <a href="speak-chat.html">AI 情境對話</a>
           <a href="phrases.html">生活會話</a>
           <a href="howto.html">使用教學</a>
           <a href="jlpt.html">JLPT 指南</a>
-        <a href="changelog.html">更新紀錄</a>
+          <a href="changelog.html">更新紀錄</a>
           <a href="grammar/index.html">文法索引</a>
           <a href="conjunctions.html">接続詞整理</a>
           <a href="compare/index.html">易混淆比較</a>
           <a href="pricing.html">訂閱方案</a>
-        <a href="group.html" data-web-only>揪團方案</a>
+          <a href="group.html" data-web-only>揪團方案</a>
           <a href="partner.html">合作分潤・推薦賺錢</a>
         </div>
       </div>
@@ -737,127 +634,164 @@ try {
   </div>
 </header>
 
-<!-- Hero -->
+<main id="top">
+
+<!-- ① 第一屏:標題 → 三個學法 → 真實 App 畫面 → 開始鈕 → 商店 -->
 <section class="hero">
-  <div class="hero-inner">
-    <div class="hero-eyebrow reveal">STAYJP · STUDY</div>
-    <div class="hero-rank reveal">App Store 台灣・教育類免費榜 <b>第 6 名</b></div>
-    <h2 class="hero-kana reveal reveal-d1">日々是学習。</h2>
-    <h1 class="hero-title reveal reveal-d2">N5 到 N1，<br><em>陪你考過每一關。</em></h1>
-    <p class="hero-desc reveal reveal-d3"><strong>7,710 個單字・382 個文法・模擬考・SRS 間隔複習。</strong><br>免費就能用大部分功能，全面備考再升級。</p>
-    <div class="hero-cta-row reveal reveal-d4">
-      <a href="app.html" class="hero-cta">免費開始學習
-        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="hero-rank hi" style="--i:0">App Store 台灣・教育類免費榜 <b>第 6 名</b></div>
+      <h1 class="hero-title hi" style="--i:1">考日檢、聽歌、開口聊，<br><em>都在這裡學日文。</em></h1>
+      <p class="hero-desc hi" style="--i:2">每天一關，大約 10 分鐘，可以免費開始。</p>
+      <div class="chips hi" style="--i:3" id="heroChips">
+        <button type="button" class="chip on" data-go="0" aria-controls="phoneRow"><span>考 JLPT</span></button>
+        <button type="button" class="chip" data-go="1" aria-controls="phoneRow"><span>聽歌看影片學</span></button>
+        <button type="button" class="chip" data-go="2" aria-controls="phoneRow"><span>跟 AI 開口說</span></button>
+      </div>
+    </div>
+
+    <div class="hero-phones">
+      <div class="hrow" id="phoneRow">
+        <figure class="phone" style="--i:0">
+          <button type="button" class="phone-btn" data-go="0" aria-label="每天一關：小劇場開場">
+            <span class="ph"><span class="ph-screen"><picture><source type="image/webp" srcset="images/landing/skit.webp"><img src="images/landing/skit.jpg" width="640" height="1385" alt="每天一關：小劇場開場" loading="eager" decoding="async" fetchpriority="high"></picture></span></span>
+          </button>
+          <figcaption>每天一關：小劇場開場</figcaption>
+        </figure>
+        <figure class="phone" style="--i:1">
+          <button type="button" class="phone-btn" data-go="1" aria-label="歌詞逐句拆解">
+            <span class="ph"><span class="ph-screen"><picture><source type="image/webp" srcset="images/landing/song.webp"><img src="images/landing/song.jpg" width="640" height="1385" alt="歌詞逐句拆解" loading="lazy" decoding="async"></picture></span></span>
+          </button>
+          <figcaption>歌詞逐句拆解</figcaption>
+        </figure>
+        <figure class="phone" style="--i:2">
+          <button type="button" class="phone-btn" data-go="2" aria-label="AI 情境對話">
+            <span class="ph"><span class="ph-screen"><picture><source type="image/webp" srcset="images/landing/chat.webp"><img src="images/landing/chat.jpg" width="640" height="1385" alt="AI 情境對話" loading="lazy" decoding="async"></picture></span></span>
+          </button>
+          <figcaption>AI 情境對話</figcaption>
+        </figure>
+      </div>
+      <div class="dots" id="phoneDots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    </div>
+
+    <div class="hero-act">
+      <a href="app.html" class="btn-main hi" style="--i:5">免費開始學習
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
-      <span class="cta-dl"><a href="https://apps.apple.com/app/id6778227353" class="app app-ios store-badge" aria-label="Download on the App Store"><img src="app-store-badge.svg" alt="Download on the App Store"></a>
-      <a href="https://play.google.com/store/apps/details?id=com.stayjp.app" class="app app-android store-badge" aria-label="Get it on Google Play"><img src="google-play-badge.svg" alt="Get it on Google Play"></a></span>
-    </div>
-    <p class="hero-badge-note reveal reveal-d4" data-web-only style="margin-top:9px;font-size:12.5px;color:var(--tx3)">下載 App・訂閱前可免費試用 7 天</p>
-    <p class="hero-trust reveal reveal-d4" style="margin-top:16px;font-size:14px;color:var(--tx2)"><span>可以免費開始・無需信用卡・網頁登入送 3 天全功能試用・<span id="heroLearners">6 萬+</span> 學習者一起備考</span>　<a href="pricing.html" style="color:var(--ac);text-decoration:underline">看付費方案</a></p>
-    <div class="hero-count reveal reveal-d4" id="jlptCountWrap" style="display:none;margin-top:14px"><i data-ic=clock data-sz=15></i> <span id="jlptCountText"></span></div>
-  </div>
-  <div class="hero-mascot reveal reveal-d2">
-    <img src="images/mascot/tanuki-hero.png" alt="日本再留計劃吉祥物 — 學者狸太郎" loading="eager">
-  </div>
-  <!-- 手機版:下載鈕移到浣熊正下方,一進來第一眼就看到(桌機隱藏,桌機用下方 CTA 列的 badge) -->
-  <div class="hero-dl reveal reveal-d3">
-    <a href="https://apps.apple.com/app/id6778227353" class="app app-ios store-badge" aria-label="Download on the App Store"><img src="app-store-badge.svg" alt="Download on the App Store"></a>
-    <a href="https://play.google.com/store/apps/details?id=com.stayjp.app" class="app app-android store-badge" aria-label="Get it on Google Play"><img src="google-play-badge.svg" alt="Get it on Google Play"></a>
-  </div>
-</section>
-
-<!-- Marquee -->
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    <span>N5 入門</span><span>N4 基礎</span><span>N3 進階</span><span>N2 上級</span><span>N1 超級</span>
-    <span>日々是学習</span><span>単語 7,710</span><span>文法 382</span><span>易混淆 80</span><span>SRS</span><span>模擬考</span><span>読解</span><span>聴解</span>
-    <span>N5 入門</span><span>N4 基礎</span><span>N3 進階</span><span>N2 上級</span><span>N1 超級</span>
-    <span>日々是学習</span><span>単語 7,710</span><span>文法 382</span><span>易混淆 80</span><span>SRS</span><span>模擬考</span><span>読解</span><span>聴解</span>
-  </div>
-</div>
-
-<!-- Features -->
-<section class="section">
-  <img class="deco-tanuki" src="images/mascot/tanuki-p06.png" alt="" aria-hidden="true" style="top:56px;right:3%;width:104px">
-  <div class="section-inner">
-    <div class="eyebrow reveal">FEATURES · 機能</div>
-    <h2 class="section-title reveal">四個工具，<em>串成每日 30 分鐘</em>的備考動線。</h2>
-    <div class="features">
-
-      <div class="feature-card reveal">
-        <div class="feature-num">01 · VOCAB</div>
-        <div class="feature-title">7,710 個單字</div>
-        <div class="feature-desc">N5 到 N1 完整收錄，每日 20 個不多不少。支援「快速背單字」翻卡、三評分、SRS 自動排程。</div>
+      <div class="dl-row hi" style="--i:6">
+        <a href="https://apps.apple.com/app/id6778227353" class="app app-ios store-badge" aria-label="Download on the App Store"><img src="app-store-badge.svg" alt="Download on the App Store" height="46"></a>
+        <a href="https://play.google.com/store/apps/details?id=com.stayjp.app" class="app app-android store-badge" aria-label="Get it on Google Play"><img src="google-play-badge.svg" alt="Get it on Google Play" height="46"></a>
       </div>
-
-      <div class="feature-card reveal reveal-d1">
-        <div class="feature-num">02 · GRAMMAR</div>
-        <div class="feature-title">382 個文法點</div>
-        <div class="feature-desc">接續規則、情境例句、翻牌式間隔複習。錯過的自動收進複習佇列。</div>
-      </div>
-
-      <div class="feature-card reveal reveal-d2">
-        <div class="feature-num">03 · EXAM</div>
-        <div class="feature-title">模擬考・測驗</div>
-        <div class="feature-desc">JLPT 格式計時模考，答錯的自動收進生詞本。每天固定份量，不求多。</div>
-      </div>
-
-      <div class="feature-card reveal reveal-d3">
-        <div class="feature-num">04 · SRS</div>
-        <div class="feature-title">間隔複習</div>
-        <div class="feature-desc">艾賓浩斯記憶曲線，記得 / 不熟 / 不會三段評分，排程到對的時間點出現。</div>
-      </div>
-
+      <p class="hero-note hi" style="--i:6" data-web-only>下載 App・訂閱前可免費試用 7 天</p>
+      <p class="hero-trust hi" style="--i:7"><span>可以免費開始・無需信用卡・網頁登入送 3 天全功能試用・<span id="heroLearners">6 萬+</span> 學習者一起備考</span>　<a href="pricing.html">看付費方案</a></p>
+      <div class="hero-count-wrap"><div class="hero-count" id="jlptCountWrap" style="display:none"><i data-ic=clock data-sz=15></i> <span id="jlptCountText"></span></div></div>
     </div>
   </div>
 </section>
 
-<!-- Voices 學員回饋（脆網友真實回饋，填入前請先 DM 取得同意，或將帳號打碼） -->
-<section class="section">
-  <img class="deco-tanuki" src="images/mascot/tanuki-p10.png" alt="" aria-hidden="true" style="bottom:30px;left:2%;width:96px">
-  <div class="section-inner">
-    <div class="eyebrow reveal">VOICES · 學員回饋</div>
-    <h2 class="section-title reveal">用過的人，這麼說。</h2>
-    <div class="voices">
-      <div class="voice-card reveal"><div class="voice-quote">「如果有付費項目，我非常願意支付！」</div><div class="voice-meta"><div class="voice-av"><i data-ic=chat data-sz=18></i></div><div class="voice-handle"><strong>@ra****</strong>Threads 網友</div></div></div>
-      <div class="voice-card reveal reveal-d1"><div class="voice-quote">「太強了！版面乾淨、操作簡單直覺，會讓人想一直學習下去！」</div><div class="voice-meta"><div class="voice-av"><i data-ic=chat data-sz=18></i></div><div class="voice-handle"><strong>@ju****</strong>Threads 網友</div></div></div>
-      <div class="voice-card reveal reveal-d2"><div class="voice-quote">「非常好用，謝謝你這麼用心開發！」</div><div class="voice-meta"><div class="voice-av"><i data-ic=chat data-sz=18></i></div><div class="voice-handle"><strong>@ji****</strong>Threads 網友</div></div></div>
+<!-- ② 口碑(往前移到第二屏;三則都是 index.html 原本就有的 Threads 留言) -->
+<section class="sec">
+  <div class="wrap">
+    <h2 class="sec-h rv">用過的人，這麼說。</h2>
+    <div class="sec-body voices">
+      <div class="voice big rv"><div class="voice-q">「太強了！版面乾淨、操作簡單直覺，會讓人想一直學習下去！」</div><div class="voice-meta"><div class="voice-av"><i data-ic=chat data-sz=16></i></div><div class="voice-who"><strong data-nolang>@ju****</strong>Threads 網友</div></div></div>
+      <div class="voice rv" style="--i:1"><div class="voice-q">「如果有付費項目，我非常願意支付！」</div><div class="voice-meta"><div class="voice-av"><i data-ic=chat data-sz=16></i></div><div class="voice-who"><strong data-nolang>@ra****</strong>Threads 網友</div></div></div>
+      <div class="voice rv" style="--i:2"><div class="voice-q">「非常好用，謝謝你這麼用心開發！」</div><div class="voice-meta"><div class="voice-av"><i data-ic=chat data-sz=16></i></div><div class="voice-who"><strong data-nolang>@ji****</strong>Threads 網友</div></div></div>
     </div>
-    <p style="font-size:12px;color:var(--tx3);text-align:center;margin-top:16px">※ 取自 Threads（脆）真實留言，原意未改；帳號已部分隱去以保護隱私。</p>
+    <p class="voice-note rv">※ 取自 Threads（脆）真實留言，原意未改；帳號已部分隱去以保護隱私。</p>
   </div>
 </section>
 
-<!-- Pricing teaser -->
-<section class="section pricing-teaser">
-  <div class="section-inner">
-    <div class="eyebrow reveal">PRICING · 方案</div>
-    <h2 class="section-title reveal">內容免費，<em>工具想練到爽再升級</em>。</h2>
-    <div class="pt-mascot reveal" aria-hidden="true"><img src="images/mascot/tanuki-p03.png" alt=""></div>
-    <div class="pt-grid">
-      <div class="pt-card pt-featured reveal">
-        <div class="pt-badge pt-badge-best" id="ptYBadge">最划算 · 推薦碼再折 200</div>
-        <div class="pt-name">年費訂閱</div>
-        <div class="pt-was" id="ptYWas" hidden></div>
-        <div class="pt-price" id="ptYPrice"><span>NT$</span>1,990<small>/ 年</small></div>
-        <div class="pt-desc" id="ptYDesc">平均 NT$166 / 月 · 長期備考首選</div>
+<!-- ③ 三種學法＋考試工具:手機左右滑,桌機四欄 -->
+<section class="sec feat" id="ways">
+  <div class="wrap">
+    <h2 class="sec-h rv">三種學法，<em>挑你喜歡的。</em></h2>
+    <div class="sec-body">
+      <div class="hrow" id="featRow">
+        <a class="fcard rv" href="app.html">
+          <div class="fshot s-skit"><picture><source type="image/webp" srcset="images/landing/skit.webp"><img src="images/landing/skit.jpg" width="640" height="1385" alt="" loading="lazy" decoding="async"></picture></div>
+          <div class="fbody">
+            <div class="ftitle"><span class="fic"><i data-ic=target data-sz=17></i></span><span>每天闖一關</span><svg class="fgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <p class="fdesc">小劇場 → 單字 → 文法 → 小測驗</p>
+          </div>
+        </a>
+        <a class="fcard rv" style="--i:1" href="yt-shadow.html">
+          <div class="fshot s-song"><picture><source type="image/webp" srcset="images/landing/song.webp"><img src="images/landing/song.jpg" width="640" height="1385" alt="" loading="lazy" decoding="async"></picture></div>
+          <div class="fbody">
+            <div class="ftitle"><span class="fic"><i data-ic=headphones data-sz=17></i></span><span>用歌和影片學</span><svg class="fgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <p class="fdesc">歌詞逐句拆解，單字點一下就收</p>
+          </div>
+        </a>
+        <a class="fcard rv" style="--i:2" href="speak-chat.html">
+          <div class="fshot s-chat"><picture><source type="image/webp" srcset="images/landing/chat.webp"><img src="images/landing/chat.jpg" width="640" height="1385" alt="" loading="lazy" decoding="async"></picture></div>
+          <div class="fbody">
+            <div class="ftitle"><span class="fic"><i data-ic=mic data-sz=17></i></span><span>跟 AI 開口說</span><svg class="fgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <p class="fdesc">選個情境，一來一往練對話</p>
+          </div>
+        </a>
+        <a class="fcard rv" style="--i:3" href="jlpt-drill.html">
+          <div class="fshot s-exam">
+            <div class="fnum"><b data-nolang>7,710</b><span>個單字</span></div>
+            <div class="fnum"><b data-nolang>382</b><span>個文法</span></div>
+            <div class="fnum"><b data-nolang>N5–N1</b><span>模擬考</span></div>
+          </div>
+          <div class="fbody">
+            <div class="ftitle"><span class="fic"><i data-ic=clipboard data-sz=17></i></span><span>考試工具都在</span><svg class="fgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <p class="fdesc">計時模考・SRS 間隔複習</p>
+          </div>
+        </a>
       </div>
-      <div class="pt-card reveal reveal-d1">
-        <div class="pt-badge">彈性月付</div>
-        <div class="pt-name">月費訂閱</div>
-        <div class="pt-price"><span>NT$</span>390<small>/ 月</small></div>
-        <div class="pt-desc">先試一個月 · 隨時可取消</div>
+      <div class="dots" id="featDots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ 免費 vs Premium(內容照 index.html / pricing.html 現有說法;價格、方案條件沒動) -->
+<section class="sec" id="plans">
+  <div class="wrap">
+    <h2 class="sec-h rv">內容免費，<em>工具想練到爽再升級</em>。</h2>
+    <div class="sec-body pricing-grid">
+      <div class="plans rv">
+        <div class="plan">
+          <div class="plan-name">免費</div>
+          <ul>
+            <li><i data-ic=book data-sz=16></i><span>單字文法免費看</span></li>
+            <li><i data-ic=clock data-sz=16></i><span>工具每天有額度</span></li>
+            <li><i data-ic=volume data-sz=16></i><span>自然語音每天 10 句</span></li>
+          </ul>
+        </div>
+        <div class="plan pro">
+          <div class="plan-name" data-nolang>Premium</div>
+          <ul>
+            <li><i data-ic=refresh data-sz=16></i><span>無限次練習</span></li>
+            <li><i data-ic=phone data-sz=16></i><span>跨裝置雲端同步</span></li>
+            <li><i data-ic=volume data-sz=16></i><span>全站自然語音</span></li>
+            <li><i data-ic=chat data-sz=16></i><span>AI 對話每天 5 場</span></li>
+          </ul>
+        </div>
       </div>
-      <div class="pt-card reveal reveal-d2">
-        <div class="pt-badge" style="background:#F59E0B;color:#fff">一次解決</div>
-        <div class="pt-name">買斷方案</div>
-        <div class="pt-was" id="ptLWas" hidden></div>
-        <div class="pt-price" id="ptLPrice"><span>NT$</span>4,990</div>
-        <div class="pt-desc" id="ptLDesc">一次付清 · 買斷功能 · 不再扣款</div>
+      <div class="prices rv" style="--i:1">
+        <div class="ptile best">
+          <div class="price-tag" id="ptYBadge">最划算</div>
+          <div class="price-name">年費訂閱</div>
+          <div class="pt-was" id="ptYWas" hidden></div>
+          <div class="pt-price" id="ptYPrice"><span>NT$</span>1,990<small>/ 年</small></div>
+          <div class="price-desc" id="ptYDesc"></div>
+        </div>
+        <div class="ptile">
+          <div class="price-name">月費訂閱</div>
+          <div class="pt-price"><span>NT$</span>390<small>/ 月</small></div>
+        </div>
+        <div class="ptile">
+          <div class="price-name">買斷方案</div>
+          <div class="pt-was" id="ptLWas" hidden></div>
+          <div class="pt-price" id="ptLPrice"><span>NT$</span>4,990</div>
+          <div class="price-desc" id="ptLDesc"></div>
+        </div>
       </div>
     </div>
     <script>
-    // 雙十檔期(2026-10):檔期內首頁方案卡跟著顯示檔期價(人人有、不用碼,所以這裡不看推薦碼)。
-    // 金額來自 campaign.js 的 Campaign.price(與後端同一套);檔期外什麼都不改,HTML 原樣就是原價。
+    // 檔期價(同 index.html):金額來自 campaign.js 的 Campaign.price(與後端同一套);檔期外什麼都不改,HTML 原樣就是原價。
     (function () {
       try {
         var C = window.Campaign; if (!C || !C.price) return;
@@ -875,71 +809,73 @@ try {
       } catch (e) {}
     })();
     </script>
-    <div class="trust-row reveal">
+    <div class="trust rv">
       <span><i data-ic=check data-sz=15></i> 登入即送 3 天全功能試用</span>
       <span><i data-ic=check data-sz=15></i> 7 天無條件全額退費</span>
       <span><i data-ic=check data-sz=15></i> 隨時可取消</span>
-      <span><i data-ic=check data-sz=15></i> 繁中介面・N5–N1 全等級</span>
-      <span><i data-ic=check data-sz=15></i> 單字・文法・模考・跟讀一站式</span>
     </div>
-    <div style="text-align:center;margin-top:32px">
-      <a href="pricing.html" class="hero-cta" style="background:var(--tx);color:var(--bg)">查看完整方案
-        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    <div class="plans-go rv">
+      <a href="pricing.html" class="btn-line">查看完整方案
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
     </div>
   </div>
 </section>
 
-<!-- FAQ -->
-<section class="section" id="faq">
-  <img class="deco-tanuki" src="images/mascot/tanuki-p09.png" alt="" aria-hidden="true" style="bottom:40px;right:3%;width:98px">
-  <div class="section-inner">
-    <div class="eyebrow reveal">FAQ · 常見問題</div>
-    <h2 class="section-title reveal">付費前，<em>你可能想知道</em>。</h2>
-    <div class="faq reveal reveal-d1">
-      <details>
-        <summary>免費版和付費版差在哪？</summary>
-        <div class="faq-a">單字、文法等內容免費瀏覽，練習工具每天有免費額度；付費解鎖無限次練習（SRS 記憶卡、跟讀、模考、聽力）與跨裝置雲端同步。</div>
-      </details>
-      <details>
-        <summary>需要註冊或信用卡嗎？</summary>
-        <div class="faq-a">不用，打開瀏覽器就能用大部分功能。用 Google 帳號登入即送 <strong>3 天全功能免費試用</strong>，不需要信用卡。</div>
-      </details>
-      <details>
-        <summary>付費後悔了怎麼辦？</summary>
-        <div class="faq-a">首次訂閱 <strong>7 天內無條件全額退費</strong>，訂閱也隨時可以取消。詳見<a href="refund.html">退費政策</a>。</div>
-      </details>
-      <details>
-        <summary>手機和電腦的進度會同步嗎？</summary>
-        <div class="faq-a">付費版支援跨裝置雲端同步，手機、電腦、手機 App 換著學，月曆與學習紀錄自動補齊；免費版進度存在本地裝置。</div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- Support -->
-<section class="section" id="support">
-  <div class="section-inner">
-    <div class="contact-block reveal reveal-d2">
-      <div class="contact-label">CONTACT · 聯絡</div>
-      <div class="contact-text">
-        有 <strong>網頁開發需求合作</strong> 想洽談,或任何使用問題,歡迎來信:<br>
-        <a href="mailto:support@stayjp.study" class="contact-mail">support@stayjp.study</a>
+<!-- ⑤ FAQ(四題內容同 index.html;預設收合) -->
+<section class="sec" id="faq">
+  <div class="wrap">
+    <h2 class="sec-h rv">付費前，<em>你可能想知道</em>。</h2>
+    <div class="sec-body faq-wrap rv">
+      <div class="faq" id="faqList">
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false" aria-controls="faqA1" id="faqQ1"><span>免費版和付費版差在哪？</span><i class="pm" aria-hidden="true"></i></button>
+          <div class="faq-a" id="faqA1" role="region" aria-labelledby="faqQ1"><div><p>單字、文法等內容免費瀏覽，練習工具每天有免費額度；付費解鎖無限次練習（SRS 記憶卡、跟讀、模考、聽力）與跨裝置雲端同步。</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false" aria-controls="faqA2" id="faqQ2"><span>需要註冊或信用卡嗎？</span><i class="pm" aria-hidden="true"></i></button>
+          <div class="faq-a" id="faqA2" role="region" aria-labelledby="faqQ2"><div><p>不用，打開瀏覽器就能用大部分功能。用 Google 帳號登入即送 <strong>3 天全功能免費試用</strong>，不需要信用卡。</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false" aria-controls="faqA3" id="faqQ3"><span>付費後悔了怎麼辦？</span><i class="pm" aria-hidden="true"></i></button>
+          <div class="faq-a" id="faqA3" role="region" aria-labelledby="faqQ3"><div><p>首次訂閱 <strong>7 天內無條件全額退費</strong>，訂閱也隨時可以取消。詳見<a href="refund.html">退費政策</a>。</p></div></div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-q" aria-expanded="false" aria-controls="faqA4" id="faqQ4"><span>手機和電腦的進度會同步嗎？</span><i class="pm" aria-hidden="true"></i></button>
+          <div class="faq-a" id="faqA4" role="region" aria-labelledby="faqQ4"><div><p>付費版支援跨裝置雲端同步，手機、電腦、手機 App 換著學，月曆與學習紀錄自動補齊；免費版進度存在本地裝置。</p></div></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Footer -->
+<!-- ⑥ 收尾 -->
+<section class="final" id="support">
+  <div class="wrap final-in">
+    <img class="mascot rv" src="images/mascot/tanuki-hero.png" width="337" height="360" alt="日本再留計劃吉祥物 — 學者狸太郎" loading="lazy" decoding="async">
+    <h2 class="final-h rv">今天的第一關，大約 10 分鐘。</h2>
+    <a href="app.html" class="btn-main rv">免費開始學習
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <div class="dl-row rv">
+      <a href="https://apps.apple.com/app/id6778227353" class="app app-ios store-badge" aria-label="Download on the App Store"><img src="app-store-badge.svg" alt="Download on the App Store" height="46" loading="lazy"></a>
+      <a href="https://play.google.com/store/apps/details?id=com.stayjp.app" class="app app-android store-badge" aria-label="Get it on Google Play"><img src="google-play-badge.svg" alt="Get it on Google Play" height="46" loading="lazy"></a>
+    </div>
+    <p class="final-contact rv"><a href="mailto:support@stayjp.study" data-nolang><i data-ic=mail data-sz=15></i> support@stayjp.study</a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- Footer(內容同 index.html) -->
 <footer class="ft">
-  <img class="deco-tanuki keep" src="images/mascot/tanuki-p12.png" alt="" aria-hidden="true" style="bottom:0;right:4%;width:110px">
-  <div class="ft-inner">
+  <div class="wrap ft-inner">
     <div>
       <div class="ft-brand">© 2026 · 日本再留計劃 / StayJP Study</div>
       <div class="ft-legal">本站為原創學習整理，建議搭配 JLPT 官方教材使用。若發現內容有誤，歡迎點卡片上「<i data-ic=flag data-sz=13></i> 回報此項錯誤」告知。不隸屬於 JLPT 官方或任何教育機構。</div>
-      <div class="ft-legal" style="margin-top:8px">開發紀錄：<a href="/letters/" style="margin-left:0;color:var(--tx2);text-decoration:underline;text-underline-offset:3px">一人公司實驗室</a></div>
+      <div class="ft-legal" style="margin-top:8px">開發紀錄：<a href="/letters/">一人公司實驗室</a></div>
     </div>
-    <div>
+    <nav class="ft-nav">
       <a href="app.html">學習工具</a>
       <a href="grammar/index.html">文法索引</a>
       <a href="compare/index.html">易混淆比較</a>
@@ -952,13 +888,13 @@ try {
       <a href="terms.html">服務條款</a>
       <a href="privacy.html">隱私權政策</a>
       <a href="refund.html">退費政策</a>
-    </div>
+    </nav>
   </div>
 </footer>
 
 <script src="i18n.js"></script>
 
-<!-- Firestore-only Firebase for the public learner counter (one ++ per device, ever). -->
+<!-- Firestore-only Firebase for the public learner counter(同 index.html)。 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
@@ -970,55 +906,27 @@ try {
     projectId: 'jpnote-1bdd6',
   });
   const db = firebase.firestore();
-  try { db.settings({ experimentalAutoDetectLongPolling: true, useFetchStreams: false }); } catch (e) {}  // Safari/App 內建瀏覽器連線穩定(對齊其他頁)
-  const ref = db.collection('stats').doc('global');
-  const elLearners = document.getElementById('learnersCount');
-  const elActive = document.getElementById('activeNowCount');
-  const cardLearners = document.getElementById('learnersCard');
-  const cardActive = document.getElementById('activeNowCard');
-  const setDisp = (el, v) => { if (el) el.style.display = v; };
-
-  // 讀一次就好（原本用 onSnapshot 即時監聽 → cron 每 10 分寫一次時，所有在線首頁訪客
-  // 全部被重新計一次讀取，讀取量隨「在線人數 × 寫入次數」暴增，是帳單主因之一）。
-  // 首頁人數不需即時跳動，載入時 get 一次即可，省下大量 Firestore 讀取。
-  // 防呆：沒數據或值非正整數就整張卡藏起來，不要顯示「—」或空白。
-  ref.get().then(snap => {
+  try { db.settings({ experimentalAutoDetectLongPolling: true, useFetchStreams: false }); } catch (e) {}
+  // 讀一次就好(不用即時監聽,省讀取量);沒數據就維持 HTML 裡的預設字。
+  db.collection('stats').doc('global').get().then(snap => {
     const d = snap.exists ? snap.data() : {};
     if (Number.isFinite(d.learners) && d.learners > 0) {
-      if (elLearners) elLearners.textContent = d.learners.toLocaleString() + '+';
-      setDisp(cardLearners, '');
-      // 行銷文案的人數也吃同一個即時值,無條件進位到「萬」(永遠不灌水、以後自己長,不用手動改)
       const wan = Math.floor(d.learners / 10000);
       if (wan >= 1) {
         const hero = document.getElementById('heroLearners');
         if (hero) hero.textContent = wan + ' 萬+';
       }
-    } else {
-      setDisp(cardLearners, 'none');
     }
-    if (Number.isFinite(d.activeNow) && d.activeNow > 0) {
-      if (elActive) elActive.textContent = d.activeNow.toLocaleString();
-      setDisp(cardActive, '');
-    } else {
-      setDisp(cardActive, 'none');
-    }
-  }).catch(() => {
-    setDisp(cardLearners, 'none');
-    setDisp(cardActive, 'none');
-  });
-
-  // (早鳥 2026-08-27 收官;剩餘名額 badge 已移除。首頁不放調漲預告——避免對外承諾漲價時程)
+  }).catch(() => {});
 })();
 </script>
 
 <script>
-// ========== I18N (繁/簡切換 via OpenCC runtime 轉換) ==========
+// ========== I18N(同 index.html:繁/簡走 OpenCC;外語整頁重載交給 translate-layer) ==========
 const LANG_KEY = 'ui_lang';
-// 語言清單以 i18n.js 的 I18n.LANGS 為正本(繁/简/EN/ko/vi/id/th);外語(非 zh-*)一律 reload 交給 translate-layer
 const LANG_CYCLE = I18n.LANGS.map(l => l.code);
 const LANG_LABEL = {}; I18n.LANGS.forEach(l => { LANG_LABEL[l.code] = l.label; });
 function _isForeignCode(l) { return l !== 'zh-TW' && l !== 'zh-CN'; }
-// 語言選單:options 由 I18n.LANGS 產生
 function fillLangSelect() {
   const sel = document.getElementById('langBtn');
   if (!sel || sel.tagName !== 'SELECT') return;
@@ -1026,8 +934,6 @@ function fillLangSelect() {
   sel.innerHTML = I18n.LANGS.map(l => '<option value="' + l.code + '"' + (l.code === cur ? ' selected' : '') + '>' + l.label + '</option>').join('');
   sel.value = cur;
 }
-
-// 防呆:localStorage 存了不在清單的語言碼 → 退回繁中
 if (!LANG_CYCLE.includes(I18n.getLang())) I18n.setLang('zh-TW');
 
 let _tw2cn = null;
@@ -1042,8 +948,6 @@ function ensureOpenCC() {
     document.head.appendChild(s);
   });
 }
-
-// 取得頁面所有要轉換的文字節點（排除 script/style），快取原文
 const _origText = new WeakMap();
 function collectTextNodes() {
   const nodes = [];
@@ -1061,13 +965,11 @@ function collectTextNodes() {
   while ((n = walker.nextNode())) nodes.push(n);
   return nodes;
 }
-
 function applyHomeLang() {
   const lang = I18n.getLang();
   const btn = document.getElementById('langBtn');
   if (btn) { if (btn.tagName === 'SELECT') { fillLangSelect(); } else btn.textContent = LANG_LABEL[lang] || '繁'; }
   document.documentElement.lang = lang;
-  // 外語(en/ko/vi/id/th):本函式不動 DOM 文字,交給 translate-layer.js
   if (I18n.isForeign()) return;
   const nodes = collectTextNodes();
   if (lang === 'zh-CN' && _tw2cn) {
@@ -1075,22 +977,16 @@ function applyHomeLang() {
       if (!_origText.has(n)) _origText.set(n, n.nodeValue);
       n.nodeValue = _tw2cn(_origText.get(n));
     });
-    // title / meta 也換
-    if (_tw2cn) {
-      if (!_origText.has(document)) _origText.set(document, document.title);
-      document.title = _tw2cn(_origText.get(document));
-    }
+    if (!_origText.has(document)) _origText.set(document, document.title);
+    document.title = _tw2cn(_origText.get(document));
   } else {
-    // 還原繁中
     nodes.forEach(n => { if (_origText.has(n)) n.nodeValue = _origText.get(n); });
     if (_origText.has(document)) document.title = _origText.get(document);
   }
 }
-
 async function switchLang(next) {
   const cur = I18n.getLang();
   if (!LANG_CYCLE.includes(next) || next === cur) return;
-  // 任一邊是外語 → 存好語言整頁重載(字典/對照表由 i18n.js 依 ui_lang 載入)
   if (_isForeignCode(next) || _isForeignCode(cur)) { I18n.setLang(next); location.reload(); return; }
   const btn = document.getElementById('langBtn');
   if (next === 'zh-CN' && !_tw2cn) {
@@ -1101,27 +997,22 @@ async function switchLang(next) {
   I18n.setLang(next);
   applyHomeLang();
 }
-// 舊介面:輪到下一個語言(其他程式可能還會叫)
 function cycleLang() {
   const cur = I18n.getLang();
   const idx = LANG_CYCLE.indexOf(cur);
   return switchLang(LANG_CYCLE[(idx + 1) % LANG_CYCLE.length]);
 }
-
-// 初始化：若上次選簡中，載入 OpenCC 後套用
 (async () => {
   if (I18n.getLang() === 'zh-CN') { await ensureOpenCC(); applyHomeLang(); }
   else applyHomeLang();
 })();
-
-// 頁面 idle 時預載 OpenCC
 if ('requestIdleCallback' in window) {
   requestIdleCallback(() => ensureOpenCC(), { timeout: 5000 });
 } else {
   setTimeout(() => ensureOpenCC(), 2000);
 }
 
-// ========== THEME ==========
+// ========== THEME(同 index.html) ==========
 function initTheme() {
   const saved = localStorage.getItem('theme');
   if (saved) {
@@ -1138,7 +1029,6 @@ function toggleTheme() {
   localStorage.setItem('theme', next);
   updateThemeIcon();
 }
-// 手機漢堡選單 — 點 ☰ 開關;點外面 / 按 Esc 關
 function toggleHdMenu(e) {
   if (e) e.stopPropagation();
   const m = document.getElementById('hdMenu');
@@ -1147,7 +1037,6 @@ function toggleHdMenu(e) {
   const open = m.classList.toggle('show');
   if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
-// 桌面右上「更多 ▾」下拉 — 用同一套選單樣式
 function toggleHdMore(e) {
   if (e) e.stopPropagation();
   const m = document.getElementById('hdMoreMenu');
@@ -1188,8 +1077,7 @@ function updateThemeIcon() {
 }
 initTheme();
 
-// ========== JLPT 倒數 ==========
-// JLPT 固定每年 7 月、12 月的第一個星期日舉行;自動算下一場,不用手動改日期
+// ========== JLPT 倒數(同 index.html) ==========
 (() => {
   const el = document.getElementById('jlptCountText');
   const wrap = document.getElementById('jlptCountWrap');
@@ -1199,31 +1087,126 @@ initTheme();
   const next = [firstSunday(y, 6), firstSunday(y, 11), firstSunday(y + 1, 6)].find(d => d > now);
   if (!next) return;
   const days = Math.ceil((next - now) / 86400000);
-  if (days > 200) return;  // 剛考完那陣子不催,倒數 200 天內才顯示
+  if (days > 200) return;
   el.textContent = `距離 ${next.getMonth() + 1}/${next.getDate()} JLPT 還有 ${days} 天，今天開始還來得及`;
   wrap.style.display = '';
 })();
 
-// ========== SCROLL REVEAL ==========
+// ========== 新版互動:橫向滑動列的點點、第一屏小標籤、FAQ 開合、捲到才浮現 ==========
 (() => {
-  const els = document.querySelectorAll('.reveal');
-  // 行動裝置直接顯示、跳過進場動畫：手機上 section 常比 viewport 高很多，
-  // threshold 永遠達不到 → 元素卡在 opacity:0 → 出現大片空白。innerWidth<768 直接顯示最穩。
-  if (!('IntersectionObserver' in window) || window.innerWidth < 768) {
-    els.forEach(e => e.classList.add('in'));
-    return;
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // 橫向列:捲動時更新點點(rAF 節流,只讀位置、不改版面)
+  function bindRow(row, dots, onIdx) {
+    if (!row) return { go() {} };
+    const items = () => Array.prototype.filter.call(row.children, (c) => c.nodeType === 1);
+    const ds = dots ? dots.children : [];
+    let cur = -1, tick = false;
+    function sync() {
+      tick = false;
+      const list = items(); if (!list.length) return;
+      const base = list[0].offsetLeft, x = row.scrollLeft;
+      const atEnd = x + row.clientWidth >= row.scrollWidth - 4;
+      let best = 0, d = Infinity;
+      list.forEach((el, i) => { const dd = Math.abs(el.offsetLeft - base - x); if (dd < d) { d = dd; best = i; } });
+      if (atEnd && x > 4) best = list.length - 1;
+      if (best === cur) return;
+      cur = best;
+      for (let i = 0; i < ds.length; i++) ds[i].classList.toggle('on', i === best);
+      if (onIdx) onIdx(best);
+    }
+    row.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(sync); } }, { passive: true });
+    sync();
+    return {
+      go(i) {
+        const list = items(); const el = list[i]; if (!el) return;
+        const left = el.offsetLeft - list[0].offsetLeft;
+        try { row.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { row.scrollLeft = left; }
+        if (row.scrollWidth <= row.clientWidth + 4) { cur = i; if (onIdx) onIdx(i); }   // 桌機三支都看得到:只換標籤
+      }
+    };
   }
+  const chips = document.querySelectorAll('#heroChips .chip');
+  const setChip = (i) => chips.forEach((c, k) => c.classList.toggle('on', k === i));
+  const phones = bindRow(document.getElementById('phoneRow'), document.getElementById('phoneDots'), setChip);
+  chips.forEach((c) => c.addEventListener('click', () => { const i = +c.getAttribute('data-go'); setChip(i); phones.go(i); }));
+  document.querySelectorAll('#phoneRow .phone-btn').forEach((b) => b.addEventListener('click', () => { const i = +b.getAttribute('data-go'); setChip(i); phones.go(i); }));
+  bindRow(document.getElementById('featRow'), document.getElementById('featDots'));
+
+  // FAQ:一次開一題,再點收起來
+  const faq = document.getElementById('faqList');
+  if (faq) faq.addEventListener('click', (e) => {
+    const q = e.target.closest && e.target.closest('.faq-q'); if (!q) return;
+    const item = q.parentElement, willOpen = !item.classList.contains('open');
+    faq.querySelectorAll('.faq-item.open').forEach((it) => { it.classList.remove('open'); it.querySelector('.faq-q').setAttribute('aria-expanded', 'false'); });
+    if (willOpen) { item.classList.add('open'); q.setAttribute('aria-expanded', 'true'); }
+  });
+
+  // 捲到才浮現:門檻設很低(區塊比螢幕高也觸發得到),另外 4 秒保險全部顯示,不會留白
+  const rv = document.querySelectorAll('.rv');
+  const showAll = () => rv.forEach((el) => el.classList.add('in'));
+  if (!document.documentElement.classList.contains('js-rv') || reduce) { showAll(); return; }
   const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-  els.forEach(el => io.observe(el));
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
+  rv.forEach((el) => io.observe(el));
+  window.addEventListener('load', () => setTimeout(() => {
+    rv.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < (window.innerHeight || 0)) el.classList.add('in'); });
+  }, 4000));
+  window.__showAllRv = showAll;
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;0a94a20c2737440a86f55c4241011f68&quot;}"></script><!-- End Cloudflare Web Analytics -->
 <script defer src="auth-header.js"></script>
 <script src="ui-map.js?v=2"></script>
+<script>
+// 新版多出來的字:先補英文。正式上線前要照七語流程跑 gen-l10n(ui / build),這段就可以拿掉。
+// 韓／越／印／泰還沒翻 → 這幾句先退英文(其餘沿用 lang/<code>.js 既有翻譯)。
+(function () {
+  var EN = {
+    '考日檢、聽歌、開口聊，': 'Exam prep, songs, real conversation —',
+    '都在這裡學日文。': 'learn Japanese your way.',
+    '每天一關，大約 10 分鐘，可以免費開始。': 'One stage a day, about 10 minutes. Free to start.',
+    '考 JLPT': 'Pass the JLPT',
+    '聽歌看影片學': 'Songs & videos',
+    '跟 AI 開口說': 'Speak with AI',
+    '每天一關：小劇場開場': 'Daily stage: opens with a skit',
+    '歌詞逐句拆解': 'Lyrics, line by line',
+    '三種學法，': 'Three ways to learn. ',
+    '挑你喜歡的。': 'Pick yours.',
+    '每天闖一關': 'One stage a day',
+    '小劇場 → 單字 → 文法 → 小測驗': 'Skit → words → grammar → quiz',
+    '用歌和影片學': 'Learn from songs & videos',
+    '歌詞逐句拆解，單字點一下就收': 'Lyrics line by line. Tap a word to save it',
+    '選個情境，一來一往練對話': 'Pick a scenario and talk it through',
+    '個單字': 'words',
+    '個文法': 'grammar points',
+    '模擬考': 'mock exams',
+    '考試工具都在': 'Everything for the exam',
+    '計時模考・SRS 間隔複習': 'Timed mock exams · SRS review',
+    '單字文法免費看': 'Vocabulary & grammar free',
+    '工具每天有額度': 'Daily free quota on tools',
+    '自然語音每天 10 句': '10 natural-voice clips a day',
+    '無限次練習': 'Unlimited practice',
+    '跨裝置雲端同步': 'Cloud sync across devices',
+    '全站自然語音': 'Natural voice everywhere',
+    'AI 對話每天 5 場': '5 AI conversations a day',
+    '最划算': 'Best value',
+    '今天的第一關，大約 10 分鐘。': "Today's first stage takes about 10 minutes."
+  };
+  var LX = {"ko": {"考日檢、聽歌、開口聊，": "시험 준비, 노래, 실전 회화까지,", "都在這裡學日文。": "일본어를 여기서 배워요.", "每天一關，大約 10 分鐘，可以免費開始。": "하루 한 스테이지, 약 10분. 무료로 시작할 수 있어요.", "考 JLPT": "JLPT 준비", "聽歌看影片學": "노래·영상으로 배우기", "跟 AI 開口說": "AI와 말하기", "每天一關：小劇場開場": "하루 한 스테이지: 미니 상황극으로 시작", "歌詞逐句拆解": "가사를 한 줄씩 풀이", "三種學法，": "세 가지 학습법, ", "挑你喜歡的。": "마음에 드는 걸 골라요.", "每天闖一關": "매일 한 스테이지", "小劇場 → 單字 → 文法 → 小測驗": "상황극 → 단어 → 문법 → 미니 테스트", "用歌和影片學": "노래와 영상으로 배우기", "歌詞逐句拆解，單字點一下就收": "가사를 한 줄씩 풀이하고, 단어는 탭 한 번으로 저장", "選個情境，一來一往練對話": "상황을 골라 주고받으며 회화 연습", "個單字": "개 단어", "個文法": "개 문법", "模擬考": "모의고사", "考試工具都在": "시험 도구가 다 있어요", "計時模考・SRS 間隔複習": "시간 제한 모의고사 · SRS 간격 복습", "單字文法免費看": "단어·문법은 무료로 열람", "工具每天有額度": "도구는 매일 무료 횟수 제공", "自然語音每天 10 句": "자연 음성 하루 10문장", "無限次練習": "무제한 연습", "跨裝置雲端同步": "기기 간 클라우드 동기화", "全站自然語音": "전체 자연 음성", "AI 對話每天 5 場": "AI 회화 하루 5회", "最划算": "가장 알뜰", "今天的第一關，大約 10 分鐘。": "오늘의 첫 스테이지, 약 10분이에요."}, "vi": {"考日檢、聽歌、開口聊，": "Luyện thi, nghe nhạc, nói chuyện,", "都在這裡學日文。": "học tiếng Nhật ngay tại đây.", "每天一關，大約 10 分鐘，可以免費開始。": "Mỗi ngày một màn, khoảng 10 phút. Bắt đầu miễn phí.", "考 JLPT": "Luyện thi JLPT", "聽歌看影片學": "Học qua bài hát và video", "跟 AI 開口說": "Nói chuyện với AI", "每天一關：小劇場開場": "Mỗi ngày một màn: mở đầu bằng tiểu phẩm", "歌詞逐句拆解": "Phân tích lời bài hát từng câu", "三種學法，": "Ba cách học, ", "挑你喜歡的。": "chọn cách bạn thích.", "每天闖一關": "Mỗi ngày một màn", "小劇場 → 單字 → 文法 → 小測驗": "Tiểu phẩm → từ vựng → ngữ pháp → bài kiểm tra nhỏ", "用歌和影片學": "Học qua bài hát và video", "歌詞逐句拆解，單字點一下就收": "Phân tích lời từng câu, chạm vào từ để lưu", "選個情境，一來一往練對話": "Chọn tình huống và luyện hội thoại qua lại", "個單字": "từ vựng", "個文法": "mẫu ngữ pháp", "模擬考": "đề thi thử", "考試工具都在": "Đủ công cụ luyện thi", "計時模考・SRS 間隔複習": "Thi thử tính giờ · Ôn tập ngắt quãng SRS", "單字文法免費看": "Xem từ vựng và ngữ pháp miễn phí", "工具每天有額度": "Công cụ có lượt miễn phí mỗi ngày", "自然語音每天 10 句": "10 câu giọng tự nhiên mỗi ngày", "無限次練習": "Luyện tập không giới hạn", "跨裝置雲端同步": "Đồng bộ đám mây giữa các thiết bị", "全站自然語音": "Giọng tự nhiên trên toàn bộ trang", "AI 對話每天 5 場": "5 cuộc hội thoại AI mỗi ngày", "最划算": "Tiết kiệm nhất", "今天的第一關，大約 10 分鐘。": "Màn đầu tiên hôm nay, khoảng 10 phút."}, "id": {"考日檢、聽歌、開口聊，": "Persiapan ujian, lagu, dan ngobrol,", "都在這裡學日文。": "belajar bahasa Jepang di sini.", "每天一關，大約 10 分鐘，可以免費開始。": "Satu tahap sehari, sekitar 10 menit. Bisa mulai gratis.", "考 JLPT": "Persiapan JLPT", "聽歌看影片學": "Belajar dari lagu & video", "跟 AI 開口說": "Ngobrol dengan AI", "每天一關：小劇場開場": "Satu tahap sehari: dibuka dengan sandiwara singkat", "歌詞逐句拆解": "Lirik dibahas baris demi baris", "三種學法，": "Tiga cara belajar, ", "挑你喜歡的。": "pilih yang kamu suka.", "每天闖一關": "Satu tahap sehari", "小劇場 → 單字 → 文法 → 小測驗": "Sandiwara → kosakata → tata bahasa → kuis", "用歌和影片學": "Belajar dari lagu & video", "歌詞逐句拆解，單字點一下就收": "Lirik dibahas per baris, ketuk kata untuk menyimpannya", "選個情境，一來一往練對話": "Pilih situasi lalu latihan percakapan bolak-balik", "個單字": "kosakata", "個文法": "tata bahasa", "模擬考": "tryout", "考試工具都在": "Semua alat ujian ada di sini", "計時模考・SRS 間隔複習": "Tryout berwaktu · Ulangan berjarak SRS", "單字文法免費看": "Kosakata & tata bahasa gratis", "工具每天有額度": "Alat punya kuota gratis harian", "自然語音每天 10 句": "10 kalimat suara natural per hari", "無限次練習": "Latihan tanpa batas", "跨裝置雲端同步": "Sinkron cloud antarperangkat", "全站自然語音": "Suara natural di seluruh situs", "AI 對話每天 5 場": "5 percakapan AI per hari", "最划算": "Paling hemat", "今天的第一關，大約 10 分鐘。": "Tahap pertama hari ini, sekitar 10 menit."}, "th": {"考日檢、聽歌、開口聊，": "เตรียมสอบ ฟังเพลง ฝึกพูด", "都在這裡學日文。": "เรียนภาษาญี่ปุ่นได้ที่นี่", "每天一關，大約 10 分鐘，可以免費開始。": "วันละหนึ่งด่าน ประมาณ 10 นาที เริ่มได้ฟรี", "考 JLPT": "เตรียมสอบ JLPT", "聽歌看影片學": "เรียนจากเพลงและวิดีโอ", "跟 AI 開口說": "ฝึกพูดกับ AI", "每天一關：小劇場開場": "วันละหนึ่งด่าน: เปิดด้วยละครสั้น", "歌詞逐句拆解": "แยกเนื้อเพลงทีละประโยค", "三種學法，": "สามวิธีเรียน ", "挑你喜歡的。": "เลือกแบบที่คุณชอบ", "每天闖一關": "วันละหนึ่งด่าน", "小劇場 → 單字 → 文法 → 小測驗": "ละครสั้น → คำศัพท์ → ไวยากรณ์ → แบบทดสอบย่อย", "用歌和影片學": "เรียนจากเพลงและวิดีโอ", "歌詞逐句拆解，單字點一下就收": "แยกเนื้อเพลงทีละประโยค แตะคำเพื่อบันทึก", "選個情境，一來一往練對話": "เลือกสถานการณ์แล้วฝึกสนทนาโต้ตอบ", "個單字": "คำศัพท์", "個文法": "ไวยากรณ์", "模擬考": "ข้อสอบจำลอง", "考試工具都在": "เครื่องมือเตรียมสอบครบ", "計時模考・SRS 間隔複習": "ข้อสอบจำลองจับเวลา · ทบทวนแบบเว้นระยะ SRS", "單字文法免費看": "ดูคำศัพท์และไวยากรณ์ฟรี", "工具每天有額度": "เครื่องมือมีโควตาฟรีทุกวัน", "自然語音每天 10 句": "เสียงธรรมชาติวันละ 10 ประโยค", "無限次練習": "ฝึกได้ไม่จำกัด", "跨裝置雲端同步": "ซิงก์คลาวด์ข้ามอุปกรณ์", "全站自然語音": "เสียงธรรมชาติทั้งเว็บ", "AI 對話每天 5 場": "สนทนากับ AI วันละ 5 ครั้ง", "最划算": "คุ้มที่สุด", "今天的第一關，大約 10 分鐘。": "ด่านแรกของวันนี้ ประมาณ 10 นาที"}};
+
+  try {
+    var M = window.__UI_MAP = window.__UI_MAP || {};
+    for (var k in EN) if (!Object.prototype.hasOwnProperty.call(M, k)) M[k] = EN[k];
+    ['ko', 'vi', 'id', 'th'].forEach(function (c) {
+      var p = window.__L10N && window.__L10N[c]; if (!p) return;
+      p.ui = p.ui || {};
+      var X = LX[c] || {};
+      for (var k2 in EN) if (!Object.prototype.hasOwnProperty.call(p.ui, k2)) p.ui[k2] = X[k2] || EN[k2];
+    });
+  } catch (e) {}
+})();
+</script>
 <script src="translate-layer.js"></script>
 <script src="back-to-top.js"></script>
 <script defer src="newbie-offer.js"></script>
