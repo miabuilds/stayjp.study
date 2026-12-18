@@ -11,17 +11,17 @@
   :root{ --bg:#F6F4EF;--panel:#FFFFFF;--bg3:#EFECE5;--ink:#2C2C2C;--ink2:#6B6B6B;--ink3:#9A9A9A;--line:#E7E3DC;--accent:#C6553B;--accent2:#D4654A;--soft:#C6553B14;--me:#C6553B;--ai:#EFECE5;--ok:#15803d;--bad:#c2410c;--warn:#b45309;--serif:"Noto Serif TC","Songti TC",serif;--sh:0 1px 2px rgba(40,30,20,.05),0 8px 24px rgba(40,30,20,.06); }
   @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161615;--panel:#211F1D;--bg3:#2A2724;--ink:#EDEBE7;--ink2:#A7A29B;--ink3:#6E6A64;--line:#332F2B;--accent:#E8734A;--accent2:#E8734A;--soft:#E8734A1c;--me:#C6553B;--ai:#2A2724;--ok:#4ade80;--bad:#fb923c;--warn:#fbbf24;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);}}
   :root[data-theme=dark]{--bg:#161615;--panel:#211F1D;--bg3:#2A2724;--ink:#EDEBE7;--ink2:#A7A29B;--ink3:#6E6A64;--line:#332F2B;--accent:#E8734A;--accent2:#E8734A;--soft:#E8734A1c;--me:#C6553B;--ai:#2A2724;--ok:#4ade80;--bad:#fb923c;--warn:#fbbf24;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);}
-  .backbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px 8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:600;line-height:1}
+  .backbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px 8px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink2);text-decoration:none;font-size:14.5px;font-weight:600;line-height:1}
   .backbtn:active{transform:scale(.96)}
+  #app .backbtn{min-height:44px}   /* icons.js 會後注入一條 40px 的共用規則,這頁要 44 */
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
   .wrap{max-width:680px;margin:0 auto;padding:16px 20px 40px}
-  .gate{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
   .banner{background:var(--warn);color:#fff;font-size:12px;text-align:center;padding:6px}
-  .btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 15px;cursor:pointer}
+  .btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 15px;min-height:44px;cursor:pointer}
   .btn:hover{border-color:var(--accent)} .btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)} .btn.pri:hover{background:var(--accent2)}
   .btn:disabled{opacity:.5;cursor:default}
-  .btn.sm{padding:6px 11px;font-size:13px}
+  .btn.sm{padding:8px 12px;font-size:14px}
   h1{font-family:var(--serif);font-size:clamp(23px,4.6vw,29px);font-weight:700;line-height:1.25;margin-bottom:5px;text-wrap:balance} .sub{color:var(--ink2);font-size:13px;line-height:1.6;margin-bottom:14px}
   a.back{color:var(--ink2);text-decoration:none;font-size:13px}
 
@@ -29,6 +29,8 @@
   .lvtabs{display:flex;gap:6px;margin:12px 0}
   .lvtab{flex:1;text-align:center;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:10px;padding:8px 0;cursor:pointer}
   .lvtab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .lvtab{min-width:44px}
+  .cf .lvtabs{gap:4px}
   .lvtab small{display:block;font-size:10px;font-weight:500;opacity:.8;margin-top:1px}
   .scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
   /* 情境卡改版(2026-10-20 Mia:小圖 AI 感重)—— 換成同一套手繪小狸場景插畫當卡片主圖,文字在下 */
@@ -77,7 +79,7 @@
   .cf{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:16px}
   .cf-lb{font-size:12.5px;font-weight:800;color:var(--ink3);letter-spacing:.04em;margin-bottom:8px}
   .cf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-  .cf-chip{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:16px;padding:7px 13px;cursor:pointer}
+  .cf-chip{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--bg3);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:7px 15px;cursor:pointer}
   .cf-chip:hover,.cf-chip.on{border-color:var(--accent);color:var(--accent);background:var(--soft)}
   .cf-f{display:block;margin-bottom:14px}
   .cf-f>span{display:block;font-size:13.5px;font-weight:700;margin-bottom:6px}
@@ -90,7 +92,8 @@
   .cf-note{color:var(--ink3);font-size:12px;line-height:1.6;margin-top:10px}
   /* 對話中:即點即查提示 + 彈窗吃本頁配色(ux-extras 的變數名跟本頁不同 → 深色模式對齊) */
   .lk-hint{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);background:var(--panel);border:1px dashed var(--accent);border-radius:12px;padding:6px 11px}
-  .lk-hint button{font:inherit;font-size:12px;color:var(--ink3);background:none;border:0;padding:0 0 0 4px;cursor:pointer}
+  .lk-hint{padding:0 0 0 12px;font-size:13.5px;line-height:1.5}
+  .lk-hint button{flex:none;font:inherit;font-size:14px;color:var(--ink3);background:none;border:0;min-width:44px;min-height:44px;padding:0;cursor:pointer}
   /* 虛線本頁自帶:ux-extras 的 .jlk 樣式要等第一次點查才注入 → 沒點過之前提示說「點有虛線」卻看不到虛線 */
   .bubble.ai .jlk{cursor:pointer;border-radius:3px;border-bottom:1.5px dotted var(--accent)}
   #jlkPop a.jact{text-decoration:none}   /* 未收錄詞的「中文辭典/Jisho」連結鈕:跟發音/收藏同款,不要底線 */
@@ -99,18 +102,25 @@
   #tutorPanel{--bg2:var(--panel);--tx:var(--ink);--tx2:var(--ink2);--tx3:var(--ink3);--bd:var(--line);--bg:var(--bg3);--bg3:var(--ai);--ac:var(--accent);--ac2:var(--accent)}
   /* 這頁的小狸入口是每個 AI 泡泡的「解析」鈕;浮動小狸會壓到輸入列右側的送出鈕 → 不顯示 */
   #tutorFab,#tutorHint{display:none!important}
-  .spk.parse{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;font-weight:700;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--ink2);margin-left:2px;line-height:1.3}
-  .spk.parse i{color:var(--accent)}
   .sc-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3);margin:2px 0 10px}
   .sc-prog .bar{flex:0 0 90px;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
   .sc-prog .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 
-  /* 對話畫面 */
-  .chatbar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);margin:0 -8px 14px;border-radius:0 0 16px 16px}
+  /* 對話畫面(2026-12-18 改版:頂欄瘦身=返回+標題+看點評+設定;其餘選項收進右上的設定面板) */
+  .chatbar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);margin:0 -8px 14px;border-radius:0 0 16px 16px}
+  #chat .chatbar{flex-wrap:nowrap;gap:4px;padding:6px 6px;margin:0 -6px 14px}
+  #review .chatbar .ttl,#logs .chatbar .ttl,#logview .chatbar .ttl,#create .chatbar .ttl{flex-direction:row;align-items:center;gap:6px;min-width:max-content}   /* 窄螢幕放不下就讓按鈕換行,標題不要被擠成直排 */
   #chat.has-bg .chatbar{background:var(--veil);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:0;box-shadow:0 1px 6px rgba(0,0,0,.06)}
-  .chatbar .ttl{font-weight:700;font-size:15px;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
-  .chatbar .t-jp{font-size:16px;font-weight:800;color:var(--accent);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .chatbar .t-sub{font-size:11.5px;font-weight:500;color:var(--ink3);line-height:1.2}
+  .chatbar .ttl{font-weight:700;font-size:15px;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+  .chatbar .t-jp{font-size:17px;font-weight:800;color:var(--accent);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .chatbar .t-sub{font-size:12.5px;font-weight:500;color:var(--ink2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  /* 頂欄圖示鈕:看起來輕,但點擊範圍 48×48(長輩也按得到) */
+  .cbtn{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .18s cubic-bezier(.32,.72,0,1),background .2s ease}
+  .cbtn:active{transform:scale(.92);background:var(--soft)}
+  .cbtn[aria-expanded=true]{background:var(--soft);color:var(--accent)}
+  .cpill{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:transform .18s cubic-bezier(.32,.72,0,1)}
+  .cpill i{color:var(--accent)}
+  .cpill:active{transform:scale(.965)}
   :root{--veil:rgba(246,244,239,.87)}
   @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--veil:rgba(22,22,21,.91)}}
   :root[data-theme=dark]{--veil:rgba(22,22,21,.91)}
@@ -121,7 +131,7 @@
       background-size:100% 100%, auto 100%;
       background-repeat:no-repeat;
       background-position:center, center top;
-      /* 圖寬 ≈ 100vh × (480/787) ≈ 61vh → 羽化帶貼著圖緣(50% ± ~30vh) */
+      /* 圖寬 ≈ 視窗高 × (480/787) ≈ 61vh → 羽化帶貼著圖緣(50% ± ~30vh) */
       -webkit-mask-image:linear-gradient(90deg,transparent calc(50% - 28vh),#000 calc(50% - 15vh),#000 calc(50% + 15vh),transparent calc(50% + 28vh));
       mask-image:linear-gradient(90deg,transparent calc(50% - 28vh),#000 calc(50% - 15vh),#000 calc(50% + 15vh),transparent calc(50% + 28vh));
     }
@@ -132,8 +142,8 @@
   #chat{display:flex;flex-direction:column}
   #chat .inbar{margin-top:auto}   /* 輸入列壓底;msgs 不撐高(撐高會把開場訊息留在視野外,像 bug) */
   #chat .msgs{padding-bottom:12px}
-  .wrap.chatting{padding-bottom:0}   /* wrap 的 40px 底 padding 會把 sticky 擋在離底 40px 上(sticky 出不了父容器) */
-  .inbar{position:sticky;bottom:0;z-index:4;background:var(--bg);padding:12px 8px calc(env(safe-area-inset-bottom, 0px) + 16px);margin:12px -8px 0;border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+  .wrap.chatting{padding:0 12px}   /* 底 padding 會把 sticky 擋在離底 40px 上(sticky 出不了父容器);對話畫面左右收窄、頂欄貼頂 */
+  .inbar{position:sticky;bottom:0;z-index:4;background:var(--bg);padding:12px 6px calc(env(safe-area-inset-bottom, 0px) + 12px);margin:12px -6px 0;border-top:1px solid var(--line);border-radius:18px 18px 0 0}
   #chat.has-bg .inbar{background:var(--veil);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:0;box-shadow:0 -1px 6px rgba(0,0,0,.06)}
   .msgs{display:flex;flex-direction:column;gap:12px;min-height:40px}
   .msg{display:flex;flex-direction:column;max-width:86%}
@@ -143,19 +153,26 @@
   .bubble.ai{background:var(--ai);border-bottom-left-radius:5px}
   .bubble.me{background:var(--me);color:#fff;border-bottom-right-radius:5px}
   .bjp{font-size:17px;font-weight:600}
-  .bubble.ai .bjp{display:flex;align-items:flex-start;gap:8px}
-  .spk{flex-shrink:0;cursor:pointer;border:0;background:none;color:var(--accent);font-size:15px;padding:0;line-height:1.4}
+  /* 泡泡底下的動作列(播放/收藏/解析):原本擠在句子右邊、字只有 15px 大,很難按 → 每顆 44×44 */
+  .spk{flex:none;cursor:pointer;border:0;background:none;color:var(--accent);font:inherit;font-size:19px;line-height:1;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:22px;transition:transform .18s cubic-bezier(.32,.72,0,1)}
+  .spk:active{transform:scale(.9)}
+  .bact{display:flex;align-items:center;gap:2px;margin:2px 0 0 2px}
+  .spk.parse{gap:5px;padding:0 6px;font-size:14px;font-weight:700;color:var(--ink2)}
+  .spk.parse>span{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+  .spk.parse i{color:var(--accent)}
+  #app.no-furi .msgs rt,#app.no-furi .hints rt{display:none}
   .bjp ruby rt{font-size:10px;color:var(--accent2);font-weight:500}
   .hint-chip ruby rt{font-size:9px;opacity:.85}
   .hint-chip .jlk{pointer-events:none;border-bottom:none}   /* 提示卡整張是按鈕,字內不攔截點擊 */
-  .bkana{color:var(--accent2);font-size:12.5px;margin-top:3px}
-  .bzh{color:var(--ink2);font-size:12.5px;margin-top:3px}
+  .bkana{color:var(--accent2);font-size:13px;margin-top:3px}
+  .bzh{color:var(--ink2);font-size:14px;margin-top:4px}
   .msg.me .bkana,.msg.me .bzh{color:#ffffffcc}
   .fixbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.16);font-size:14px}
   .fixbox small{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#fff;opacity:.9}
-  .fixbox .fixjp{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:15px}
+  .fixbox .fixjp{display:flex;align-items:center;gap:2px;margin-top:3px;font-size:15px}
+  .fixbox .fixjp>span{flex:1;min-width:0}
   .fixbox .fixjp rt{color:#ffffffcc}
-  .fixbox .spk{color:#fff;border-color:rgba(255,255,255,.5);background:transparent}
+  .fixbox .spk{color:#fff;margin:-6px -6px -6px 0}
   .fixbox em{display:block;font-style:normal;font-size:12.5px;color:#ffffffd9;margin-top:4px}
   .fixgood{margin-top:6px;font-size:12.5px;color:#ffffffe6;display:flex;gap:4px;align-items:baseline;flex-wrap:wrap}
   .fixgood span{flex:1;min-width:0}
@@ -164,45 +181,100 @@
   .typing{color:var(--ink3);font-size:13px;padding:4px 2px;animation:tpulse 1.2s ease-in-out infinite}
   @keyframes tpulse{0%,100%{opacity:.35}50%{opacity:1}}
 
-  .inbar{position:sticky;bottom:0;background:var(--bg);padding-top:12px;margin-top:14px}
-  .inrow{display:flex;gap:8px;align-items:flex-end}
-  .say{flex:1;min-height:44px;max-height:120px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink);resize:none}
-  /* 麥克風(KOL 回饋:收音體驗不好)— 原本是灰色小方鈕,錄音中只有底色變,很難看出有沒有在聽。
-     改成跟跟讀卡一樣的圓形主色鈕;錄音中紅色+擴散光圈、輸入框紅框、下方「聽你說…」閃點,停了以後送出鈕亮一下 */
-  .rec{font-size:19px;flex-shrink:0;width:46px;height:46px;padding:0;border-radius:50%;background:var(--panel);border:2px solid var(--accent);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;position:relative}
-  .rec.on{background:var(--bad);border-color:var(--bad);color:#fff;animation:recPulse 1.6s ease-out infinite}
+  /* 輸入區:一張卡 = 上排「輸入框+送出」、下排「提示・翻譯 …… 大顆的用說的」。主要動作只有一顆(麥克風) */
+  .composer{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:8px;box-shadow:var(--sh);transition:border-color .2s ease}
+  .composer.listening{border-color:var(--bad)}
+  .inrow{display:flex;gap:6px;align-items:flex-end}
+  .say{flex:1;min-width:0;min-height:48px;max-height:120px;font:inherit;font-size:16px;line-height:1.5;border:0;border-radius:14px;padding:12px 10px;background:transparent;color:var(--ink);resize:none}
+  .say:focus{outline:none}
+  .composer:focus-within{border-color:var(--accent)}
+  .composer.listening:focus-within{border-color:var(--bad)}
+  .sendb{flex:none;min-height:48px;padding:0 18px;border-radius:16px;font-size:15.5px;font-weight:800;background:var(--soft);color:var(--accent);border-color:transparent;white-space:nowrap}
+  .sendb:hover{border-color:var(--accent)}
+  .crow{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .crow .grow{flex:1;min-width:0}
+  .tool{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;height:48px;padding:0 13px;border-radius:24px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:transform .18s cubic-bezier(.32,.72,0,1),opacity .2s ease}
+  .tool i{color:var(--accent)}
+  .tool:active{transform:scale(.965)}
+  .tool:disabled{opacity:.42;cursor:default}
+  .tool.has::after{content:'';position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+  .tool[aria-expanded=true]{border-color:var(--accent);background:var(--soft)}
+  .crow.tight .tool{padding:0}
+  .crow.tight .tool>span{display:none}
+  /* 麥克風(KOL 回饋:收音體驗不好)— 這頁最大的一顆:實心主色膠囊+字。錄音中變紅+擴散光圈、輸入卡紅框、下方「聽你說…」閃點 */
+  .rec{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:56px;height:56px;padding:0 22px;border-radius:28px;border:0;background:var(--accent);color:#fff;font:inherit;font-size:16.5px;font-weight:800;letter-spacing:.02em;white-space:nowrap;cursor:pointer;position:relative;box-shadow:0 8px 18px -8px var(--accent);transition:transform .18s cubic-bezier(.3,1.4,.6,1),background .2s ease}
+  .rec:active{transform:scale(.965)}
+  .rec .i-stop{display:none}
+  .rec.on{background:var(--bad);animation:recPulse 1.6s ease-out infinite}
+  .rec.on .i-mic{display:none}
+  .rec.on .i-stop{display:inline}
+  .crow.tight2 .rec{padding:0 16px}
+  .crow.tight2 .rec #recLb{display:none}
   @keyframes recPulse{0%{box-shadow:0 0 0 0 rgba(194,65,12,.45)}70%{box-shadow:0 0 0 12px rgba(194,65,12,0)}100%{box-shadow:0 0 0 0 rgba(194,65,12,0)}}
-  .say.listening{border-color:var(--bad);box-shadow:0 0 0 3px rgba(194,65,12,.12)}
+  #inNote{font-size:13px;line-height:1.5;margin:8px 4px 0}
   #inNote.live{color:var(--bad);font-weight:700}
   #inNote.live::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:1px;animation:tpulse 1s ease-in-out infinite}
   #sendBtn.ready{animation:sendReady 1.2s ease-in-out 2}
   @keyframes sendReady{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
   .muted{color:var(--ink3);font-size:12px;margin-top:6px}
-  .err{color:var(--bad);font-size:13px;margin-top:6px}
-  .hints{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-  /* 翻譯鈕(回饋:想用中文打,再翻成日文送出) */
-  .transrow{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-  .trans-btn{font:inherit;font-size:13px;font-weight:700;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-  .trans-btn:disabled{opacity:.45;cursor:default}
-  .trans-note{font-size:12px;color:var(--ink2);line-height:1.6;flex:1;min-width:0}
-  .trans-note button{font:inherit;font-size:12px;color:var(--ac,#d4654a);background:none;border:0;padding:0 0 0 6px;cursor:pointer;text-decoration:underline}
-  .hint-toggle{font:inherit;font-size:13px;color:var(--ink2);background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:7px 14px;cursor:pointer}
-  .hint-toggle:hover{color:var(--accent);border-color:var(--accent)}
-  .hints-lb{width:100%;font-size:12px;color:var(--ink2);margin-bottom:-2px}
-  .hint-chip{background:var(--soft);border:1px solid var(--accent);color:var(--ink);border-radius:14px;padding:7px 12px;font-size:14px;cursor:pointer;text-align:left;line-height:1.45;font-family:inherit}
-  .hint-chip:hover{background:var(--accent);color:#fff}
-  .hint-chip .hz{display:block;font-size:11px;opacity:.72;margin-top:1px}
-  .hint-chip:hover .hz{color:#fff;opacity:.9}
-  .cnbtn.off{opacity:.5;text-decoration:line-through}
-  .wchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .wchip{font:inherit;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 9px;cursor:pointer;color:var(--ink);display:inline-flex;gap:5px;align-items:baseline}
+  .err{color:var(--bad);font-size:14px;margin-top:6px;line-height:1.6}
+  .hints{display:flex;flex-wrap:wrap;gap:8px}
+  .hints:not(:empty){margin-bottom:12px}
+  /* 翻譯(回饋:想用中文打,再翻成日文送出)— 按鈕在輸入卡下排,這行只放結果說明 */
+  .trans-note{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;font-size:13.5px;color:var(--ink2);line-height:1.6;padding:0 4px;overflow-wrap:anywhere}
+  .trans-note:not(:empty){margin-bottom:12px}
+  .trans-note button{font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer;text-decoration:underline}
+  .hints-lb{width:100%;font-size:13.5px;color:var(--ink2);padding:0 4px}
+  .hint-chip{flex:1;min-width:0;min-height:48px;background:var(--panel);border:1px solid var(--accent);color:var(--ink);border-radius:16px;padding:8px 14px;font-size:15px;cursor:pointer;text-align:left;line-height:1.45;font-family:inherit;overflow-wrap:anywhere}
+  .hint-chip:active{background:var(--soft)}
+  .hint-chip .hz{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+  .wchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .wchip{font:inherit;font-size:13px;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 12px;cursor:pointer;color:var(--ink);display:inline-flex;gap:6px;align-items:center;text-align:left}
   .wchip:hover{border-color:var(--accent)}
-  .wchip b{font-size:13px}
+  .wchip b{font-size:14.5px}
   .wchip .wr{color:var(--accent2)}
   .wchip .wz{color:var(--ink2)}
-  .hint-wrap{display:inline-flex;align-items:stretch;gap:4px}
-  .hint-spk{font:inherit;border:1px dashed var(--line);background:none;border-radius:12px;padding:0 9px;cursor:pointer;font-size:13px}
-  .hint-spk:hover{border-color:var(--accent)}
+  .hint-wrap{display:flex;align-items:stretch;gap:6px;width:100%}
+  .hint-spk{flex:none;font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--accent);border-radius:16px;width:48px;min-height:48px;padding:0;cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+  .hint-spk:active{background:var(--soft)}
+  @media(max-height:560px){.rec{height:52px}.say{min-height:44px;padding:10px}.sendb{min-height:44px}#chat .chatbar{margin-bottom:10px}}
+
+  /* ── 對話設定面板:右上角長出來的卡片。動作語言同 intro-sheet.js(只動 transform/opacity) ── */
+  .cset{position:fixed;inset:0;z-index:800;background:rgba(20,16,12,0);transition:background .3s ease;-webkit-tap-highlight-color:transparent;touch-action:none}
+  .cset[hidden]{display:none}
+  .cset.in{background:rgba(20,16,12,.26)}
+  .cset-card{position:absolute;top:62px;right:12px;width:min(372px,calc(100% - 20px));max-height:calc(100% - 74px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:24px;box-shadow:0 20px 56px rgba(0,0,0,.24);padding:4px 8px 10px;outline:none;transform-origin:calc(100% - 24px) 0;transform:translate3d(0,-10px,0) scale(.86);opacity:0;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .24s ease;will-change:transform,opacity}
+  .cset.in .cset-card{transform:none;opacity:1}
+  .cset.out .cset-card{transform:translate3d(0,-8px,0) scale(.9);opacity:0;transition:transform .36s cubic-bezier(.4,0,.8,.4),opacity .3s cubic-bezier(.4,0,.8,.4)}
+  .cs-hd{position:sticky;top:-4px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -8px;padding:6px 6px 6px 20px;background:var(--panel);border-bottom:1px solid var(--line);border-radius:24px 24px 0 0}
+  .cs-hd b{font-size:16.5px;font-weight:800}
+  .cs-sec{padding:10px 12px 2px;font-size:13px;font-weight:800;color:var(--ink3);letter-spacing:.06em}
+  .cs-sec~.cs-sec{margin-top:8px;border-top:1px solid var(--line);padding-top:14px}
+  .cs-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:10px;width:100%;min-height:60px;padding:9px 12px;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;text-align:left;box-sizing:border-box}
+  button.cs-row{cursor:pointer}
+  .cs-ic{display:flex;align-items:center;justify-content:center;width:28px;height:28px;color:var(--accent);font-size:17px;font-weight:800;line-height:1}
+  .cs-tx b{display:block;font-size:15.5px;font-weight:700;line-height:1.4}
+  .cs-tx small{display:block;font-size:13px;color:var(--ink2);line-height:1.5;margin-top:1px}
+  .cs-go{color:var(--ink3);display:flex}
+  /* 開關:58×34(Amico 的偏小);整列都能點 */
+  .cs-sw{position:relative;flex:none;width:58px;height:34px;border-radius:17px;background:var(--bg3);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .25s ease,box-shadow .25s ease}
+  .cs-sw span{position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.28);transition:transform .34s cubic-bezier(.32,.72,0,1)}
+  .cs-row[aria-checked=true] .cs-sw{background:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .cs-row[aria-checked=true] .cs-sw span{transform:translate3d(24px,0,0)}
+  .cs-chips{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:8px}
+  .cs-chip{min-height:44px;min-width:64px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .18s cubic-bezier(.32,.72,0,1),background .2s ease,border-color .2s ease,color .2s ease}
+  .cs-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .cs-chip:active{transform:scale(.95)}
+  /* 內容跟在卡片後面一列一列浮上來 */
+  .cset .cs-row,.cset .cs-sec{opacity:0;transform:translate3d(0,10px,0);transition:opacity .4s ease,transform .5s cubic-bezier(.22,1,.36,1),background .2s ease}
+  .cset.in .cs-row,.cset.in .cs-sec{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 26ms + 70ms)}
+  .cset.in button.cs-row:active{transform:scale(.965);background:var(--soft);transition-delay:0s}
+  .cset.out .cs-row,.cset.out .cs-sec{opacity:1;transform:none;transition:none}
+  @media(prefers-reduced-motion:reduce){
+    .cset,.cset-card,.cset .cs-row,.cset .cs-sec,.cs-sw,.cs-sw span,.cs-chip,.cbtn,.cpill,.tool,.rec,.spk{transition-duration:.01s!important;transition-delay:0s!important}
+    .cset-card,.cset.out .cset-card,.cset .cs-row,.cset .cs-sec{transform:none}
+    .rec.on,#sendBtn.ready,.typing,#inNote.live::before{animation:none}
+  }
 
   /* 點評 */
   .review{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:18px;margin-top:8px}
@@ -236,7 +308,7 @@
     <div class="sc-prog" id="scProg"></div>
     <div class="scenes" id="scenes"></div>
     <div class="muted" style="margin-top:14px"><i data-ic=bulb></i> AI 回覆與評分由模型自動生成,可能有誤,僅供練習參考。 這是「對話」練習;想練單句跟讀請到 <a href="speak.html" style="color:var(--accent)">跟讀練習</a>。</div>
-    <div style="margin-top:10px"><button class="btn sm" onclick="openLogs()"><i data-ic=clock></i> 對話紀錄</button> <button class="btn sm" onclick="FavSents.open()">⭐ 收藏句</button></div>
+    <div style="margin-top:10px"><button class="btn sm" onclick="openLogs()"><i data-ic=clock></i> 對話紀錄</button> <button class="btn sm" onclick="FavSents.open()"><i data-ic=star></i> 收藏句</button></div>
   </div>
 
   <!-- 自創情境表單 -->
@@ -251,19 +323,26 @@
   <!-- 對話 -->
   <div id="chat" style="display:none">
     <div class="chatbar">
+      <button type="button" class="cbtn" id="chatBack" onclick="leaveChat()" aria-label="返回"><i data-ic=arrowLeft data-sz=24></i></button>
       <span class="ttl" id="chatTtl"></span>
-      <button class="btn sm cnbtn" id="cnBtn" onclick="toggleZh()" title="關掉中文,只靠日文和語音理解,練聽力">中文</button>
-      <button class="btn sm" id="endBtn" onclick="endChat()">看點評</button>
-      <button class="btn sm" id="topicBtn" onclick="backToPick()">換題</button>
+      <button type="button" class="cpill" id="endBtn" onclick="endChat()"><i data-ic=clipboard></i><span>看點評</span></button>
+      <button type="button" class="cbtn" id="setBtn" onclick="ChatSet.toggle()" aria-label="對話設定" aria-haspopup="dialog" aria-expanded="false"><i data-ic=settings data-sz=24></i></button>
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="inbar">
       <div class="hints" id="hints"></div>
-      <div class="transrow"><button class="trans-btn" id="transBtn" onclick="transMine()"><i data-ic=globe></i> <span>翻譯</span></button><span class="trans-note" id="transNote"></span></div>
-      <div class="inrow">
-        <button id="recBtn" class="btn rec" onclick="toggleRec()"><i data-ic=mic></i></button>
-        <textarea id="say" class="say" rows="1" placeholder="用說的或打字…"></textarea>
-        <button class="btn pri" id="sendBtn" onclick="sendMine()">送出</button>
+      <div class="trans-note" id="transNote"></div>
+      <div class="composer" id="composer">
+        <div class="inrow">
+          <textarea id="say" class="say" rows="1" placeholder="用說的或打字…"></textarea>
+          <button type="button" class="btn sendb" id="sendBtn" onclick="sendMine()">送出</button>
+        </div>
+        <div class="crow" id="crow">
+          <button type="button" class="tool" id="hintBtn" onclick="toggleHints()" aria-expanded="false" disabled><i data-ic=bulb data-sz=20></i><span>提示</span></button>
+          <button type="button" class="tool" id="transBtn" onclick="transMine()"><i data-ic=globe data-sz=20></i><span>翻譯</span></button>
+          <span class="grow"></span>
+          <button type="button" id="recBtn" class="rec" onclick="toggleRec()"><span class="i-mic"><i data-ic=mic data-sz=24></i></span><span class="i-stop"><i data-ic=stop data-sz=24></i></span><span id="recLb">用說的</span></button>
+        </div>
       </div>
       <div class="muted" id="inNote"></div>
     </div>
@@ -409,14 +488,23 @@ let activeLv = (function(){ try{ return localStorage.getItem('sc_lv')||'N4'; }ca
 let scene = null;
 let history = [];      // {role:'ai'|'me', text, kana, zh, coach}
 let busy = false;
-let showZh = true;     // 對話中是否顯示中文翻譯;關掉 → 只靠日文+語音理解,練聽力
-function toggleZh(){ showZh=!showZh; const b=document.getElementById('cnBtn'); if(b) b.classList.toggle('off',!showZh); renderMsgs(); }
+// 對話偏好(2026-12-18 設定面板):翻譯/假名/自動播放/背景圖,記在 localStorage,下次進來照舊
+const CP_KEY='sc_prefs';
+const _cp=(function(){ const d={zh:true,furi:true,auto:true,bg:true}; try{ const v=JSON.parse(localStorage.getItem(CP_KEY)||'null'); if(v&&typeof v==='object') for(const k in d) if(typeof v[k]==='boolean') d[k]=v[k]; }catch(e){} return d; })();
+function cpSave(){ try{ localStorage.setItem(CP_KEY, JSON.stringify(_cp)); }catch(e){} }
+function applyChatPrefs(){
+  const app=document.getElementById('app'); if(app) app.classList.toggle('no-furi', !_cp.furi);
+  const c=document.getElementById('chat'); if(c) c.classList.toggle('has-bg', c.dataset.bgok==='1' && _cp.bg);
+}
+let showZh = _cp.zh;     // 對話中是否顯示中文翻譯;關掉 → 只靠日文+語音理解,練聽力
+function toggleZh(){ showZh=!showZh; _cp.zh=showZh; cpSave(); if(scene) renderMsgs(); }
 
 // ── 畫面切換 ──
 function show(id){
   ['pick','create','chat','review','logs','logview'].forEach(x=>document.getElementById(x).style.display = x===id?(x==='chat'?'flex':'block'):'none');
   const wrap=document.querySelector('.wrap'); if(wrap) wrap.classList.toggle('chatting', id==='chat');
-  if(id==='chat') requestAnimationFrame(fitChatHeight);
+  if(id==='chat') requestAnimationFrame(function(){ fitChatHeight(); fitComposer(); });
+  else { try{ ChatSet.close(true); }catch(e){} }
 }
 // #chat 撐到視窗底:輸入列(sticky)訊息少時也貼底。鍵盤開合/轉向重算。
 function fitChatHeight(){
@@ -424,7 +512,14 @@ function fitChatHeight(){
   const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
   c.style.minHeight=Math.max(320, vh - c.getBoundingClientRect().top - 14)+'px';
 }
-try{ (window.visualViewport||window).addEventListener('resize', fitChatHeight); }catch(e){}
+// 輸入卡下排放不下(窄螢幕、外語字比較長)就先收掉「提示/翻譯」的字只留圖示,再不夠才收麥克風的字;按鈕大小不變
+function fitComposer(){
+  const r=document.getElementById('crow'); if(!r||!r.offsetParent) return;
+  r.classList.remove('tight','tight2');
+  if(r.scrollWidth>r.clientWidth+1) r.classList.add('tight');
+  if(r.scrollWidth>r.clientWidth+1) r.classList.add('tight2');
+}
+try{ (window.visualViewport||window).addEventListener('resize', function(){ fitChatHeight(); fitComposer(); }); }catch(e){}
 function renderLvTabs(){
   const D={N5:enOr('最基本','Basics'),N4:enOr('日常','Daily'),N3:enOr('中級','Intermediate'),N2:enOr('中上','Upper-int'),N1:enOr('高階','Advanced')};
   const h = LEVELS.map(lv=>
@@ -448,7 +543,7 @@ function renderScenes(){
   const cnt = scCounts();
   const sceneCard = s => {
     const done = cnt[s.k] ? `<span class="sc-done">✓ ${enOr('練過','×')}${cnt[s.k]}${enOr('次','')}</span>` : '';
-    return `<div class="scene" onclick="startChat('${s.k}')">${done}<div class="sc-img"><img src="images/scenes/card/${sceneImgK(s.k)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=sc-emo>${esc(s.ic||'💬')}</span>'"></div><div class="sc-body"><div class="jpw">${s.yomi?`<ruby>${esc(s.jp)}<rt>${esc(s.yomi)}</rt></ruby>`:esc(s.jp)}</div><div class="t">${esc(sceneTitle(s))}</div><div class="d">${esc(s.dE?enOr(s.d,s.dE):s.d)}</div></div></div>`;
+    return `<div class="scene" onclick="startChat('${s.k}')">${done}<div class="sc-img"><img src="images/scenes/card/${sceneImgK(s.k)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=sc-emo><i data-ic=chat data-sz=36></i></span>'"></div><div class="sc-body"><div class="jpw">${s.yomi?`<ruby>${esc(s.jp)}<rt>${esc(s.yomi)}</rt></ruby>`:esc(s.jp)}</div><div class="t">${esc(sceneTitle(s))}</div><div class="d">${esc(s.dE?enOr(s.d,s.dE):s.d)}</div></div></div>`;
   };
   let h = '';
   // 繼續上次:一鍵回到上次的場景+難度(降低「今天練什麼」的選擇門檻)
@@ -545,6 +640,17 @@ function startCustom(){
   const ttl=place.length>14? place.slice(0,14)+'…' : place;
   startChat('custom', { k:'custom', ic:'✏️', jp:'', t:ttl, ur:me, voice:'f', desc });
 }
+// 頂欄返回/設定裡的「換主題」:已經聊了幾句又還沒看點評 → 先問一聲(看點評才會存紀錄,返回鍵比原本的「換題」容易誤觸)
+async function leaveChat(){
+  try{ ChatSet.close(); }catch(e){}
+  const mine=history.filter(h=>h.role==='me').length;
+  if(mine>0 && !_logSaved && window.AppUI && AppUI.confirm){
+    const ok=await AppUI.confirm(enOr('要離開這場對話嗎?還沒看點評就離開,這場不會留在對話紀錄裡。','Leave this chat? If you leave before the review, it will not be saved to your history.'),
+      { okText:enOr('離開','Leave'), cancelText:enOr('繼續聊','Keep chatting') });
+    if(!ok) return;
+  }
+  backToPick();
+}
 function backToPick(){ hardStopRec(); try{ if(_turnAbort) _turnAbort.abort(); }catch(e){} busy=false; setBusy(false); scene=null; history=[]; _logSaved=false; _logDocId=null; show('pick'); }
 
 // ── 開始 / 進行對話 ──
@@ -609,8 +715,9 @@ function startChat(k, customScene){
   const chatEl=document.getElementById('chat');
   const bgOk=['conbini','resto','station','clinic','shop','interview','house','coworker','cityhall','phone','salon','izakaya','delivery','smalltalk','custom','bank','post','moving','dentist','gym','school','trouble','ticket','meeting','friend'];
   const bgK=scene.img||scene.k;
-  if(bgOk.includes(bgK)){ chatEl.style.setProperty('--chatbg','url(images/scenes/bg/'+bgK+'.jpg)'); chatEl.classList.add('has-bg'); }
-  else { chatEl.classList.remove('has-bg'); }
+  if(bgOk.includes(bgK)){ chatEl.style.setProperty('--chatbg','url(images/scenes/bg/'+bgK+'.jpg)'); chatEl.dataset.bgok='1'; }
+  else { chatEl.dataset.bgok=''; }
+  applyChatPrefs();   // 設定裡關掉「場景背景圖」就不掛 has-bg
   show('chat');
   turn();   // AI 先開場
 }
@@ -664,7 +771,7 @@ function addWordEntries(words){
 // 提示「點單字可以查」:每位用戶只出現一次(localStorage),掛在第一則「有可點單字」的 AI 訊息下面
 let _lkHintIdx = -1;
 function lkHintSeen(){ try{ return localStorage.getItem('sc_lk_hint')==='1'; }catch(e){ return true; } }
-function lkHintHTML(){ return `<div class="lk-hint"><i data-ic=search></i> ${enOr('點有虛線的日文單字,可以查意思、收藏','Tap a dotted-underlined Japanese word to look it up')}<button onclick="dismissLkHint()" aria-label="${enOr('關閉','Close')}">✕</button></div>`; }
+function lkHintHTML(){ return `<div class="lk-hint"><i data-ic=search></i> ${enOr('點有虛線的日文單字,可以查意思、收藏','Tap a dotted-underlined Japanese word to look it up')}<button type="button" onclick="dismissLkHint()" aria-label="${enOr('關閉','Close')}">✕</button></div>`; }
 function dismissLkHint(){ _lkHintIdx=-2; try{ localStorage.setItem('sc_lk_hint','1'); }catch(e){} document.querySelectorAll('#msgs .lk-hint').forEach(x=>x.remove()); }
 document.addEventListener('click', function(e){ if(_lkHintIdx>=0 && e.target.closest && e.target.closest('#msgs .jlk')) dismissLkHint(); }, true);
 // 生字本收藏:stayjpAddWord 只有 app.html 有 → 本頁補同格式(word_notebook,app.html 開啟時與雲端聯集合併)
@@ -687,11 +794,11 @@ function aiBubble(m){
   const jp = m.jp || m.text || '';
   addWordEntries(m.words);
   return `<div class="msg ai"><div class="bubble ai">
-    <div class="bjp"><span>${(jp&&window.furiganaHTMLRich)?window.furiganaHTMLRich(jp, kanaOpts(m.words)):(esc(jp)||'…')}</span>${jp?`<button class="spk" title="${enOr('播放','Play')}" onclick="playTTS(${JSON.stringify(jp).replace(/"/g,'&quot;')}, scene&&scene.voice)"><i data-ic=volume></i></button><button class="spk favstar" title="${enOr('收藏這句','Save this sentence')}" onclick="favFromBubble(this)" data-jp="${esc(jp)}" data-kana="${esc(m.kana||'')}" data-zh="${esc(m.zh||'')}">${(window.FavSents&&FavSents.isFav(jp))?'★':'☆'}</button><button class="spk parse" title="${enOr('句子解析','Analyze sentence')}" onclick="parseFromBubble(this)" data-jp="${esc(jp)}"><i data-ic=sparkle></i>${enOr('解析','Analyze')}</button>`:''}</div>
+    <div class="bjp"><span>${(jp&&window.furiganaHTMLRich)?window.furiganaHTMLRich(jp, kanaOpts(m.words)):(esc(jp)||'…')}</span></div>
 
     ${(showZh && m.zh)?`<div class="bzh">${esc(cvt(m.zh))}</div>`:''}
     ${(showZh && m.words)?wordChips(m.words):''}
-  </div></div>`;
+  </div>${jp?`<div class="bact"><button type="button" class="spk" title="${enOr('播放','Play')}" aria-label="${enOr('播放','Play')}" onclick="playTTS(${JSON.stringify(jp).replace(/"/g,'&quot;')}, scene&&scene.voice)"><i data-ic=volume data-sz=21></i></button><button type="button" class="spk favstar" title="${enOr('收藏這句','Save this sentence')}" aria-label="${enOr('收藏這句','Save this sentence')}" onclick="favFromBubble(this)" data-jp="${esc(jp)}" data-kana="${esc(m.kana||'')}" data-zh="${esc(m.zh||'')}">${(window.FavSents&&FavSents.isFav(jp))?'★':'☆'}</button><button type="button" class="spk parse" title="${enOr('句子解析','Analyze sentence')}" onclick="parseFromBubble(this)" data-jp="${esc(jp)}"><span><i data-ic=sparkle></i>${enOr('解析','Analyze')}</span></button></div>`:''}</div>`;
 }
 
 // 解析逐行輕結構
@@ -800,18 +907,28 @@ function cleanHints(arr){
 function renderHints(hints){
   _hints = cleanHints(hints);
   const box=document.getElementById('hints'); if(!box) return;
-  if(!_hints.length){ box.innerHTML=''; return; }
-  box.innerHTML = '<button class="hint-toggle" onclick="expandHints()">'+enOr('<i data-ic=bulb></i> 不知道怎麼接?看提示','<i data-ic=bulb></i> Stuck? See hints')+'</button>';
+  box.innerHTML=''; _hintsOpen=false; syncHintBtn();   // 預設收合;有提示時輸入卡的「提示」鈕亮起(右上角一顆小點)
+}
+let _hintsOpen=false;
+function syncHintBtn(){
+  const b=document.getElementById('hintBtn'); if(!b) return;
+  b.disabled=!_hints.length; b.classList.toggle('has', !!_hints.length && !_hintsOpen); b.setAttribute('aria-expanded', _hintsOpen?'true':'false');
+}
+function toggleHints(){
+  if(!_hints.length) return;
+  if(_hintsOpen){ const box=document.getElementById('hints'); if(box) box.innerHTML=''; _hintsOpen=false; syncHintBtn(); }
+  else expandHints();
 }
 function expandHints(){
   const box=document.getElementById('hints'); if(!box || !_hints.length) return;
+  _hintsOpen=true; syncHintBtn();
   box.innerHTML = '<div class="hints-lb">'+enOr('<i data-ic=speak></i> 可以這樣回(點了會填入,可再改):','<i data-ic=speak></i> You could say (tap to fill in, then edit):')+'</div>' +
     _hints.slice(0,3).map(h=>{
       const parts=String(h).split(/[｜|]/); const jp=(parts[0]||'').trim(); const zh=(parts[1]||'').trim();
       if(!jp) return '';
       const jpHtml = window.furiganaHTMLRich ? window.furiganaHTMLRich(jp) : esc(jp);
       return '<span class="hint-wrap"><button class="hint-chip" onclick="useHint('+JSON.stringify(jp).replace(/"/g,'&quot;')+')">'+jpHtml+(zh?'<span class="hz">'+esc(cvt(zh))+'</span>':'')+'</button>'
-        +'<button class="hint-spk" title="'+enOr('唸給我聽','Hear it')+'" onclick="event.stopPropagation();playTTS('+JSON.stringify(jp).replace(/"/g,'&quot;')+')"><i data-ic=volume></i></button></span>';
+        +'<button type="button" class="hint-spk" title="'+enOr('唸給我聽','Hear it')+'" aria-label="'+enOr('唸給我聽','Hear it')+'" onclick="event.stopPropagation();playTTS('+JSON.stringify(jp).replace(/"/g,'&quot;')+')"><i data-ic=volume></i></button></span>';
     }).join('');
 }
 // AI 回答的關鍵單字卡:単語|よみ|意思;分號隔開。點卡片唸該單字(雲端 TTS)
@@ -856,14 +973,14 @@ async function turn(isRetry){
     while(true){ const {done,value}=await reader.read(); if(done)break; lastData=Date.now(); if(value&&value.length) gotAny=true; full+=dec.decode(value,{stream:true}); const p=parseTurn(full); renderMsgs(p);
       // JP 一講完(後面 KANA/ZH 開始出現代表那行結束)就立刻播,不等 HINT 生完
       if(_sig.aborted){ if(stalled) throw new Error('stall'); return; }   // 換主題了:丟棄舊場景的殘餘串流;卡住則交給 catch 顯示重試
-      if(!spokenJp && p.jp && !p._jpFromKana && (p.kana||p.zh)){ spokenJp=p.jp; playTTS(p.jp, sc.voice); } }
+      if(!spokenJp && p.jp && !p._jpFromKana && (p.kana||p.zh)){ spokenJp=p.jp; if(_cp.auto) playTTS(p.jp, sc.voice); } }
     if(_sig.aborted){ if(stalled) throw new Error('stall'); return; }
     const ai=parseTurn(full); ai.role='ai';
     history.push(ai);
     renderMsgs();
     renderHints(ai.hints);                    // 給「你可以這樣回」的建議
     // 沒提前播到就補播;提前播的跟最終顯示不同(模型偶爾多吐一行 JP,後蓋前)→ 以畫面為準重播正確的
-    if(ai.jp && ai.jp!==spokenJp) playTTS(ai.jp, scene.voice);
+    if(ai.jp && ai.jp!==spokenJp && _cp.auto) playTTS(ai.jp, scene.voice);   // 設定裡關掉「自動播放」就不自己播,泡泡下面的喇叭照樣能按
   }catch(e){
     if(stalled){
       renderMsgs();
@@ -877,7 +994,7 @@ async function turn(isRetry){
 }
 function appendRetry(){
   const box=document.getElementById('msgs');
-  box.insertAdjacentHTML('beforeend',`<div class="err" id="retryTurn">${enOr('連線有點慢,對方沒有回應。','The connection is slow — no reply came back.')} <button class="btn" style="margin-left:6px" onclick="this.parentNode.remove();turn()">${enOr('再試一次','Try again')}</button></div>`);
+  box.insertAdjacentHTML('beforeend',`<div class="err" id="retryTurn">${enOr('連線有點慢,對方沒有回應。','The connection is slow — no reply came back.')} <button type="button" class="btn" style="margin-left:6px" onclick="this.parentNode.remove();turn()">${enOr('再試一次','Try again')}</button></div>`);
 }
 function appendErr(msg){ const box=document.getElementById('msgs'); box.insertAdjacentHTML('beforeend',`<div class="err">${enOr('出錯了:','Error: ')}${esc(msg)}</div>`); }
 function setBusy(b){ document.getElementById('sendBtn').disabled=b; }
@@ -1021,7 +1138,7 @@ async function openLogs(){
     box.innerHTML=snap.docs.map(d=>{ const v=d.data(); window.__logs[d.id]=v;
       const dt=new Date(v.ts); const ds=(dt.getMonth()+1)+'/'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0');
       return '<div class="hist-row" style="display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer" onclick="viewLog(\''+d.id+'\')">'
-        +(v.sceneK?'<img src="images/scenes/card/'+esc(sceneImgK(v.sceneK))+'.webp" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'">':'<span style="font-size:20px">'+esc(v.sceneIc||'💬')+'</span>')
+        +(v.sceneK?'<img src="images/scenes/card/'+esc(sceneImgK(v.sceneK))+'.webp" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover" onerror="this.style.display=\'none\'">':'<i data-ic=chat data-sz=22></i>')
         +'<span style="flex:1"><b>'+esc(cvt(v.sceneT||''))+'</b> <span class="muted">· '+esc(v.lv||'')+' · '+ds+'</span></span>'
         +(v.score!=null?'<span style="font-weight:700;color:'+(v.score>=85?'var(--ok)':v.score>=60?'var(--warn)':'var(--bad)')+'">'+v.score+'</span>':'')
         +'<span class="muted">›</span></div>'; }).join('');
@@ -1030,21 +1147,21 @@ async function openLogs(){
 function viewLog(id){
   const v=(window.__logs||{})[id]; if(!v) return;
   show('logview');
-  document.getElementById('lvTtl').innerHTML=(v.sceneK?'<img src="images/scenes/card/'+esc(sceneImgK(v.sceneK))+'.webp" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-4px" onerror="this.style.display=\'none\'"> ':esc(v.sceneIc||'💬')+' ')+esc(cvt(v.sceneT||''))+' · '+esc(v.lv||'');
+  document.getElementById('lvTtl').innerHTML=(v.sceneK?'<img src="images/scenes/card/'+esc(sceneImgK(v.sceneK))+'.webp" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-4px" onerror="this.style.display=\'none\'"> ':'<i data-ic=chat></i> ')+esc(cvt(v.sceneT||''))+' · '+esc(v.lv||'');
   const wrap=document.getElementById('logMsgs');
   wrap.innerHTML=(v.msgs||[]).map(function(m,i){
     if(m.r==='m'){ const n=(v.msgs||[])[i+1]||{}; return '<div class="msg me"><div class="bubble me"><div class="bjp">'+esc(m.jp)+'</div>'+fixBlock(n.f,n.o,n.c,m.jp)+'</div></div>'; }
     // furigana 必須包在單一 <span> 裡:.bubble.ai .bjp 是 flex,裸放會讓每個 ruby 變獨立 flex item 排成直欄(跑版實錘)
     return '<div class="msg ai"><div class="bubble ai">'
-      +'<div class="bjp"><span>'+(window.furiganaHTMLRich?furiganaHTMLRich(m.jp, kanaOpts()):esc(m.jp))+'</span><button class="spk" onclick="playTTS(window.__logs[\''+id+'\'].msgs['+i+'].jp,\''+(v.voice||'f')+'\')"><i data-ic=volume></i></button><button class="spk" onclick="favFromBubble(this)" data-jp="'+esc(m.jp)+'" data-kana="'+esc(m.k||'')+'" data-zh="'+esc(m.zh||'')+'">'+((window.FavSents&&FavSents.isFav(m.jp))?'★':'☆')+'</button><button class="spk parse" onclick="parseFromBubble(this)" data-jp="'+esc(m.jp)+'"><i data-ic=sparkle></i>'+enOr('解析','Analyze')+'</button></div>'
+      +'<div class="bjp"><span>'+(window.furiganaHTMLRich?furiganaHTMLRich(m.jp, kanaOpts()):esc(m.jp))+'</span></div>'
       +(m.zh?'<div class="bzh">'+esc(cvt(m.zh))+'</div>':'')
-      +'</div></div>'
+      +'</div><div class="bact"><button type="button" class="spk" aria-label="'+enOr('播放','Play')+'" onclick="playTTS(window.__logs[\''+id+'\'].msgs['+i+'].jp,\''+(v.voice||'f')+'\')"><i data-ic=volume data-sz=21></i></button><button type="button" class="spk" aria-label="'+enOr('收藏這句','Save this sentence')+'" onclick="favFromBubble(this)" data-jp="'+esc(m.jp)+'" data-kana="'+esc(m.k||'')+'" data-zh="'+esc(m.zh||'')+'">'+((window.FavSents&&FavSents.isFav(m.jp))?'★':'☆')+'</button><button type="button" class="spk parse" onclick="parseFromBubble(this)" data-jp="'+esc(m.jp)+'"><span><i data-ic=sparkle></i>'+enOr('解析','Analyze')+'</span></button></div></div>'
       +(m.c&&!m.f&&!m.o?'<div class="coach"><b>'+enOr('教練','Coach')+'</b>:'+esc(cvt(m.c))+'</div>':''); }).join('')
     +((v.score!=null||v.good||v.improve||v.tip)
       ? '<div class="coach" style="margin-top:14px;max-width:100%">'
         +(v.score!=null?'<div style="font-weight:700;margin-bottom:6px">'+enOr('這場得分:','Score: ')+v.score+'</div>':'')
         +(v.good?'<div><i data-ic=check></i> '+esc(cvt(v.good))+'</div>':'')
-        +(v.improve?'<div style="margin-top:4px">✏️ '+esc(cvt(v.improve))+'</div>':'')
+        +(v.improve?'<div style="margin-top:4px"><i data-ic=edit></i> '+esc(cvt(v.improve))+'</div>':'')
         +(v.tip?'<div style="margin-top:4px"><i data-ic=bulb></i> '+esc(cvt(v.tip))+'</div>':'')
         +'</div>'
       : '');
@@ -1264,6 +1381,9 @@ function updateRecBtn(){
   const on=recording||_wantRec, b=document.getElementById('recBtn'); if(b) b.classList.toggle('on',on);
   const el=document.getElementById('say'), n=document.getElementById('inNote');
   if(el){ el.classList.toggle('listening',on); el.placeholder=on?enOr('聽你說…','Listening…'):enOr('用說的或打字…','Speak or type…'); }
+  { const cp=document.getElementById('composer'); if(cp) cp.classList.toggle('listening',on);
+    const lb=document.getElementById('recLb'); if(lb) lb.textContent=on?enOr('停止','Stop'):enOr('用說的','Speak');
+    if(b){ b.setAttribute('aria-pressed', on?'true':'false'); } fitComposer(); }
   if(n) n.classList.toggle('live',on);
   // 剛停錄且有字 → 送出鈕跳一下,提示下一步是送出
   const sb=document.getElementById('sendBtn');
@@ -1285,6 +1405,113 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{ if(e.target && e.target.id==='say' && e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMine(); } });
 
+// ── 對話畫面的按鈕字(新字串一律走 enOr:中文/簡中/英文,其他語言查語言包、沒有就退英文) ──
+function paintChatUI(){
+  const q=s=>document.querySelector(s), set=(el,t)=>{ if(el) el.textContent=t; }, al=(el,t)=>{ if(el){ el.setAttribute('aria-label',t); el.title=t; } };
+  al(q('#chatBack'), enOr('返回','Back'));
+  al(q('#setBtn'), enOr('對話設定','Chat settings'));
+  set(q('#endBtn span'), enOr('看點評','Review'));
+  set(q('#hintBtn span'), enOr('提示','Hints')); al(q('#hintBtn'), enOr('看提示:可以這樣回','Hints: what you could say'));
+  set(q('#transBtn span'), enOr('翻譯','Translate')); al(q('#transBtn'), enOr('把我打的翻成日文','Translate what I typed into Japanese'));
+  set(q('#sendBtn'), enOr('送出','Send'));
+  set(q('#recLb'), (recording||_wantRec)?enOr('停止','Stop'):enOr('用說的','Speak'));
+  al(q('#recBtn'), enOr('用說的(麥克風)','Speak (microphone)'));
+}
+
+// ── 對話設定面板:這場對話能調的東西都在這一張(右上角齒輪,一下就到)──
+// 開:卡片從齒輪那個角長出來,列一列一列浮上來;關:縮回去。點外面、按 Esc、按 ✕ 都會關。
+var ChatSet=(function(){
+  let el=null, isOpen=false, tmr=0;
+  const FS=[['normal','標準','Default'],['large','大','Large'],['xlarge','特大','Largest']];
+  const fsNow=()=>{ try{ const v=localStorage.getItem('fontSize')||'normal'; return FS.some(x=>x[0]===v)?v:'normal'; }catch(e){ return 'normal'; } };
+  const sw=(k,ic,lb,sub)=>`<button type="button" class="cs-row" role="switch" aria-checked="${_cp[k]?'true':'false'}" data-k="${k}"><span class="cs-ic">${ic}</span><span class="cs-tx"><b>${lb}</b>${sub?`<small>${sub}</small>`:''}</span><span class="cs-sw"><span></span></span></button>`;
+  const act=(a,ic,lb,sub)=>`<button type="button" class="cs-row" data-act="${a}"><span class="cs-ic">${ic}</span><span class="cs-tx"><b>${lb}</b>${sub?`<small>${sub}</small>`:''}</span><span class="cs-go"><i data-ic=arrowRight data-sz=20></i></span></button>`;
+  const I=n=>`<i data-ic=${n} data-sz=22></i>`;
+  function html(){
+    const fs=fsNow();
+    return `<div class="cs-hd"><b id="csTtl">${enOr('對話設定','Chat settings')}</b><button type="button" class="cbtn" data-act="close" aria-label="${enOr('關閉','Close')}"><i data-ic=x data-sz=22></i></button></div>`
+      + `<div class="cs-sec">${enOr('顯示','Display')}</div>`
+      + sw('zh', I('globe'), enOr('顯示翻譯','Show translation'), enOr('關掉就只看日文、聽聲音,練聽力','Turn off to rely on Japanese and audio only'))
+      + sw('furi', 'あ', enOr('漢字上面的假名','Furigana above kanji'), '')
+      + `<div class="cs-row"><span class="cs-ic">Aa</span><span class="cs-tx"><b id="csFsLb">${enOr('文字大小','Text size')}</b><small>${enOr('其他學習頁面也會一起變','Also applies to other study pages')}</small></span><span></span>`
+        + `<div class="cs-chips" role="radiogroup" aria-labelledby="csFsLb">${FS.map(x=>`<button type="button" class="cs-chip${x[0]===fs?' on':''}" role="radio" aria-checked="${x[0]===fs?'true':'false'}" data-fs="${x[0]}">${enOr(x[1],x[2])}</button>`).join('')}</div></div>`
+      + sw('bg', I('eye'), enOr('場景背景圖','Scene background'), '')
+      + `<div class="cs-sec">${enOr('聲音','Sound')}</div>`
+      + sw('auto', I('volume'), enOr('自動播放對方的話','Auto-play replies'), enOr('關掉之後,要聽再按句子下面的喇叭','When off, tap the speaker under a line to hear it'))
+      + `<div class="cs-sec">${enOr('這場對話','This chat')}</div>`
+      + act('review', I('clipboard'), enOr('結束並看點評','End and see review'), '')
+      + act('topic', I('refresh'), enOr('換一個主題','Change topic'), '')
+      + act('fav', I('star'), enOr('我的收藏句','Saved sentences'), '');
+  }
+  function build(){
+    el=document.createElement('div'); el.className='cset'; el.id='cset'; el.hidden=true;
+    el.setAttribute('data-nolang','');   // 字已經照語言帶好,不再過翻譯層
+    el.innerHTML='<div class="cset-card" role="dialog" aria-modal="true" aria-labelledby="csTtl" tabindex="-1"></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', onClick);
+  }
+  function paint(){
+    const card=el.firstElementChild; card.innerHTML=html();
+    let i=0; card.querySelectorAll('.cs-sec,.cs-row').forEach(r=>r.style.setProperty('--i', i++));
+    try{ if(window.hydrateIcons) hydrateIcons(card); }catch(e){}
+  }
+  function place(){
+    if(!el) return;
+    const card=el.firstElementChild, bar=document.querySelector('#chat .chatbar'), g=document.getElementById('setBtn');
+    if(!bar||!g) return;
+    const top=Math.max(8, Math.round(bar.getBoundingClientRect().bottom+6));
+    const right=Math.max(10, Math.round(document.documentElement.clientWidth-g.getBoundingClientRect().right));
+    card.style.top=top+'px'; card.style.right=right+'px'; card.style.maxHeight='calc(100% - '+(top+12)+'px)';
+  }
+  function onClick(e){
+    if(e.target===el){ close(); return; }
+    const chip=e.target.closest('.cs-chip'); if(chip){ setFs(chip.dataset.fs); return; }
+    const row=e.target.closest('[data-act],[data-k]'); if(!row) return;
+    if(row.dataset.k){ flip(row.dataset.k, row); return; }
+    const a=row.dataset.act; close();
+    if(a==='review') endChat();
+    else if(a==='topic') leaveChat();
+    else if(a==='fav'){ try{ FavSents.open(); }catch(err){} }
+  }
+  function flip(k,row){
+    if(k==='zh') toggleZh();                // 原本頂欄「中文」鈕的同一支
+    else { _cp[k]=!_cp[k]; cpSave(); applyChatPrefs(); }
+    row.setAttribute('aria-checked', _cp[k]?'true':'false');
+  }
+  function setFs(v){
+    try{ localStorage.setItem('fontSize', v); }catch(e){}
+    try{ if(window.applyFontScale) applyFontScale(); }catch(e){}   // font-scale.js:整個內容區等比放大
+    el.querySelectorAll('.cs-chip').forEach(c=>{ const on=c.dataset.fs===v; c.classList.toggle('on',on); c.setAttribute('aria-checked',on?'true':'false'); });
+    requestAnimationFrame(function(){ fitChatHeight(); fitComposer(); place(); });
+  }
+  function onKey(e){ if(isOpen && e.key==='Escape'){ e.preventDefault(); close(); } }
+  function open(){
+    if(isOpen) return;
+    if(!el) build();
+    clearTimeout(tmr); isOpen=true;
+    paint(); place();
+    el.hidden=false; el.classList.remove('out');
+    const g=document.getElementById('setBtn'); if(g) g.setAttribute('aria-expanded','true');
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', place);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ if(isOpen&&el){ el.classList.add('in'); try{ el.firstElementChild.focus({preventScroll:true}); }catch(e){} } }));   // 兩格之後才加 .in,轉場才會跑
+  }
+  function close(now){
+    if(!isOpen||!el) return;
+    isOpen=false;
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', place);
+    const g=document.getElementById('setBtn'); if(g){ g.setAttribute('aria-expanded','false'); if(!now){ try{ g.focus({preventScroll:true}); }catch(e){} } }
+    el.classList.remove('in'); clearTimeout(tmr);
+    if(now){ el.classList.remove('out'); el.hidden=true; return; }
+    el.classList.add('out');
+    tmr=setTimeout(function(){ if(!isOpen&&el){ el.classList.remove('out'); el.hidden=true; } }, 380);
+  }
+  return { open, close, toggle(){ isOpen?close():open(); }, isOpen:()=>isOpen };
+})();
+if(typeof window!=='undefined') window.ChatSet=ChatSet;
+paintChatUI(); applyChatPrefs();
+
 // ── 靜態 UI 多語:en 逐項換字、zh-CN 走 OpenCC 整頁轉(非同步,自帶重試);ko/vi/id/th 靜態繁中交給 translate-layer.js,這裡只換 title ──
 (function initStaticI18n(){
   const L=I18n.getLang();
@@ -1299,9 +1526,6 @@ document.addEventListener('keydown',e=>{ if(e.target && e.target.id==='say' && e
   const h1=q('#pick h1'); if(h1) h1.innerHTML='Scenario Chat <span class="muted" style="font-weight:400">Beta</span>';
   set(q('#pick .sub'),'Pick a scene and level — the AI plays the other person and chats with you turn by turn. Speak (speech recognition) or type. 1 free session; Premium gets 5 per day.');
   const note=q('#pick > .muted'); if(note) note.innerHTML='<i data-ic=bulb></i> This is conversation practice — for single-sentence shadowing, go to <a href="speak.html" style="color:var(--accent)">Speaking practice</a>.';
-  const cn=q('#cnBtn'); if(cn){ cn.textContent='ZH'; cn.title='Hide Chinese translations and rely on Japanese + audio to train listening'; }
-  set(q('#endBtn'),'End & review');
-  set(q('#topicBtn'),'Change topic');
   set(q('#topicBtn2'),'Change topic');
   set(q('#resumeBtn'),'Back to chat');
   set(q('#endBtn2'),'Done');
