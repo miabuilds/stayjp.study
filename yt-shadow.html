@@ -236,6 +236,20 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Pi
   .cols.theater .colL{position:static}
   .cols.theater .colL #playerWrap{width:100%}
 }
+/* 寬螢幕(12/18 Mia:左右空白太多):整頁放寬,影片放大;下面的卡片分兩欄——左邊控制列+這一句,右邊這句的單字文法+全部句子 */
+@media(min-width:1100px){
+  .wrap{max-width:1240px;padding-left:28px;padding-right:28px}
+  .wrap>.card,.wrap>.top{max-width:860px;margin-left:auto;margin-right:auto}
+  .colL #playerWrap{width:min(100%,calc(46vh * 16 / 9))}
+  .colR{max-width:none}
+  .modes{max-width:720px;margin-left:auto;margin-right:auto}
+  .pc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 28px;padding:20px 24px;align-items:start}
+  .pcB{border-left:1px solid var(--bd);padding-left:28px;min-height:100%}
+  .pcB .pc-gx{border-top:0;padding-top:0}
+  .pcB .pc-more{margin-top:4px}
+  #allLines{max-height:340px}
+  .ktv-wrap{padding:34px 22px 30px}
+}
 .thbtn{position:absolute;right:10px;top:10px;z-index:5;border:none;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:none}
 #playerWrap:hover .thbtn{display:block}
 @media(max-width:859px){ .thbtn{display:none!important} }
@@ -303,6 +317,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Pi
         </div>
         <div class="note" id="asrNote" style="display:none;margin:0 0 10px;padding:8px 12px;background:var(--soft);border-radius:10px;color:var(--tx2)">⚠️ 這支是 YouTube 自動產生的字幕,錯字和時間差在所難免,聽寫/測驗請當參考。</div>
         <div class="pc">
+          <div class="pcA">
           <div class="pc-ctr">
             <button class="nav" onclick="YTS.nav(-1)" aria-label="上一句">‹</button>
             <button onclick="YTS.replay()" aria-label="重播這句" title="重播這句"><i data-ic=refresh></i></button>
@@ -320,12 +335,14 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Pi
           </div>
           <div class="pc-jp" id="pcJp"></div>
           <div class="pc-zh" id="pcZh"></div>
-          <div class="pc-gx" id="pcGx"></div>
-          <div class="pc-tools" id="pcTools"><button class="pc-parse" id="pcParseBtn" type="button" onclick="YTS.parseCur()"><i data-ic=sparkle></i><span id="pcParseLb">解析這句</span></button></div>
           <div class="pc-act" id="pcAct"></div>
           <div class="pc-result" id="pcRes"></div>
           <div class="pc-act" id="pcNext" style="display:none"><button class="btn nextbtn" onclick="YTS.nav(1)" id="nextBtn">下一句 →</button></div>
           <div id="quizBox" style="display:none"></div>
+          </div>
+          <div class="pcB">
+          <div class="pc-gx" id="pcGx"></div>
+          <div class="pc-tools" id="pcTools"><button class="pc-parse" id="pcParseBtn" type="button" onclick="YTS.parseCur()"><i data-ic=sparkle></i><span id="pcParseLb">解析這句</span></button></div>
           <div class="pc-more">
             <button onclick="YTS.toggleList()" id="listBtn">全部句子</button>
             <button onclick="YTS.toggleZh(this)" id="zhBtn">中文:開</button>
@@ -340,6 +357,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Pi
             </div>
             <div id="lpBody" class="lp-body"></div>
           </details>
+          </div>
         </div>
       </div>
     </div>

@@ -27,47 +27,134 @@
   header>a,header>button{white-space:nowrap;flex-shrink:0} header .logo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   header a,.langbtn{color:var(--tx2);text-decoration:none;font-size:14px;background:none;border:0;cursor:pointer;font-family:inherit}
   .langbtn{border:1.5px solid var(--ac);border-radius:999px;padding:5px 13px;color:var(--ac);font-weight:600}
-  .hero{text-align:center;padding:26px 0 10px}
-  .hero .big{font-size:44px;line-height:1}
-  h1{font-family:var(--serif);font-size:clamp(26px,6vw,36px);margin:10px 0 8px;text-wrap:balance}
-  .hero p{color:var(--tx2);font-size:15px}
-  .hint{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--tx2);margin-top:14px}
-  /* 分類 tab:黏在頂部,橫向捲動,點一下只看該類 */
-  .cattabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:12px 18px;margin:0 -18px 4px;background:var(--bg);border-bottom:1px solid var(--bd);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  header>a,header>button{display:inline-flex;align-items:center;gap:4px;min-height:44px}
+  body[data-lang="zh"] header>a[data-t="zh"],body[data-lang="en"] header>a[data-t="en"]{display:inline-flex}
+  header .backbtn{min-height:44px}
+  header .langbtn{position:relative;min-height:36px}
+  header .langbtn::before{content:"";position:absolute;inset:-5px -2px}
+  header>a:active,header>button:active{opacity:.55}
+  /* 動態語言跟 intro-sheet.js 同一家:只動 transform / opacity,曲線 cubic-bezier(.32,.72,0,1) / (.22,1,.36,1),離場 (.4,0,.8,.4) */
+  @keyframes phIn{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+  @keyframes phEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  .intro{display:flex;align-items:center;gap:12px;padding:2px 0 14px;animation:phIn .5s cubic-bezier(.22,1,.36,1) backwards}
+  .intro img{width:56px;height:auto;flex:none}
+  .intro>div{min-width:0}
+  h1{font-family:var(--serif);font-size:21px;line-height:1.35;text-wrap:balance}
+  .intro p{color:var(--tx2);font-size:13.5px;line-height:1.5;margin-top:2px}
+  /* 分類列:黏在頂部,橫向捲動 */
+  .catbar{position:sticky;top:0;z-index:20;margin:0 -18px;background:var(--bg);border-bottom:1px solid var(--bd)}
+  .catbar::before,.catbar::after{content:"";position:absolute;top:0;bottom:0;width:30px;pointer-events:none;z-index:2;transition:opacity .25s ease;background:var(--bg)}
+  .catbar::before{left:0;-webkit-mask-image:linear-gradient(270deg,transparent,#000);mask-image:linear-gradient(270deg,transparent,#000)}
+  .catbar::after{right:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+  .catbar.at-start::before,.catbar.at-end::after{opacity:0}
+  .cattabs{position:relative;display:flex;gap:8px;overflow-x:auto;padding:10px 18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .cattabs::-webkit-scrollbar{display:none}
-  .cattab{flex-shrink:0;border:1.5px solid var(--bd);background:var(--bg2);color:var(--tx2);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s}
-  .cattab.on{background:var(--ac);border-color:var(--ac);color:#fff}
-  .cattab:active{transform:scale(.96)}
-  .scene{margin:26px 0;background:var(--bg2);border:1px solid var(--bd);border-radius:22px;padding:16px 16px 20px;box-shadow:0 10px 30px -18px rgba(0,0,0,.25)}
-  .scene .head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  .scene .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
-  .scene .ti{font-family:var(--serif);font-weight:700;font-size:19px}
-  .scene .ti small{display:block;font-family:-apple-system,sans-serif;font-weight:400;font-size:12px;color:var(--tx2)}
-  .row{display:flex;margin:9px 0;gap:8px;align-items:flex-end}
-  .row.me{flex-direction:row-reverse}
-  .ic-img{width:44px;height:44px;border-radius:50%;flex-shrink:0}
-.ic-line{background:var(--soft,rgba(198,85,59,.1));color:var(--ac);font-size:20px}
-  .bubble{max-width:80%;padding:10px 14px;border-radius:18px;position:relative;transition:transform .12s ease}
-  .bubble[data-j]{cursor:pointer}
+  .cattab{position:relative;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:44px;border:1.5px solid var(--bd);background:var(--bg2);color:var(--tx2);border-radius:999px;padding:0 14px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .2s cubic-bezier(.3,1.4,.6,1),color .2s ease}
+  .cattab::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;background:var(--ac);opacity:0;transform:scale(.82);transition:opacity .22s ease,transform .42s cubic-bezier(.32,.72,0,1)}
+  .cattab>*{position:relative}
+  .cattab.on{color:#fff}
+  .cattab.on::before{opacity:1;transform:none}
+  .cattab:active{transform:scale(.95)}
+  /* 場景格子:一眼看完這一類有哪些場景,點一格整頁滑上來 */
+  #scenes{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 0 8px}
+  .st{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:138px;padding:14px 14px 13px;border:1px solid var(--bd);border-radius:20px;background:var(--bg2);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 24px -18px rgba(0,0,0,.28);animation:phIn .46s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*40ms);transition:transform .22s cubic-bezier(.3,1.4,.6,1),border-color .2s ease}
+  .st:active{transform:scale(.96)}
+  .st .ic-img{width:48px;height:48px;border-radius:50%;flex:none}
+  .st div.ic{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .ic-line{background:var(--soft,rgba(198,85,59,.1));color:var(--ac)}
+  .st-ti{font-family:var(--serif);font-weight:700;font-size:16.5px;line-height:1.35;overflow-wrap:anywhere}
+  .st-sub{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:12.5px;color:var(--tx2);font-weight:600}
+  .st-sub .dots{display:inline-flex;gap:3px}
+  .st-sub .dots s{width:7px;height:7px;border-radius:50%;background:var(--bd)}
+  .st-sub .dots s.d{background:var(--green)}
+  .st-go{position:absolute;right:12px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--bg);color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:14px}
+  /* 對話播放頁:手機是整頁滑上來;寬螢幕固定在右邊 */
+  .pl{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:var(--bg);transform:translate3d(0,100%,0);visibility:hidden;transition:transform .3s cubic-bezier(.4,0,.8,.4),visibility 0s .3s}
+  .pl.on{transform:none;visibility:visible;transition:transform .52s cubic-bezier(.32,.72,0,1)}
+  .pl-top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+  .pl-x{flex:none;width:44px;height:44px;border:1px solid var(--bd);border-radius:14px;background:var(--bg2);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.6,1)}
+  .pl-x:active{transform:scale(.9)}
+  .pl-ti{flex:1;min-width:0;padding-left:2px}
+  .pl-ti b{display:block;font-family:var(--serif);font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-ti small{display:block;font-size:12px;color:var(--tx2);font-weight:600}
+  .pl-opt{flex:none;height:36px;padding:0 12px;border:1.5px solid var(--bd);border-radius:999px;background:var(--bg2);color:var(--tx3);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:color .2s ease,border-color .2s ease,transform .2s cubic-bezier(.3,1.4,.6,1)}
+  .pl-opt.on{color:var(--ac);border-color:var(--ac)}
+  .pl-opt:active{transform:scale(.94)}
+  .pl-prog{flex:none;height:3px;margin:0 14px;border-radius:2px;background:var(--bd);overflow:hidden}
+  .pl-prog i{display:block;height:100%;width:100%;border-radius:2px;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);transition:transform .45s cubic-bezier(.32,.72,0,1)}
+  .pl-body{flex:1;min-height:0;overflow:hidden auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 14px 20px}
+  .pl-in{zoom:var(--fz,1)}
+  .row{display:flex;margin:0 0 12px}
+  .row.me{justify-content:flex-end}
+  .pl.on .row,.pl.on .tip,.pl.on .pl-next{animation:phIn .46s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--j,0)*45ms + 120ms)}
+  .bubble{position:relative;display:block;min-width:0;max-width:86%;padding:13px 15px 12px;border:0;border-radius:20px;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .3s cubic-bezier(.32,.72,0,1)}
+  .row.you .bubble{background:var(--you);border-bottom-left-radius:6px;transform-origin:0 100%}
+  .row.me .bubble{background:var(--me);border-bottom-right-radius:6px;transform-origin:100% 100%}
   .bubble:active{transform:scale(.97)}
-  .shx{display:flex;align-items:center;gap:8px;margin-top:7px}
-  .shx-mic{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--bd,#e5e0d8);background:var(--bg2,#fff);color:var(--tx2,#777);border-radius:99px;padding:4px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-  .shx-mic.on{background:#b3402a;border-color:#b3402a;color:#fff;animation:shxp 1.1s infinite}
-  .shx-mic.on::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:shxdot .8s infinite}
-  @keyframes shxp{0%{box-shadow:0 0 0 0 rgba(179,64,42,.5)}70%{box-shadow:0 0 0 9px rgba(179,64,42,0)}100%{box-shadow:0 0 0 0 rgba(179,64,42,0)}}
-  @keyframes shxdot{50%{opacity:.2}}
-  .bubble.rec{outline:2px solid #b3402a;outline-offset:2px}
-  .shx-sc{font-size:12px;font-weight:800}
+  /* 現在這一句:外框淡入;正在播的時候角落的音量條會跳 */
+  .bubble::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--ac);opacity:0;transform:scale(.97);transition:opacity .22s ease,transform .4s cubic-bezier(.32,.72,0,1);pointer-events:none}
+  .bubble.cur::after{opacity:1;transform:none}
+  .bubble.rec::after{border-color:#b3402a}
+  .bubble .jp{display:block;font-size:18px;line-height:1.5;font-weight:600;color:var(--tx);line-break:strict;overflow-wrap:anywhere}
+  .bubble .rm{display:block;font-size:12.5px;line-height:1.5;color:var(--tx2);margin-top:4px;font-style:italic;overflow-wrap:anywhere}
+  .bubble .tr{display:block;font-size:14px;line-height:1.5;color:var(--tx2);margin-top:3px;overflow-wrap:anywhere}
+  .pl.no-rm .bubble .rm,.pl.no-tr .bubble .tr{display:none}
+  .bfoot{display:flex;align-items:center;gap:8px;height:0;overflow:hidden;opacity:0;transition:opacity .2s ease}
+  .bubble.playing .bfoot,.bubble.scored .bfoot{height:auto;margin-top:8px;opacity:1}
+  .eq{display:none;align-items:center;gap:3px;height:16px;color:var(--ac)}
+  .bubble.playing .eq{display:inline-flex}
+  .eq s{display:block;width:3px;height:16px;border-radius:2px;background:currentColor;transform:scaleY(.35);animation:phEq .8s ease-in-out infinite}
+  .eq s:nth-child(2){animation-delay:-.5s} .eq s:nth-child(3){animation-delay:-.25s}
+  .shx-sc{font-size:13px;font-weight:800}
   .shx-sc[data-done="1"]{color:#2E7D57}
   .jp .hit{color:#2E7D57;font-weight:700}
-  .row.you .bubble{background:var(--you);border-bottom-left-radius:6px}
-  .row.me .bubble{background:var(--me);border-bottom-right-radius:6px}
-  .bubble .jp{font-size:17px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:7px}
-  .bubble .jp .spk{width:16px;height:16px;flex-shrink:0;fill:none;stroke:var(--ac);stroke-width:2;opacity:.7}
-  .bubble:hover .jp .spk{opacity:1}
-  .bubble .rm{font-size:12px;color:var(--tx2);margin-top:2px;font-style:italic}
-  .bubble .tr{font-size:13px;color:var(--tx2);margin-top:3px}
-  .tip{font-size:12.5px;color:var(--tx2);background:var(--bg);border-left:3px solid var(--yellow);border-radius:0 8px 8px 0;padding:8px 12px;margin-top:10px}
+  .tip{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.65;color:var(--tx2);background:var(--bg2);border-left:3px solid var(--yellow);border-radius:0 12px 12px 0;padding:13px 14px;margin-top:16px}
+  .tip>i{flex:none;font-size:16px;line-height:1.3;color:var(--yellow)}
+  .tip>span{min-width:0;overflow-wrap:anywhere}
+  .pl-next{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:16px;border:1.5px solid var(--bd);border-radius:16px;background:var(--bg2);color:var(--tx);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.6,1)}
+  .pl-next:active{transform:scale(.97)}
+  /* 底部控制列:五顆大按鈕,拇指搆得到 */
+  .pl-bar{flex:none;display:flex;align-items:flex-start;justify-content:center;gap:10px;padding:12px 10px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--bd)}
+  .pl-b{display:flex;flex-direction:column;align-items:center;gap:4px;width:58px;border:0;background:none;color:var(--tx2);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;padding:0}
+  .pl-b>span:first-child{width:54px;height:54px;border-radius:18px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;transition:transform .2s cubic-bezier(.3,1.4,.6,1),background .2s ease,color .2s ease,border-color .2s ease}
+  .pl-b:active>span:first-child{transform:scale(.9)}
+  .pl-b.num>span:first-child{font-size:15px}
+  .pl-b.play{width:72px;color:var(--ac)}
+  .pl-b.play>span:first-child{width:66px;height:66px;margin-top:-6px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:24px;box-shadow:0 10px 22px -10px var(--ac)}
+  .pl-b.play .i-pa,.pl-b.play.on .i-pl{display:none}
+  .pl-b.play.on .i-pa{display:flex}
+  .pl-b.play .i-pl,.pl-b.play .i-pa{align-items:center;justify-content:center}
+  .pl-b.play .i-pl{display:flex;padding-left:3px}
+  .pl-b.mic>span:first-child{border-radius:50%;border-color:var(--ac);color:var(--ac);background:var(--bg2)}
+  .pl-b.mic.on{color:#b3402a}
+  .pl-b.mic.on>span:first-child{background:#b3402a;border-color:#b3402a;color:#fff;animation:shxp 1.1s infinite}
+  @keyframes shxp{0%{box-shadow:0 0 0 0 rgba(179,64,42,.5)}70%{box-shadow:0 0 0 10px rgba(179,64,42,0)}100%{box-shadow:0 0 0 0 rgba(179,64,42,0)}}
+  html.pl-open,html.pl-open body{overflow:hidden}
+  @media (max-width:359px){ #scenes{gap:10px} .st{padding:12px;min-height:130px} .st-go{display:none} .pl-bar{gap:4px} .pl-b{width:52px} .pl-b>span:first-child{width:48px;height:48px} .pl-b.play{width:64px} .pl-b.play>span:first-child{width:60px;height:60px} .bubble{max-width:92%} .pl-opt{padding:0 9px} }
+  /* 寬螢幕:左邊場景清單,右邊播放頁固定著,點左邊直接換右邊 */
+  @media (min-width:900px){
+    .wrap{max-width:1120px}
+    .wrap>header,.wrap>.intro,.wrap>.catbar,.wrap>#scenes,.wrap>footer{max-width:404px}
+    .catbar{margin:0;border-bottom:0;position:static}
+    .catbar::before,.catbar::after{display:none}
+    .cattabs{flex-wrap:wrap;overflow:visible;padding:4px 0 6px}
+    .st.on{border-color:var(--ac);box-shadow:0 0 0 1.5px var(--ac),0 8px 24px -18px rgba(0,0,0,.28)}
+    .pl{inset:auto;top:18px;bottom:18px;left:max(446px,calc(50% - 560px + 446px));right:max(18px,calc(50% - 542px));z-index:5;transform:none;visibility:visible;transition:none;border:1px solid var(--bd);border-radius:26px;overflow:hidden;background:var(--bg);box-shadow:0 24px 60px -40px rgba(0,0,0,.35)}
+    .pl.on{transition:none}
+    .pl-x{display:none}
+    .pl-top{padding:16px 20px 12px}
+    .pl-ti b{font-size:20px}
+    .pl-prog{margin:0 20px}
+    .pl-body{padding:22px 24px 24px}
+    .bubble{max-width:70%}
+    .bubble .jp{font-size:20px}
+    .pl-bar{gap:18px;padding:14px 10px 16px}
+    html.pl-open,html.pl-open body{overflow:visible}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .intro,.st,.pl.on .row,.pl.on .tip,.pl.on .pl-next,.eq s,.pl-b.mic.on>span:first-child{animation:none}
+    .pl,.pl.on,.cattab,.cattab::before,.st,.bubble,.bubble::after,.pl-prog i,.pl-b>span:first-child,.pl-x,.pl-opt,.pl-next{transition:none}
+  }
   footer{padding:30px 0;text-align:center;color:var(--tx3);font-size:13px}
   footer a{color:var(--tx2)}
   [data-t]{display:none}
@@ -75,10 +162,10 @@
   body[data-lang="en"] [data-t="en"]{display:revert}
 </style>
 <script src="accent.js"></script>
-<link rel="stylesheet" href="silk.css?v=1">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WP4D34LE3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-2WP4D34LE3',{'app_platform':(window.STAYJP_NATIVE&&window.STAYJP_NATIVE.isNativeApp)?'app':'web'});</script>
 <script src="ui-modal.js?v=2"></script>
+<link rel="stylesheet" href="silk.css?v=1">
 </head>
 <body data-lang="zh">
 <div class="wrap">
@@ -90,14 +177,15 @@
     <button class="langbtn" onclick="toggleLang()"><span data-t="zh">EN</span><span data-t="en">中文</span></button>
   </header>
 
-  <div class="hero">
-    <div style="display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:0 auto 6px"><img src="images/mascot/tanuki-p05.png" alt="" style="width:92px;height:auto"><img src="images/mascot/shiba-bow.png" alt="" style="width:84px;height:auto"></div>
-    <h1><span data-t="zh">去日本,這幾句先學起來</span><span data-t="en">Real phrases you'll actually use in Japan</span></h1>
-    <p><span data-t="zh">便利商店、餐廳、問路…真的會用到的自然口語。</span><span data-t="en">Convenience stores, restaurants, directions — natural everyday Japanese.</span></p>
-    <div class="hint"><i data-ic=volume></i> <span data-t="zh">點任何一句日文,就會唸給你聽</span><span data-t="en">Tap any Japanese line to hear it</span></div>
+  <div class="intro">
+    <img src="images/mascot/tanuki-p05.png" alt="" width="56">
+    <div>
+      <h1><span data-t="zh">去日本,這幾句先學起來</span><span data-t="en">Real phrases you'll actually use in Japan</span></h1>
+      <p><span data-t="zh">挑一個場景,整段對話播給你聽。</span><span data-t="en">Pick a scene and hear the whole conversation.</span></p>
+    </div>
   </div>
 
-  <div class="cattabs" id="cattabs"></div>
+  <div class="catbar at-start" id="catbar"><div class="cattabs" id="cattabs"></div></div>
   <div id="scenes"></div>
 
   <footer>
@@ -105,6 +193,24 @@
     <a href="app.html" data-t="zh">開始學單字文法</a><a href="app.html" data-t="en">Study vocab & grammar</a> ·
     <a href="about.html" data-t="zh">關於</a><a href="about.html" data-t="en">About</a>
   </footer>
+</div>
+
+<div class="pl" id="pl" aria-hidden="true">
+  <div class="pl-top">
+    <button type="button" class="pl-x" onclick="Player.close()" aria-label="關閉 / Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="pl-ti"><b id="plTi"></b><small id="plIdx"></small></div>
+    <button type="button" class="pl-opt" id="plRm" onclick="Player.opt('rm')"><span data-t="zh">羅馬字</span><span data-t="en">Romaji</span></button>
+    <button type="button" class="pl-opt" id="plTr" onclick="Player.opt('tr')"><span data-t="zh">翻譯</span><span data-t="en">Meaning</span></button>
+  </div>
+  <div class="pl-prog"><i id="plBar"></i></div>
+  <div class="pl-body" id="plBody"><div class="pl-in" id="plIn"></div></div>
+  <div class="pl-bar">
+    <button type="button" class="pl-b num" onclick="Player.speed()"><span id="plSpd">1x</span><span data-t="zh">語速</span><span data-t="en">Speed</span></button>
+    <button type="button" class="pl-b" onclick="Player.step(-1)"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span data-t="zh">上一句</span><span data-t="en">Prev</span></button>
+    <button type="button" class="pl-b play" id="plPlay" onclick="Player.toggle()"><span><span class="i-pl"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg></span><span class="i-pa"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="5.500" y="4" width="4.500" height="16" rx="1.500"/><rect x="14" y="4" width="4.500" height="16" rx="1.500"/></svg></span></span><span data-t="zh" id="plPlayZh">播放整段</span><span data-t="en" id="plPlayEn">Play all</span></button>
+    <button type="button" class="pl-b" onclick="Player.step(1)"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span><span data-t="zh">下一句</span><span data-t="en">Next</span></button>
+    <button type="button" class="pl-b mic" id="plMic" onclick="Player.mic()"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></span><span data-t="zh" id="plMicZh">跟讀</span><span data-t="en" id="plMicEn">Say it</span></button>
+  </div>
 </div>
 
 <script src="icons.js"></script>
@@ -423,62 +529,80 @@ const SCENES = [
 ];
 
 const esc = s => String(s||'').replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-const SPK = '<svg class="spk" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>';
 let activeCat = CATS[0].k;
 // 場景 → 聊聊的場景徽章圖(名稱關鍵字比對;對不上的退分類線條 icon)
 const SCENE_IMG = [['便利','conbini'],['餐廳','resto'],['點餐','resto'],['拉麵','resto'],['居酒屋','izakaya'],['咖啡','coworker'],['車站','station'],['電車','station'],['問路','station'],['計程','station'],['公車','station'],['新幹線','station'],['購物','shop'],['衣','shop'],['試穿','shop'],['藥','clinic'],['醫','clinic'],['診','clinic'],['身體','clinic'],['旅館','house'],['飯店','house'],['住宿','house'],['入住','house'],['溫泉','house'],['市役所','cityhall'],['手續','cityhall'],['銀行','cityhall'],['ATM','cityhall'],['手機','phone'],['門號','phone'],['郵','delivery'],['宅配','delivery'],['寒暄','smalltalk'],['自我介紹','smalltalk'],['鄰居','smalltalk'],['打招呼','smalltalk']];
 function sceneImgFor(zh){ for(const [k,v] of SCENE_IMG){ if(zh.includes(k)) return v; } return null; }
-function sceneHtml(s){
-  const img = sceneImgFor(s.zh);
-  const icHtml = img
-    ? `<img class="ic-img" src="images/scenes/${img}.png" alt="">`
-    : `<div class="ic ic-line">${'<i data-ic='+(CAT_IC[s.cat]||'sparkle')+'></i>'}</div>`;
-  return `
-    <div class="scene">
-      <div class="head">
-        ${icHtml}
-        <div class="ti"><span data-t="zh">${s.zh}</span><span data-t="en">${s.en}</span><small>${esc(s.en)} · ${esc(s.zh)}</small></div>
-      </div>
-      ${s.lines.map(l => `
-        <div class="row ${l.side}">
-          <div class="bubble"${(window.__TTS&&window.__TTS[l.jp])?` data-j="${esc(l.jp)}" onclick="speakLine(this)" title="點我發音 / tap to hear"`:''}>
-            <div class="jp" data-raw="${esc(l.jp)}">${esc(l.jp)}${(window.__TTS&&window.__TTS[l.jp])?SPK:''}</div>
-            <div class="rm">${esc(l.rm)}</div>
-            <div class="tr"><span data-t="zh">${esc(l.zh)}</span><span data-t="en">${esc(l.en)}</span></div>
-            <div class="shx">
-              <button class="shx-mic" onclick="PShadow.toggle(event,this)"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span data-t="zh">跟讀</span><span data-t="en">Say it</span></button>
-              <span class="shx-sc" data-done="${PShadow.isDone(l.jp)?'1':''}">${PShadow.isDone(l.jp)?'✓':''}</span>
-            </div>
-          </div>
-        </div>`).join('')}
-      ${s.tipZh ? `<div class="tip"><i data-ic=bulb></i> <span data-t="zh">${esc(s.tipZh)}</span><span data-t="en">${esc(s.tipEn)}</span></div>` : ''}
-    </div>`;
-}
 const CAT_IC = { food:'store', trans:'train', shop:'bag', hotel:'home', life:'clipboard', help:'hospital', social:'speak' };
-function renderTabs(){
-  document.getElementById('cattabs').innerHTML = CATS.map(c =>
-    `<button class="cattab ${c.k===activeCat?'on':''}" onclick="pickCat('${c.k}')"><i data-ic=${CAT_IC[c.k]||'sparkle'}></i> <span data-t="zh">${c.zh}</span><span data-t="en">${c.en}</span></button>`
-  ).join('');
-  try{ if(window.Icons&&Icons.hydrate)Icons.hydrate(); }catch(e){}
+const REDUCE = (() => { try{ return matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){ return false; } })();
+// 介面不放彩色 emoji:小提示句尾的裝飾 emoji 顯示時拿掉(資料不動)
+const noEmoji = t => String(t||'').replace(/\s*[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}][️‍]?/gu, '');
+function sceneIc(s){
+  const img = sceneImgFor(s.zh);
+  return img ? `<img class="ic-img" src="images/scenes/${img}.png" alt="">`
+             : `<div class="ic ic-line"><i data-ic=${CAT_IC[s.cat]||'sparkle'}></i></div>`;
 }
+function tileHtml(s, gi, n){
+  return `
+    <button type="button" class="st${gi===Player.si()?' on':''}" data-g="${gi}" style="--i:${Math.min(n,7)}" onclick="Player.open(${gi})">
+      ${sceneIc(s)}
+      <span class="st-go" aria-hidden="true"><i data-ic=play></i></span>
+      <span class="st-ti"><span data-t="zh">${esc(s.zh)}</span><span data-t="en">${esc(s.en)}</span></span>
+      <span class="st-sub"><span class="dots">${s.lines.map(l => `<s${PShadow.isDone(l.jp)?' class="d"':''}></s>`).join('')}</span><span data-t="zh">${s.lines.length} 句</span><span data-t="en">${s.lines.length} lines</span></span>
+    </button>`;
+}
+function hydrateIc(){ try{ if(window.hydrateIcons) window.hydrateIcons(document); }catch(e){} }
+function renderTabs(){
+  const box = document.getElementById('cattabs');
+  box.innerHTML = CATS.map(c =>
+    `<button type="button" class="cattab ${c.k===activeCat?'on':''}" data-k="${c.k}" aria-pressed="${c.k===activeCat}" onclick="pickCat('${c.k}')"><i data-ic=${CAT_IC[c.k]||'sparkle'}></i> <span data-t="zh">${c.zh}</span><span data-t="en">${c.en}</span></button>`
+  ).join('');
+  hydrateIc();
+  box.addEventListener('scroll', tabEdges, { passive:true });
+  window.addEventListener('resize', tabEdges);
+  tabEdges();
+}
+// 分類列兩側的漸層:滑到底那一側就收起來
+function tabEdges(){
+  const box = document.getElementById('cattabs'), bar = document.getElementById('catbar');
+  if(!box || !bar) return;
+  bar.classList.toggle('at-start', box.scrollLeft <= 4);
+  bar.classList.toggle('at-end', box.scrollLeft + box.clientWidth >= box.scrollWidth - 4);
+}
+function catList(k){ const o = []; SCENES.forEach((s, gi) => { if(s.cat === k) o.push(gi); }); return o; }
 function renderScenes(){
-  document.getElementById('scenes').innerHTML = SCENES.filter(s => s.cat === activeCat).map(sceneHtml).join('');
+  document.getElementById('scenes').innerHTML = catList(activeCat).map((gi, n) => tileHtml(SCENES[gi], gi, n)).join('');
+  hydrateIc();
 }
 function pickCat(k){
+  const box = document.getElementById('cattabs'), bar = document.getElementById('catbar'), sc = document.getElementById('scenes');
+  const changed = k !== activeCat;
   activeCat = k;
-  renderTabs();
-  renderScenes();
-  window.scrollTo({ top: 0, behavior: 'smooth' });   // 切分類回頂端從頭看
+  box.querySelectorAll('.cattab').forEach(b => { const on = b.getAttribute('data-k') === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  if(changed) renderScenes();
+  const tab = box.querySelector('.cattab.on');
+  if(tab && !Player.wide()){ try{ box.scrollTo({ left: tab.offsetLeft - (box.clientWidth - tab.offsetWidth)/2, behavior: REDUCE ? 'auto' : 'smooth' }); }catch(e){} }
+  // 已經滑到場景中間才切分類 → 對齊到這一類的開頭
+  const over = sc.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+  if(over < 0 && !Player.wide()) window.scrollBy(0, over);
+  if(changed && Player.wide()) Player.open(catList(k)[0]);
 }
-function render(){ renderTabs(); renderScenes(); }
+function render(){ renderTabs(); renderScenes(); if(Player.wide()) Player.open(catList(activeCat)[0]); }
 // 發音:優先 VOICEVOX(__TTS 有的話),否則瀏覽器 TTS。與主站一致。
 let _audio = null;
+// 正在播哪一句:只管畫面狀態(外框+音量條),播放流程不變
+let _playT = 0;
+function markPlaying(el){
+  clearTimeout(_playT);
+  try{ document.querySelectorAll('.bubble.playing').forEach(x => { if(x !== el) x.classList.remove('playing'); }); }catch(e){}
+  if(el){ el.classList.add('playing'); _playT = setTimeout(() => { try{ el.classList.remove('playing'); }catch(e){} }, 20000); }
+}
 const PShadow = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const NATIVE = !!(window.STAYJP_NATIVE && window.STAYJP_NATIVE.canSpeech && window.ReactNativeWebView);
   const nPost = o => { try{ window.ReactNativeWebView.postMessage(JSON.stringify(o)); }catch(e){} };
   const norm = t => (t||'').replace(/[\s、。,．.!！?？「」『』()（）・〜~♪…–—-]/g,'');
-  let rec=null, on=false, acc='', btn=null, jpEl=null, target='', prevRawN='', nBase='';
+  let rec=null, on=false, acc='', btn=null, bubEl=null, jpEl=null, target='', prevRawN='', nBase='';
   const doneMap = () => { try{ return JSON.parse(localStorage.getItem('ph_shadow_done'))||{}; }catch(e){ return {}; } };
   const isDone = jp => !!doneMap()[jp];
   function match(t,said){
@@ -504,16 +628,17 @@ const PShadow = (() => {
     if(fin) settle(m.ratio);
   }
   function settle(ratio){
-    const sc=btn && btn.parentElement.querySelector('.shx-sc');
+    const sc=bubEl && bubEl.querySelector('.shx-sc');
     const pct=Math.round(ratio*100), pass=ratio>=0.7;
-    if(sc){ sc.textContent=pct+'%'+(pass?' ✓':''); sc.style.color=pass?'#2E7D57':'var(--ac,#c6553b)'; }
+    if(sc){ sc.textContent=pct+'%'+(pass?' ✓':''); sc.style.color=pass?'#2E7D57':'var(--ac,#c6553b)'; bubEl.classList.add('scored'); }
     if(pass){ try{ const m=doneMap(); m[target]=1; localStorage.setItem('ph_shadow_done',JSON.stringify(m)); }catch(e){} }
   }
-  function start(b){
-    btn=b; const bub=b.closest('.bubble'); jpEl=bub.querySelector('.jp'); target=jpEl.getAttribute('data-raw')||jpEl.textContent;
+  function start(bub,b){
+    btn=b; bubEl=bub; jpEl=bub.querySelector('.jp'); target=jpEl.getAttribute('data-raw')||jpEl.textContent;
     acc=''; prevRawN=''; nBase='';
     try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
     if(typeof _audio!=='undefined' && _audio){ try{_audio.pause();}catch(e){} }
+    try{ markPlaying(null); }catch(e){}
     if(NATIVE){
       window.stayjpSpeechResult=(t,fin)=>{ if(!t)return; let nt=t.trim(); if(prevRawN&&nt.startsWith(prevRawN))nt=nt.slice(prevRawN.length).trim(); const merged=nBase+nt; if(fin){acc=merged;prevRawN=t.trim();} feed(merged,false); };
       window.stayjpSpeechEnd=()=>{ on=false; ui(false); };
@@ -539,30 +664,140 @@ const PShadow = (() => {
   function ui(rec_on){
     if(!btn) return;
     btn.classList.toggle('on',rec_on);
-    const zh=btn.querySelector('[data-t="zh"]'), en=btn.querySelector('[data-t="en"]');
+    const zh=document.getElementById('plMicZh'), en=document.getElementById('plMicEn');
     if(zh) zh.textContent = rec_on ? '錄音中…' : '跟讀';
     if(en) en.textContent = rec_on ? 'Listening…' : 'Say it';
-    const bub=btn.closest('.bubble'); if(bub) bub.classList.toggle('rec',rec_on);
+    if(bubEl) bubEl.classList.toggle('rec',rec_on);
     if(!rec_on){ try{ document.querySelectorAll('.bubble.rec').forEach(x=>x.classList.remove('rec')); }catch(e){} }
   }
-  function toggle(ev,b){ ev.stopPropagation(); on ? stop(true) : start(b); }
-  return { toggle, isDone };
+  function toggle(bub,b){ on ? stop(true) : start(bub,b); }
+  return { toggle, isDone, stopIf(){ if(on) stop(true); } };
 })();
-function speakLine(el){
-  // Journey 證據:點聽滿 5 句
-  try{const n=parseInt(localStorage.getItem('jr_ph_taps')||'0',10)+1;localStorage.setItem('jr_ph_taps',String(n));if(n>=5)localStorage.setItem('jr_phrases','1');}catch(e){}
-  const t = el.getAttribute('data-j'); if(!t) return;
-  try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
-  if(_audio){ try{_audio.pause();}catch(e){} _audio=null; }
-  const hash = window.__TTS && window.__TTS[t];
-  if(hash){ _audio = new Audio(window.ttsUrl ? window.ttsUrl(hash) : 'audio/tts/'+hash+'.mp3'); _audio.play().catch(()=>browserSpeak(t)); }
-  else browserSpeak(t);
-}
-function browserSpeak(t){
-  if(!window.speechSynthesis) return;
+// 對話播放頁:一次看一個場景。點任何一句 = 聽那一句;中間大按鈕 = 從現在這句一路播到最後;麥克風 = 跟讀現在這一句
+const Player = (() => {
+  const $ = id => document.getElementById(id);
+  const SPDS = [1, .8, .6];
+  let PA = null, si = -1, cur = 0, auto = false, atEnd = false, spdI = 0, seq = 0, pushed = false, timer = 0;
+  let prefs = { rm:true, tr:true };
+  try{ Object.assign(prefs, JSON.parse(localStorage.getItem('ph_prefs')) || {}); }catch(e){}
+  const wide = () => { try{ return matchMedia('(min-width:900px)').matches; }catch(e){ return false; } };
+  const bubs = () => $('plIn').querySelectorAll('.bubble');
+  function applyPrefs(){
+    $('pl').classList.toggle('no-rm', !prefs.rm); $('pl').classList.toggle('no-tr', !prefs.tr);
+    $('plRm').classList.toggle('on', !!prefs.rm); $('plTr').classList.toggle('on', !!prefs.tr);
+    $('plRm').setAttribute('aria-pressed', !!prefs.rm); $('plTr').setAttribute('aria-pressed', !!prefs.tr);
+  }
+  function opt(k){ prefs[k] = !prefs[k]; try{ localStorage.setItem('ph_prefs', JSON.stringify(prefs)); }catch(e){} applyPrefs(); }
+  function nextIdx(){ const l = catList(SCENES[si].cat), n = l.indexOf(si); return n >= 0 && n + 1 < l.length ? l[n + 1] : -1; }
+  function renderBody(){
+    const s = SCENES[si]; let j = 0;
+    $('plTi').innerHTML = `<span data-t="zh">${esc(s.zh)}</span><span data-t="en">${esc(s.en)}</span>`;
+    const nx = nextIdx();
+    $('plIn').innerHTML = s.lines.map((l, n) => { const d = PShadow.isDone(l.jp); return `
+      <div class="row ${l.side}" style="--j:${Math.min(j++,8)}">
+        <button type="button" class="bubble${d?' scored':''}" data-n="${n}" onclick="Player.tap(${n})">
+          <span class="jp" lang="ja" data-raw="${esc(l.jp)}">${esc(l.jp)}</span>
+          <span class="rm">${esc(l.rm)}</span>
+          <span class="tr"><span data-t="zh">${esc(l.zh)}</span><span data-t="en">${esc(l.en)}</span></span>
+          <span class="bfoot"><span class="eq" aria-hidden="true"><s></s><s></s><s></s></span><span class="shx-sc" data-done="${d?'1':''}">${d?'✓':''}</span></span>
+        </button>
+      </div>`; }).join('')
+      + (s.tipZh ? `<div class="tip" style="--j:${Math.min(j++,9)}"><i data-ic=bulb></i><span data-t="zh">${esc(noEmoji(s.tipZh))}</span><span data-t="en">${esc(noEmoji(s.tipEn))}</span></div>` : '')
+      + (nx >= 0 ? `<button type="button" class="pl-next" style="--j:${Math.min(j,10)}" onclick="Player.open(${nx})"><span data-t="zh">下一個場景:${esc(SCENES[nx].zh)}</span><span data-t="en">Next: ${esc(SCENES[nx].en)}</span><i data-ic=arrowRight></i></button>` : '');
+    hydrateIc();
+    $('plBody').scrollTop = 0;
+  }
+  function select(i, scroll){
+    const b = bubs(), n = b.length; cur = Math.max(0, Math.min(n - 1, i));
+    b.forEach((x, k) => x.classList.toggle('cur', k === cur));
+    $('plIdx').textContent = (cur + 1) + ' / ' + n;
+    $('plBar').style.transform = 'scaleX(' + ((cur + 1) / n) + ')';
+    if(scroll && b[cur]){
+      const box = $('plBody'), r = b[cur].getBoundingClientRect(), R = box.getBoundingClientRect();
+      const d = r.top - R.top - (R.height - r.height) / 2;
+      if(Math.abs(d) > 8){ try{ box.scrollBy({ top:d, behavior: REDUCE ? 'auto' : 'smooth' }); }catch(e){ box.scrollTop += d; } }
+    }
+  }
+  function setAuto(v){
+    auto = v; $('plPlay').classList.toggle('on', v);
+    $('plPlayZh').textContent = v ? '暫停' : '播放整段'; $('plPlayEn').textContent = v ? 'Pause' : 'Play all';
+  }
+  function stopAudio(){
+    seq++; clearTimeout(timer);
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    if(_audio){ _audio.onended = _audio.onerror = null; try{ _audio.pause(); }catch(e){} _audio = null; }
+    markPlaying(null);
+  }
+  function playLine(i){
+    PShadow.stopIf(); stopAudio(); const my = seq; select(i, true); atEnd = false;
+    const el = bubs()[cur], t = SCENES[si].lines[cur].jp, n = SCENES[si].lines.length, at = cur;
+    // Journey 證據:點聽滿 5 句
+    try{ const c = parseInt(localStorage.getItem('jr_ph_taps')||'0',10)+1; localStorage.setItem('jr_ph_taps',String(c)); if(c>=5) localStorage.setItem('jr_phrases','1'); }catch(e){}
+    let fired = false;
+    const done = () => {
+      if(fired || my !== seq) return; fired = true;
+      el.classList.remove('playing');
+      if(!auto) return;
+      if(at + 1 < n) timer = setTimeout(() => { if(my === seq) playLine(at + 1); }, 650);
+      else { setAuto(false); atEnd = true; }
+    };
+    markPlaying(el);
+    const hash = window.__TTS && window.__TTS[t];
+    const fallback = () => { if(my !== seq) return; browserSpeak(t, el, done); };
+    if(hash){
+      // 整段連播一定要重複用同一個播放器:iOS 只認「被手指點過的那一個」,每句 new 一個的話第二句起會被擋
+      const a = _audio = (PA || (PA = new Audio()));
+      a.onended = done; a.onerror = fallback;
+      a.src = window.ttsUrl ? window.ttsUrl(hash) : 'audio/tts/'+hash+'.mp3';
+      try{ a.defaultPlaybackRate = SPDS[spdI]; a.playbackRate = SPDS[spdI]; }catch(e){}
+      const pr = a.play(); if(pr && pr.catch) pr.catch(e => { if(e && e.name === 'AbortError') return; fallback(); });
+    } else fallback();
+  }
+  function tap(i){ setAuto(false); playLine(i); }
+  function toggle(){
+    if(auto){ stopAudio(); setAuto(false); return; }
+    setAuto(true); playLine(atEnd ? 0 : cur);
+  }
+  function step(d){ const n = SCENES[si].lines.length, i = cur + d; if(i < 0 || i >= n) return; playLine(i); }
+  function speed(){
+    spdI = (spdI + 1) % SPDS.length; $('plSpd').textContent = SPDS[spdI] + 'x';
+    try{ if(_audio) _audio.playbackRate = SPDS[spdI]; }catch(e){}
+  }
+  function mic(){ stopAudio(); setAuto(false); const el = bubs()[cur]; if(el) PShadow.toggle(el, $('plMic')); }
+  function open(i){
+    if(i == null || i < 0 || !SCENES[i]) return;
+    PShadow.stopIf(); stopAudio(); setAuto(false);
+    si = i; atEnd = false; renderBody(); applyPrefs(); select(0, false);
+    const pl = $('pl');
+    // 已經開著(寬螢幕換場景、或按「下一個場景」)→ 重跑一次進場動畫
+    if(pl.classList.contains('on')){ pl.classList.remove('on'); void pl.offsetHeight; }
+    pl.classList.add('on'); pl.setAttribute('aria-hidden', 'false');
+    document.querySelectorAll('.st').forEach(x => x.classList.toggle('on', +x.getAttribute('data-g') === si));
+    if(!wide()){
+      document.documentElement.classList.add('pl-open');
+      if(!pushed){ try{ history.pushState({ phPlayer:1 }, ''); pushed = true; }catch(e){} }
+    }
+  }
+  function hide(){
+    PShadow.stopIf(); stopAudio(); setAuto(false);
+    if(wide()) return;
+    $('pl').classList.remove('on'); $('pl').setAttribute('aria-hidden', 'true');
+    document.documentElement.classList.remove('pl-open');
+    si = -1; renderScenes();   // 回清單時把跟讀進度的小圓點更新
+  }
+  function close(){ if(pushed){ pushed = false; try{ history.back(); return; }catch(e){} } hide(); }
+  window.addEventListener('popstate', () => { pushed = false; if($('pl').classList.contains('on')) hide(); });
+  document.addEventListener('visibilitychange', () => { if(document.hidden && auto){ stopAudio(); setAuto(false); } });
+  return { open, close, tap, toggle, step, speed, mic, opt, wide, si: () => si };
+})();
+function browserSpeak(t, el, cb){
+  const end = () => { if(el) el.classList.remove('playing'); if(cb) cb(); };
+  if(!window.speechSynthesis){ end(); return; }
   const u = new SpeechSynthesisUtterance(t); u.lang='ja-JP'; u.rate=.95;
   const jp = speechSynthesis.getVoices().find(v=>/ja|Japanese/i.test(v.lang));
   if(jp) u.voice = jp;
+  if(el) el.classList.add('playing');
+  u.onend = u.onerror = end;
   speechSynthesis.speak(u);
 }
 function setLang(l){ document.body.setAttribute('data-lang', l); document.documentElement.lang = l==='en'?'en':'zh-Hant'; try{localStorage.setItem('stayjp_about_lang',l);}catch(e){} }
