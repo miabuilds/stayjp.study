@@ -84,7 +84,7 @@
 <div class="wrap" id="app" style="display:none">
   <header>
     <h1>一人公司實驗室 · 後台</h1><span class="sp"></span>
-    <a href="/letters/" target="_blank">看電子報 ↗</a>
+    <a href="https://miabuilds.dev/letters/" target="_blank">看電子報 ↗</a>
     <a href="admin-dash.html">StayJP 後台</a>
     <button onclick="load()">重新整理</button>
     <button onclick="auth.signOut();location.reload()">登出</button>
@@ -192,7 +192,7 @@ function render(){
   renderSubs();
   const iss = (D.issues||[]).slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
   document.getElementById('issRows').innerHTML = iss.length ? iss.map(i =>
-    '<tr><td><a href="/letters/'+esc(i.slug)+'" target="_blank" style="color:var(--tx)">'+esc(i.slug)+'</a></td><td class="num">'+i.sent+'</td><td>'+(i.skipped?'<span class="muted">太舊沒寄</span>':i.done?'寄完了':'<span style="color:var(--warn)">寄送中(每天上限 200)</span>')+'</td><td class="muted">'+dtm(i.updated)+'</td></tr>').join('')
+    '<tr><td><a href="https://miabuilds.dev/letters/'+esc(i.slug)+'" target="_blank" style="color:var(--tx)">'+esc(i.slug)+'</a></td><td class="num">'+i.sent+'</td><td>'+(i.skipped?'<span class="muted">太舊沒寄</span>':i.done?'寄完了':'<span style="color:var(--warn)">寄送中(每天上限 200)</span>')+'</td><td class="muted">'+dtm(i.updated)+'</td></tr>').join('')
     : '<tr><td colspan="4" class="empty">還沒有寄過信的期數。</td></tr>';
 }
 
