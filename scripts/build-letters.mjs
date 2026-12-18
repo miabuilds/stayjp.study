@@ -15,8 +15,12 @@ import path from "path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SRC = path.join(ROOT, "letters-src");
-const OUT = path.join(ROOT, "letters");
-const SITE = "https://stayjp.study";
+// 2026-12-18 電子報搬到 miabuilds.dev/letters/（Mia 定案）：頁面輸出到接案站 repo，舊網址 stayjp.study/letters/* 留轉址頁（scripts/letters-redirects.mjs）。
+// 原始稿（letters-src）和這支腳本留在這個 repo，因為接案站是整個資料夾部署，稿子不能放那邊。
+const OUT = process.env.LETTERS_OUT || path.join(ROOT, "..", "miabuilds-studio", "letters");
+const SITE = process.env.LETTERS_SITE || "https://miabuilds.dev";
+const STAYJP = "https://stayjp.study";
+const LINE_CLUB = "https://line.me/ti/g2/AcGjSqPaZdjaq_YkzMCBgvUa_ZrG8SLH8VMeqA";
 const NAME = "一人公司實驗室";
 const TAGLINE = "大家好，我是再留計劃的 Mia。";
 const SUB_FN = "https://asia-east1-jpnote-1bdd6.cloudfunctions.net/newsletterSubscribe";
@@ -296,7 +300,7 @@ const head = (title, desc, url) => `<!doctype html><html lang="zh-Hant"><head><m
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:type" content="article">
-<meta property="og:image" content="${SITE}/stayjpplan.png"><meta name="twitter:card" content="summary">
+<meta property="og:image" content="${STAYJP}/stayjpplan.png"><meta name="twitter:card" content="summary">
 <link rel="canonical" href="${url}"><link rel="alternate" type="application/json" href="${SITE}/letters/feed.json">
 ${THEME_BOOT}${FONTS}<style>${CSS}</style></head><body>
 <a class="notice" id="notice" href="#"><span>${IC.spark}</span><span class="tt">最新一期 · <b id="noticeT"></b></span><span class="go">閱讀 →</span></a>
@@ -306,8 +310,8 @@ const SUN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 const HEADER = `<div class="wrap"><header><a class="logo" href="/letters/">${IC.orbit}<span>${esc(NAME)}</span></a><span class="sp"></span>
 <button class="pill" id="themeBtn" type="button" aria-label="切換深色/淺色"><span class="tb-l">${SUN}</span><span class="tb-d">${MOON}</span></button>
-<a class="pill" href="/"><span class="txt">StayJP</span> ↗</a></header>`;
-const FOOTER = `<footer><span>© ${new Date().getFullYear()} ${esc(NAME)}</span><span><a href="/letters/">所有紀錄</a> · <a href="/">日本再留計劃 StayJP</a></span></footer></div>`;
+<a class="pill" href="/"><span class="txt">miabuilds</span> ↗</a></header>`;
+const FOOTER = `<footer><span>© ${new Date().getFullYear()} ${esc(NAME)}</span><span><a href="/letters/">所有紀錄</a> · <a href="/coaching/">課程與陪跑</a> · <a href="${LINE_CLUB}" target="_blank" rel="noopener">免費 LINE 社群</a> · <a href="${STAYJP}/">日本再留計劃 StayJP</a></span></footer></div>`;
 
 const expNo = (n) => "EXP-" + String(n).padStart(3, "0");
 const readMin = (body) => Math.max(1, Math.round(body.replace(/\s/g, "").length / 450));
