@@ -22,7 +22,11 @@ const have = voices.map(v => {
   const up = new Set(fs.readFileSync(log, 'utf8').split('\n').map(x => x.trim().replace(/\.mp3$/, '')).filter(Boolean));
   return new Set([...local].filter(h => up.has(h)));
 });
-const miss = hashes.filter(h => !have.every(s => s.has(h)));
+// 強制退回標準聲的句子(scripts/tts/g-force-miss.txt,一行一句原文):Premium 那一版確定念錯、還沒重錄驗過的。
+// 2026-12-18:標準聲念錯的句子修正重錄後,Premium 版當初是照舊讀音釘的,也是錯的 → 先列在這裡,重錄驗過再從檔案拿掉。
+const forceFile = path.join(root, 'scripts/tts/g-force-miss.txt');
+const forced = new Set(fs.existsSync(forceFile) ? fs.readFileSync(forceFile, 'utf8').split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('#')).map(t => win.__TTS[t]).filter(Boolean) : []);
+const miss = hashes.filter(h => forced.has(h) || !have.every(s => s.has(h)));
 const cfgPath = path.join(root, 'tts-config.js');
 const cfg = fs.readFileSync(cfgPath, 'utf8');
 const A = '/*G_MISS_BEGIN*/', B = '/*G_MISS_END*/';
