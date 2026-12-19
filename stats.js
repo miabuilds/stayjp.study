@@ -790,6 +790,7 @@ const Stats = (() => {
       ${_wtOK() ? `<div id="setWidgetSec" data-nolang style="${box}">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:16px"><i data-ic=grid></i></span><span style="font-weight:600;color:var(--tx)">${_esc(_wt('title'))}</span></div>
         <div style="font-size:12.5px;color:var(--tx2);line-height:1.6;margin-bottom:12px">${_esc(_wt('sub'))}</div>
+        ${_wtLvOK() ? _wtLvHtml() : ''}
         <button type="button" onclick="Stats._wtHow()" style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer">${_esc(_wt('btn'))}</button>
       </div>` : ''}
       <a href="account.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 3px 0 var(--bd);border-radius:16px;color:var(--tx);text-decoration:none;margin-bottom:12px">
@@ -867,30 +868,54 @@ const Stats = (() => {
   // 小工具只能從手機桌面加,App 裡加不了 → 把步驟講清楚。文字自帶七語、整塊 data-nolang(不給翻譯層再翻一次)。
   // 首頁正在做新舊版對照(12/8 看數字),所以不在首頁放卡片,只放設定頁 + 考試日旁邊。
   const _WT = {
-    'zh-TW': { title:'桌面小工具', sub:'把「每日一字」「連續學習」「JLPT 倒數」放到手機桌面，不用開 App 也看得到。', btn:'看怎麼加到桌面', examCta:'把考試倒數放到手機桌面', how:'怎麼加到桌面',
+    'zh-TW': { title:'桌面小工具', lvTitle:'每日一字的級別', lvAuto:'跟著我的程度', sub:'把「每日一字」「連續學習」「JLPT 倒數」放到手機桌面，不用開 App 也看得到。', btn:'看怎麼加到桌面', examCta:'把考試倒數放到手機桌面', how:'怎麼加到桌面',
       steps:['回到手機桌面，長按空白的地方，直到圖示開始晃動','點左上角的「編輯」→「加入小工具」（舊版 iOS 是左上角的「＋」）','往下找到「日本再留計劃」（或在搜尋欄輸入「日本再留」）並點進去','左右滑動選款式和大小，按「加入小工具」，再按右上角的「完成」'],
       note:'有三款：每日一字（每天半夜自動換字）、連續學習（連續天數和今天的進度）、JLPT 倒數（照上面設的考試日，每天自動少一天）。找不到的話，先把 App 打開一次再回桌面找。', ok:'知道了' },
-    'zh-CN': { title:'桌面小组件', sub:'把“每日一词”“连续学习”“JLPT 倒数”放到手机桌面，不用打开 App 也看得到。', btn:'看怎么添加到桌面', examCta:'把考试倒数放到手机桌面', how:'怎么添加到桌面',
+    'zh-CN': { title:'桌面小组件', lvTitle:'每日一词的级别', lvAuto:'跟着我的程度', sub:'把“每日一词”“连续学习”“JLPT 倒数”放到手机桌面，不用打开 App 也看得到。', btn:'看怎么添加到桌面', examCta:'把考试倒数放到手机桌面', how:'怎么添加到桌面',
       steps:['回到手机桌面，长按空白的地方，直到图标开始晃动','点左上角的“编辑”→“添加小组件”（旧版 iOS 是左上角的“＋”）','往下找到“日本再留計劃”（或在搜索栏输入“日本再留”）并点进去','左右滑动选择样式和大小，点“添加小组件”，再点右上角的“完成”'],
       note:'共有三款：每日一词（每天半夜自动换词）、连续学习（连续天数和今天的进度）、JLPT 倒数（按上面设置的考试日，每天自动少一天）。找不到的话，先打开一次 App 再回桌面找。', ok:'知道了' },
-    en: { title:'Home Screen widgets', sub:'Put Word of the day, your Streak and a JLPT countdown on your Home Screen — no need to open the app.', btn:'See how to add', examCta:'Put the exam countdown on your Home Screen', how:'How to add a widget',
+    en: { title:'Home Screen widgets', lvTitle:'Word of the day level', lvAuto:'Match my level', sub:'Put Word of the day, your Streak and a JLPT countdown on your Home Screen — no need to open the app.', btn:'See how to add', examCta:'Put the exam countdown on your Home Screen', how:'How to add a widget',
       steps:['Go to the Home Screen and touch and hold an empty area until the icons jiggle','Tap Edit at the top left, then Add Widget (on older iOS, tap the + button)','Scroll down to 日本再留計劃 (StayJP), or type 日本再留 in the search field, and tap it','Swipe to pick a style and size, tap Add Widget, then tap Done'],
       note:'There are three: Word of the day (changes at midnight), Streak (your streak and today\'s progress) and JLPT countdown (counts down to the exam date you set above). If the app doesn\'t show up, open it once and look again.', ok:'Got it' },
-    ko: { title:'홈 화면 위젯', sub:'"오늘의 단어", "연속 학습", "JLPT 디데이"를 홈 화면에 두면 앱을 열지 않아도 볼 수 있어요.', btn:'추가하는 방법 보기', examCta:'시험 디데이를 홈 화면에 두기', how:'홈 화면에 추가하는 방법',
+    ko: { title:'홈 화면 위젯', lvTitle:'오늘의 단어 레벨', lvAuto:'내 레벨에 맞추기', sub:'"오늘의 단어", "연속 학습", "JLPT 디데이"를 홈 화면에 두면 앱을 열지 않아도 볼 수 있어요.', btn:'추가하는 방법 보기', examCta:'시험 디데이를 홈 화면에 두기', how:'홈 화면에 추가하는 방법',
       steps:['홈 화면으로 돌아가 빈 곳을 아이콘이 흔들릴 때까지 길게 누르세요','왼쪽 위 "편집" → "위젯 추가"를 누르세요 (이전 iOS는 왼쪽 위 "+")','목록에서 "日本再留計劃"(StayJP)을 찾아 누르세요 (검색창에 日本再留 입력도 가능)','좌우로 넘겨 모양과 크기를 고르고 "위젯 추가", 그다음 오른쪽 위 "완료"를 누르세요'],
       note:'세 가지가 있어요: 오늘의 단어(매일 자정에 바뀜), 연속 학습(연속 일수와 오늘 진도), JLPT 디데이(위에서 정한 시험일까지 매일 하루씩 줄어요). 안 보이면 앱을 한 번 연 뒤 다시 찾아보세요.', ok:'알겠어요' },
-    vi: { title:'Tiện ích màn hình chính', sub:'Đặt "Từ vựng hôm nay", "Chuỗi ngày học" và "Đếm ngược JLPT" lên màn hình chính, không cần mở app vẫn xem được.', btn:'Xem cách thêm', examCta:'Đặt đếm ngược kỳ thi lên màn hình chính', how:'Cách thêm tiện ích',
+    vi: { title:'Tiện ích màn hình chính', lvTitle:'Cấp độ Từ vựng hôm nay', lvAuto:'Theo trình độ của tôi', sub:'Đặt "Từ vựng hôm nay", "Chuỗi ngày học" và "Đếm ngược JLPT" lên màn hình chính, không cần mở app vẫn xem được.', btn:'Xem cách thêm', examCta:'Đặt đếm ngược kỳ thi lên màn hình chính', how:'Cách thêm tiện ích',
       steps:['Về màn hình chính, chạm và giữ chỗ trống cho đến khi các biểu tượng rung','Chạm "Sửa" ở góc trên bên trái → "Thêm tiện ích" (iOS cũ: nút "+")','Kéo xuống tìm 日本再留計劃 (StayJP), hoặc gõ 日本再留 vào ô tìm kiếm, rồi chạm vào','Vuốt để chọn kiểu và kích thước, chạm "Thêm tiện ích", rồi chạm "Xong"'],
       note:'Có ba loại: Từ vựng hôm nay (đổi lúc nửa đêm), Chuỗi ngày học (số ngày liên tiếp và tiến độ hôm nay), Đếm ngược JLPT (đếm đến ngày thi bạn đặt ở trên). Nếu không thấy, hãy mở app một lần rồi tìm lại.', ok:'Đã hiểu' },
-    id: { title:'Widget layar utama', sub:'Taruh "Kata hari ini", "Runtun belajar", dan "Hitung mundur JLPT" di layar utama, bisa dilihat tanpa membuka app.', btn:'Lihat cara menambah', examCta:'Taruh hitung mundur ujian di layar utama', how:'Cara menambah widget',
+    id: { title:'Widget layar utama', lvTitle:'Level Kata hari ini', lvAuto:'Ikuti level saya', sub:'Taruh "Kata hari ini", "Runtun belajar", dan "Hitung mundur JLPT" di layar utama, bisa dilihat tanpa membuka app.', btn:'Lihat cara menambah', examCta:'Taruh hitung mundur ujian di layar utama', how:'Cara menambah widget',
       steps:['Kembali ke layar utama, sentuh dan tahan area kosong sampai ikon bergoyang','Ketuk "Edit" di kiri atas → "Tambah Widget" (iOS lama: tombol "+")','Gulir dan cari 日本再留計劃 (StayJP), atau ketik 日本再留 di kolom cari, lalu ketuk','Geser untuk memilih gaya dan ukuran, ketuk "Tambah Widget", lalu "Selesai"'],
       note:'Ada tiga: Kata hari ini (berganti tengah malam), Runtun belajar (jumlah hari beruntun dan progres hari ini), Hitung mundur JLPT (menghitung ke tanggal ujian yang kamu atur di atas). Kalau tidak muncul, buka app sekali lalu cari lagi.', ok:'Mengerti' },
-    th: { title:'วิดเจ็ตหน้าโฮม', sub:'วาง "คำศัพท์วันนี้" "เรียนต่อเนื่อง" และ "นับถอยหลัง JLPT" ไว้บนหน้าโฮม ดูได้โดยไม่ต้องเปิดแอป', btn:'ดูวิธีเพิ่ม', examCta:'วางนับถอยหลังวันสอบไว้บนหน้าโฮม', how:'วิธีเพิ่มวิดเจ็ต',
+    th: { title:'วิดเจ็ตหน้าโฮม', lvTitle:'ระดับคำศัพท์วันนี้', lvAuto:'ตามระดับของฉัน', sub:'วาง "คำศัพท์วันนี้" "เรียนต่อเนื่อง" และ "นับถอยหลัง JLPT" ไว้บนหน้าโฮม ดูได้โดยไม่ต้องเปิดแอป', btn:'ดูวิธีเพิ่ม', examCta:'วางนับถอยหลังวันสอบไว้บนหน้าโฮม', how:'วิธีเพิ่มวิดเจ็ต',
       steps:['กลับไปที่หน้าโฮม แตะค้างที่พื้นที่ว่างจนไอคอนเริ่มสั่น','แตะ "แก้ไข" มุมซ้ายบน → "เพิ่มวิดเจ็ต" (iOS รุ่นเก่า: ปุ่ม "+")','เลื่อนหา 日本再留計劃 (StayJP) หรือพิมพ์ 日本再留 ในช่องค้นหา แล้วแตะเข้าไป','ปัดเลือกแบบและขนาด แตะ "เพิ่มวิดเจ็ต" แล้วแตะ "เสร็จสิ้น"'],
       note:'มีสามแบบ: คำศัพท์วันนี้ (เปลี่ยนตอนเที่ยงคืน) เรียนต่อเนื่อง (จำนวนวันต่อเนื่องและความคืบหน้าวันนี้) นับถอยหลัง JLPT (นับถึงวันสอบที่ตั้งไว้ด้านบน) ถ้าหาไม่เจอ ให้เปิดแอปหนึ่งครั้งแล้วลองหาใหม่', ok:'เข้าใจแล้ว' },
   };
   function _esc(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function _wt(k){ let l = 'zh-TW'; try { l = (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : (localStorage.getItem('ui_lang') || 'zh-TW'); } catch(e){} return (_WT[l] || _WT['zh-TW'])[k]; }
+  // 小工具「每日一字」級別(2026-12-19,照 StayTW stw_widget_level / StayKR skr_widget_level):
+  // 存 localStorage widget_wod_level(空 = 跟著學習級別,App 的 WIDGET_PREFS_JS 會往下找 wod_lv/lastLevel/goal_level)。
+  // 只在 App 回報 widgetLevels(小工具 N5~N1 都有字的版本)時顯示。改完馬上送 WIDGET_PREFS 給 App 寫進 App Group。
+  function _wtLvOK(){ const n = window.STAYJP_NATIVE; return _wtOK() && !!(n && n.widgetLevels); }
+  function _wtLvHtml(){
+    const cur = (_lsGet('widget_wod_level','')||'').toLowerCase();
+    const chip = (v, label) => { const on = cur === v; return `<button type="button" onclick="Stats._setWtLv('${v}',this)" style="padding:7px 11px;border-radius:999px;border:1px solid ${on?'var(--ac)':'var(--bd)'};background:${on?'var(--ac)':'transparent'};color:${on?'#fff':'var(--tx)'};font:inherit;font-size:13px;cursor:pointer">${_esc(label)}</button>`; };
+    return `<div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:8px">${_esc(_wt('lvTitle'))}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">${chip('', _wt('lvAuto'))}${['n5','n4','n3','n2','n1'].map(v => chip(v, v.toUpperCase())).join('')}</div>`;
+  }
+  function _setWtLv(v, el){
+    v = /^n[1-5]$/.test(v||'') ? v : '';
+    try { if (v) localStorage.setItem('widget_wod_level', v); else localStorage.removeItem('widget_wod_level'); } catch(e){}
+    _markChip(el);
+    try {
+      if (window.ReactNativeWebView) {
+        const L = ['n5','n4','n3','n2','n1']; let lv = '';
+        for (const k of ['widget_wod_level','wod_lv','lastLevel','goal_level','base_level']) { const x = (_lsGet(k,'')||'').toLowerCase(); if (L.indexOf(x) >= 0) { lv = x; break; } }
+        let lang = ''; try { lang = (typeof I18n !== 'undefined' && I18n.getLang) ? I18n.getLang() : (localStorage.getItem('ui_lang') || ''); } catch(e){}
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type:'WIDGET_PREFS', payload:{ lang: lang || '', level: lv, exam: _lsGet('exam_date',''), goal: _lsGet('goal_level','') } }));
+      }
+    } catch(e){}
+    if (typeof showToast === 'function') showToast('✓');
+  }
   function _wtOK(){ const n = window.STAYJP_NATIVE; return !!(n && n.isNativeApp && n.platform === 'ios' && n.widgets); }
   function _wtClose(){ const m = document.getElementById('sjWtHow'); if (m) m.remove(); document.removeEventListener('keydown', _wtKey); }
   function _wtKey(e){ if (e.key === 'Escape') _wtClose(); }
@@ -1161,6 +1186,6 @@ const Stats = (() => {
     _renderFL();
   }
 
-  return { toggleCol, open, openProfile, openExam, _wtHow, _wtClose, close, switchTab, _setFont, _setFab, _setTheme, _setLevel, _setExam, _setReminder, _clearReminder, _toggleQh, quizWeak, retryWrong, _answerWeak, _pickWeak, addToNotebook, removeFromNotebook, quizNotebook, reviewNotebook, addWrongQuestion, getWrongQuestions, removeWrongQuestion, setWrongFilter, quizWrongQuestions, _wqAnswer, _wqPick, _wqNext, _wqRemoveAndNext, quizFavListening, _flReplay, _flAnswer, _flNext };
+  return { toggleCol, open, openProfile, openExam, _wtHow, _wtClose, _setWtLv, close, switchTab, _setFont, _setFab, _setTheme, _setLevel, _setExam, _setReminder, _clearReminder, _toggleQh, quizWeak, retryWrong, _answerWeak, _pickWeak, addToNotebook, removeFromNotebook, quizNotebook, reviewNotebook, addWrongQuestion, getWrongQuestions, removeWrongQuestion, setWrongFilter, quizWrongQuestions, _wqAnswer, _wqPick, _wqNext, _wqRemoveAndNext, quizFavListening, _flReplay, _flAnswer, _flNext };
 })();
 try { window.Stats = Stats; } catch (e) {}
