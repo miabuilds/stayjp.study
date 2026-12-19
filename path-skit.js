@@ -159,11 +159,15 @@
     bgmVol('duck');
     warm(S.i + 1);   // 講這句時先抓下一句
     let done = false;
-    const after = () => { if (done) return; done = true; if (!S || S.state !== 'playing') return; ['t', 'k'].forEach(w => S.el[w].classList.remove('talk')); bgmVol('full'); later(650, next); };
+    // 第一句的實機診斷(12/19:Mia 兩次回報「第一句沒聲音、一下就跳掉」,桌機重現不了 → 把手機上實際發生的事記到 GA 事件 pathskit_au,不再用猜的)
+    const first = S.i === 0, t0 = Date.now();
+    const dg = (k) => { if (!first) return; try { if (typeof track === 'function') track('pathskit_au', { k: 'v13_' + k, ms: Date.now() - t0, ep: sk.no }); } catch (e) {} };
+    const after = (why) => { if (done) return; done = true; if (first && Date.now() - t0 < 1500) dg('early_' + (typeof why === 'string' ? why : 'timer')); if (!S || S.state !== 'playing') return; ['t', 'k'].forEach(w => S.el[w].classList.remove('talk')); bgmVol('full'); later(650, next); };
     try {
       // 順序很重要:先停、同一個檔就倒回開頭(不重新載入),最後才取消靜音。
       // 之前先取消靜音再換 src → 解鎖用的靜音試播被聽見幾個字,接著重新載入卡一秒、再從頭念(Mia 11/27 回報)
-      const a = S.voice; a.onended = after; a.onerror = after;
+      const a = S.voice; a.onended = () => after('ended'); a.onerror = () => after('error');
+      if (first) { try { a.addEventListener('playing', () => dg('playing_' + (a.muted ? 'muted' : 'sound')), { once: true }); } catch (e) {} }
       const same = (a.src || '').indexOf('/' + ln.au + '.mp3') >= 0;
       // 被系統擋下來(沒有手勢授權)時不要硬跳下一句:停在這句、顯示暫停圖示,使用者點一下畫面就從這句有聲音地繼續。
       // 以前任何播放失敗都是等 2.2 秒直接跳下一句 → 第一句「閃一下就過、沒聲音」(12/19 Mia 實機回報)。
@@ -173,11 +177,11 @@
         S.i--; S.paused = true; S.pending = next;
         try { document.getElementById('psPause').classList.add('on'); } catch (e) {}
       };
-      const fail = (e) => { const n = e && e.name; if (n === 'AbortError') return; if (n === 'NotAllowedError') hold(); else later(2200, after); };
+      const fail = (e) => { const n = e && e.name; dg('fail_' + (n || 'unknown')); if (n === 'AbortError') return; if (n === 'NotAllowedError') hold(); else later(2200, after); };
       if (S.unlocking && same) {
         // 點「看這一集」時的靜音試播還沒開始響(音檔還在下載):它是在點擊當下取得授權的,直接讓它當第一句。
         // 以前這裡先暫停再重播——重播那次已經不在點擊裡,iPhone 會擋掉。
-        S.unlocking = false; S.unlockFail = fail; a.muted = !sndOn();
+        S.unlocking = false; S.unlockFail = fail; a.muted = !sndOn(); dg('reuse_trial');
       } else {
         try { a.pause(); } catch (e) {}
         if (!same) a.src = AU + ln.au + '.mp3?v=2'; else { try { a.currentTime = 0; } catch (e) {} }
