@@ -22,7 +22,7 @@ const SITE = process.env.LETTERS_SITE || "https://miabuilds.dev";
 const STAYJP = "https://stayjp.study";
 const LINE_CLUB = "https://line.me/ti/g2/AcGjSqPaZdjaq_YkzMCBgvUa_ZrG8SLH8VMeqA";
 const NAME = "一人公司實驗室";
-const TAGLINE = "大家好，我是再留計劃的 Mia。";
+const TAGLINE = "大家好，我是 StayJP 的 Mia。";
 const SUB_FN = "https://asia-east1-jpnote-1bdd6.cloudfunctions.net/newsletterSubscribe";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -311,7 +311,7 @@ const MOON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const HEADER = `<div class="wrap"><header><a class="logo" href="/letters/">${IC.orbit}<span>${esc(NAME)}</span></a><span class="sp"></span>
 <button class="pill" id="themeBtn" type="button" aria-label="切換深色/淺色"><span class="tb-l">${SUN}</span><span class="tb-d">${MOON}</span></button>
 <a class="pill" href="/"><span class="txt">miabuilds</span> ↗</a></header>`;
-const FOOTER = `<footer><span>© ${new Date().getFullYear()} ${esc(NAME)}</span><span><a href="/letters/">所有紀錄</a> · <a href="/coaching/">課程與陪跑</a> · <a href="${LINE_CLUB}" target="_blank" rel="noopener">免費 LINE 社群</a> · <a href="${STAYJP}/">日本再留計劃 StayJP</a></span></footer></div>`;
+const FOOTER = `<footer><span>© ${new Date().getFullYear()} ${esc(NAME)}</span><span><a href="/letters/">所有紀錄</a> · <a href="/coaching/">課程與陪跑</a> · <a href="${LINE_CLUB}" target="_blank" rel="noopener">免費 LINE 社群</a> · <a href="${STAYJP}/">StayJP</a></span></footer></div>`;
 
 const expNo = (n) => "EXP-" + String(n).padStart(3, "0");
 const readMin = (body) => Math.max(1, Math.round(body.replace(/\s/g, "").length / 450));
