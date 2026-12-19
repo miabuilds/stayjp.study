@@ -87,7 +87,7 @@
       + '<img class="ps-bg" src="' + BG + sk.bg + '" alt="" draggable="false">'
       + '<div class="ps-ch ps-t off" data-w="t"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[0] + IMG_EXT + '" alt="" draggable="false"></span></div>'
       + '<div class="ps-ch ps-k" data-w="k"><span class="ps-emo"></span><span class="ps-fl"><img src="' + IMG + sk.start[1] + IMG_EXT + '" alt="" draggable="false"></span></div>'
-      + '<span class="ps-ep">' + L('第 ' + sk.no + ' 集', 'Ep. ' + sk.no) + '</span>'
+      + '<span class="ps-ep">' + L('第 ' + (opt.no || sk.no) + ' 集', 'Ep. ' + (opt.no || sk.no)) + '</span>'   // 跟標題的關卡編號一致(每五課插一關小考,用短劇自己的序號會變成「第 7 關・第 6 集」,12/19 Mia 以為開錯集)
       + '<button type="button" class="ps-bgm' + (sndOn() ? '' : ' off') + '" id="psBgm" onclick="PathSkit.toggleBgm(event)" aria-label="' + L('聲音開關', 'Sound on/off') + '">' + SND_IC(sndOn()) + '</button><span class="ps-snd-tip" id="psSndTip"></span>'
       + '<div class="ps-pause" id="psPause"><i data-ic=play></i></div>'
       + '</div>'
@@ -133,7 +133,7 @@
       // 解鎖用的靜音試播:網路慢時它會比第一句晚結束 → 只有第一句還沒開始才收掉,不然會把正在講的台詞按暫停(之前卡住 9 秒的原因)
       const v = S.voice;
       const un = () => { tk.unlocking = false; v.muted = !sndOn(); };
-      if (p && p.then) p.then(() => { if (S === tk && S.i < 0) { v.pause(); v.currentTime = 0; un(); } }).catch(() => { if (S === tk && S.i < 0) un(); }); else un();   // 第一句已開始就不碰它(由 next 負責)
+      if (p && p.then) p.then(() => { if (S === tk && S.i < 0) { v.pause(); v.currentTime = 0; un(); } }).catch((e) => { if (S !== tk) return; if (S.i < 0) un(); else if (S.unlockFail) S.unlockFail(e); }); else un();   // 第一句已開始就不碰它(由 next 負責);試播被擋而第一句正靠它出聲 → 交給 next 的處理
     } catch (e) {}
     try { document.querySelector('.ps').classList.add('playing'); } catch (e) {}   // 播放中下方按鈕區只剩一行提示 → 空間讓給字幕框
     document.getElementById('psAct').innerHTML = '<div class="ps-hint">' + L('點畫面可以暫停', 'Tap the scene to pause') + '</div>';
@@ -164,10 +164,26 @@
       // 順序很重要:先停、同一個檔就倒回開頭(不重新載入),最後才取消靜音。
       // 之前先取消靜音再換 src → 解鎖用的靜音試播被聽見幾個字,接著重新載入卡一秒、再從頭念(Mia 11/27 回報)
       const a = S.voice; a.onended = after; a.onerror = after;
-      try { a.pause(); } catch (e) {}
-      if ((a.src || '').indexOf('/' + ln.au + '.mp3') < 0) a.src = AU + ln.au + '.mp3?v=2'; else { try { a.currentTime = 0; } catch (e) {} }
-      S.unlocking = false; a.muted = !sndOn();   // 聲音關掉時照樣「播」(靜音),字幕才會照原本的節奏走
-      const p = a.play(); if (p && p.catch) p.catch(() => later(2200, after));
+      const same = (a.src || '').indexOf('/' + ln.au + '.mp3') >= 0;
+      // 被系統擋下來(沒有手勢授權)時不要硬跳下一句:停在這句、顯示暫停圖示,使用者點一下畫面就從這句有聲音地繼續。
+      // 以前任何播放失敗都是等 2.2 秒直接跳下一句 → 第一句「閃一下就過、沒聲音」(12/19 Mia 實機回報)。
+      const hold = () => {
+        if (done || !S || S.state !== 'playing') return; done = true;
+        ['t', 'k'].forEach(w => S.el[w].classList.remove('talk'));
+        S.i--; S.paused = true; S.pending = next;
+        try { document.getElementById('psPause').classList.add('on'); } catch (e) {}
+      };
+      const fail = (e) => { const n = e && e.name; if (n === 'AbortError') return; if (n === 'NotAllowedError') hold(); else later(2200, after); };
+      if (S.unlocking && same) {
+        // 點「看這一集」時的靜音試播還沒開始響(音檔還在下載):它是在點擊當下取得授權的,直接讓它當第一句。
+        // 以前這裡先暫停再重播——重播那次已經不在點擊裡,iPhone 會擋掉。
+        S.unlocking = false; S.unlockFail = fail; a.muted = !sndOn();
+      } else {
+        try { a.pause(); } catch (e) {}
+        if (!same) a.src = AU + ln.au + '.mp3?v=2'; else { try { a.currentTime = 0; } catch (e) {} }
+        S.unlocking = false; a.muted = !sndOn();   // 聲音關掉時照樣「播」(靜音),字幕才會照原本的節奏走
+        const p = a.play(); if (p && p.catch) p.catch(fail);
+      }
       later(9000, after);   // 保險:音檔事件沒來也會往下走,不會卡住
     } catch (e) { later(2200, after); }
   }
