@@ -1,9 +1,21 @@
 {
-  "_note": "商店『目前真的可下載』的最新版號。App 內用它跟執行中的版本比,舊了才在底部提醒更新。force = 低於此版一律擋畫面強制更新(用於重大修正,例如 1.0.7 才有的 WebView 行內播放;舊版影片會強制全螢幕)。每次正式版確認上架後才改;切勿填未過審的版號。",
-  "latest": {
-    "ios": "1.0.12",
-    "android": "1.0.12"
-  },
-  "min": "1.0.0",
-  "force": "1.0.7"
+  "_": "App 內「有新版本」提醒(app-update.js)讀這個檔。某平台的新版在商店真的上架後,把該平台的 v 改成新版號就會開始提醒;notes 寫這版有什麼(chips 最多三個短字、lines 是條列)。沒寫的語言顯示英文,簡中從繁中轉。",
+  "ios": { "v": "1.0.12", "url": "https://apps.apple.com/app/id6778227353" },
+  "android": { "v": "1.0.12", "url": "https://play.google.com/store/apps/details?id=com.stayjp.app" },
+  "notes": {
+    "1.0.13": {
+      "zh-TW": { "chips": ["新名字 StayJP、新圖示", "桌面小工具", "學習提醒"], "chips_android": ["新名字 StayJP、新圖示", "學習提醒", "載入更穩定"],
+        "lines": ["名字改成 StayJP，圖示換成探頭的狸太郎", "桌面小工具：每日一字、連續學習、JLPT 倒數（iPhone）", "當天還沒學，晚上提醒一次（設定裡可以關）", "畫面卡住會自己重新載入，開啟更穩"] },
+      "en": { "chips": ["New icon", "Home screen widgets", "Study reminders"], "chips_android": ["New icon", "Study reminders", "More reliable loading"],
+        "lines": ["A new icon, and one name everywhere: StayJP", "Home screen widgets: Word of the Day, streak, JLPT countdown (iPhone)", "One evening reminder on days you haven't studied (can be turned off)", "The app reloads itself if a screen gets stuck"] },
+      "ko": { "chips": ["새 아이콘", "홈 화면 위젯", "학습 알림"], "chips_android": ["새 아이콘", "학습 알림", "더 안정적인 로딩"],
+        "lines": ["아이콘이 새로워졌어요. 이름은 어디서나 StayJP", "홈 화면 위젯: 오늘의 단어, 연속 학습일, JLPT 디데이 (iPhone)", "그날 공부하지 않았으면 저녁에 한 번 알려 드려요 (설정에서 끌 수 있어요)", "화면이 멈추면 자동으로 다시 불러와요"] },
+      "vi": { "chips": ["Biểu tượng mới", "Widget màn hình chính", "Nhắc học"], "chips_android": ["Biểu tượng mới", "Nhắc học", "Tải ổn định hơn"],
+        "lines": ["Biểu tượng mới, và một tên duy nhất: StayJP", "Widget màn hình chính: Từ mỗi ngày, chuỗi ngày học, đếm ngược JLPT (iPhone)", "Nếu hôm đó chưa học, ứng dụng nhắc một lần vào buổi tối (có thể tắt)", "Tự tải lại khi màn hình bị treo"] },
+      "id": { "chips": ["Ikon baru", "Widget layar utama", "Pengingat belajar"], "chips_android": ["Ikon baru", "Pengingat belajar", "Pemuatan lebih stabil"],
+        "lines": ["Ikon baru, dan satu nama di mana pun: StayJP", "Widget layar utama: Kata Hari Ini, runtutan belajar, hitung mundur JLPT (iPhone)", "Satu pengingat di malam hari jika hari itu belum belajar (bisa dimatikan)", "Aplikasi memuat ulang sendiri jika layar macet"] },
+      "th": { "chips": ["ไอคอนใหม่", "วิดเจ็ตหน้าจอโฮม", "แจ้งเตือนการเรียน"], "chips_android": ["ไอคอนใหม่", "แจ้งเตือนการเรียน", "โหลดเสถียรขึ้น"],
+        "lines": ["ไอคอนใหม่ และใช้ชื่อเดียวทุกที่: StayJP", "วิดเจ็ตหน้าจอโฮม: คำศัพท์ประจำวัน สถิติเรียนต่อเนื่อง นับถอยหลัง JLPT (iPhone)", "ถ้าวันนั้นยังไม่ได้เรียน จะเตือนหนึ่งครั้งตอนเย็น (ปิดได้)", "แอปจะโหลดใหม่เองเมื่อหน้าจอค้าง"] }
+    }
+  }
 }

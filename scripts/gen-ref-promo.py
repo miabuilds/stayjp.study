@@ -35,7 +35,7 @@ def perforation(d, y, x0, x1, bg):
 def coupon(name, who, code, link, foot):
     im = gradient_bg(); d = ImageDraw.Draw(im)
     # 頂部標籤 + 標題
-    pill(d, 80, 76, '日本再留計劃 StayJP', F(26), ORANGE, WHITE)
+    pill(d, 80, 76, 'StayJP', F(26), ORANGE, WHITE)
     T(d, (80, 150), who, F(34), (255, 236, 220))
     T(d, (80, 196), '年費、買斷', F(84), WHITE, 2)
     T(d, (80, 296), '直接', F(84), WHITE, 2)
@@ -94,7 +94,7 @@ def steps(name, link, pending_note):
     im = Image.new('RGBA', (W, H), CREAM + (255,)); d = ImageDraw.Draw(im)
     # 頂部橘色帶
     d.rectangle([0, 0, W, 300], fill=ORANGE + (255,)); dec = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dd = ImageDraw.Draw(dec); dd.ellipse([780, -160, 1220, 280], fill=(255, 255, 255, 30)); im.alpha_composite(dec); d = ImageDraw.Draw(im)
-    pill(d, 80, 60, '日本再留計劃 StayJP', F(26), ORANGE, WHITE)
+    pill(d, 80, 60, 'StayJP', F(26), ORANGE, WHITE)
     T(d, (80, 130), '推薦價怎麼拿?', F(76), WHITE, 2)
     T(d, (80, 226), '照著做 3 步,價格自己變', F(32), (255, 236, 220))
     m = mascot('tanuki-p08.png', 250); im.alpha_composite(m, (W - 70 - m.width, 60)); d = ImageDraw.Draw(im)

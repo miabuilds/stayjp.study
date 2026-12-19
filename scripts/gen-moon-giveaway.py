@@ -29,7 +29,7 @@ d = ImageDraw.Draw(im); d.ellipse([680, 110, 980, 410], fill=MOON); d.ellipse([7
 # 小狸(舉旗那隻,坐月亮旁)
 m = mascot('tanuki-p03.png', 320); im.alpha_composite(m, (W - 70 - m.width, 300)); d = ImageDraw.Draw(im)
 # 標題
-pill(d, 80, 80, '日本再留計劃 StayJP', F(26), NAVY1, WHITE)
+pill(d, 80, 80, 'StayJP', F(26), NAVY1, WHITE)
 T(d, (80, 150), '中秋節・剛漲價,補一個機會給你', F(30), MOON2)
 T(d, (80, 200), '轉發抽', F(72), WHITE, 2)
 T(d, (80, 290), '1 年 Premium', F(84), MOON, 2)

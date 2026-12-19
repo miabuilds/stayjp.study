@@ -1,6 +1,6 @@
-# 日本再留計劃 StayJP Study
+# StayJP
 
-> StayJP（日本再留計劃，stayjp.study）是給中文使用者的 JLPT 日檢 N5～N1 備考工具：7710+ 單字、382 個文法點、模擬考、SRS 間隔複習、聽力與讀解練習。可以免費開始，網頁打開就能用，也有 iOS 和 Android App，進度會跨裝置同步。
+> StayJP（stayjp.study）是給中文使用者的 JLPT 日檢 N5～N1 備考工具：7710+ 單字、382 個文法點、模擬考、SRS 間隔複習、聽力與讀解練習。可以免費開始，網頁打開就能用，也有 iOS 和 Android App，進度會跨裝置同步。
 
 StayJP is a JLPT (Japanese-Language Proficiency Test) N5–N1 study tool built for Traditional Chinese speakers, with vocabulary, grammar, mock exams, spaced repetition, listening and reading practice. It is free to start, runs in the browser, and is also available on iOS and Android. Grammar explanations are also available in Vietnamese and Indonesian for N5–N4.
 

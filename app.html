@@ -5,31 +5,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="canonical" href="https://stayjp.study/app.html">
-<title>日本再留計劃 — 免費 JLPT N5~N1 備考工具｜單字・文法・模考・複習</title>
+<title>StayJP — 免費 JLPT N5~N1 備考工具｜單字・文法・模考・複習</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WP4D34LE3"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());/* App(WebView)也載入本站→GA4 會混到網頁流量;用原生注入的 STAYJP_NATIVE 標 app/web,之後 GA4 可分開分析(需在 GA4 後台把 app_platform 註冊為自訂維度)*/gtag('set','user_properties',{app_platform:(window.STAYJP_NATIVE&&window.STAYJP_NATIVE.isNativeApp)?'app':'web'});gtag('config','G-2WP4D34LE3');</script>
-<link rel="icon" href="stayjpplan.png?v=5" type="image/png">
-<link rel="apple-touch-icon" sizes="192x192" href="stayjpplan-192.png?v=5">
-<link rel="apple-touch-icon" sizes="512x512" href="stayjpplan.png?v=5">
+<link rel="icon" href="stayjpplan.png?v=6" type="image/png">
+<link rel="apple-touch-icon" sizes="192x192" href="stayjpplan-192.png?v=6">
+<link rel="apple-touch-icon" sizes="512x512" href="stayjpplan.png?v=6">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="再留計劃">
+<meta name="apple-mobile-web-app-title" content="StayJP">
 <meta name="description" content="免費 JLPT N5~N1 線上備考工具。7710+ 單字、382 文法點、模擬考、SRS 間隔複習、聽力讀解練習。不用下載不用註冊，打開瀏覽器就能用。">
-<meta property="og:title" content="再留計劃 — 免費 JLPT N5~N1 備考工具｜單字・文法・模考・複習">
+<meta property="og:title" content="StayJP — 免費 JLPT N5~N1 備考工具｜單字・文法・模考・複習">
 <meta property="og:description" content="免費 JLPT N5~N1 線上備考工具。7710+ 單字、382 文法點、模擬考、SRS 間隔複習、聽力讀解練習。不用下載，打開就能用。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://stayjp.study/">
-<meta property="og:image" content="https://stayjp.study/staybanner.jpg">
+<meta property="og:image" content="https://stayjp.study/staybanner.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="再留計劃 — 免費 JLPT N5~N1 備考工具">
+<meta name="twitter:title" content="StayJP — 免費 JLPT N5~N1 備考工具">
 <meta name="twitter:description" content="7710+ 單字、382 文法點、模擬考、SRS 間隔複習、聽力讀解練習。不用下載，打開就能用。">
-<meta name="twitter:image" content="https://stayjp.study/staybanner.jpg">
+<meta name="twitter:image" content="https://stayjp.study/staybanner.jpg?v=2">
 <meta name="theme-color" content="#2C2C2C">
 <style>
 /* ======================================================
-   再留計劃 — Muji-inspired Japanese Study Theme
+   StayJP — Muji-inspired Japanese Study Theme
    ====================================================== */
 
 /* == Theme Variables == */
@@ -2055,7 +2055,7 @@ try {
 <header class="hd">
   <div class="hd-top">
     <button class="menu-btn" onclick="toggleSd()" data-i18n-aria="menu" aria-label="選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
-    <h1><a href="home.html" data-i18n="site_name" style="color:inherit;text-decoration:none">日本再留計劃</a></h1><span id="modeTitle" style="display:none">文法</span>
+    <h1><a href="home.html" data-i18n="site_name" style="color:inherit;text-decoration:none">StayJP</a></h1><span id="modeTitle" style="display:none">文法</span>
     <div class="sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input id="search" data-i18n-ph="search_ph" placeholder="搜尋文法・單字..." oninput="onSearch(this.value)"></div>
     <span class="stats" id="stats"></span>
     <select class="lang-btn" id="langSel" aria-label="語言 / Language" onchange="setLangSel(this.value)"><option value="zh-TW">繁體</option><option value="zh-CN">简体</option><option value="en">EN</option></select>
@@ -2185,7 +2185,7 @@ try {
 <main class="mn" id="mn"></main>
 <footer class="ft">
   <div id="sisterFt" class="sis-ft" hidden></div>
-  <div data-i18n="copyright">&copy; 2026 再留計劃 — All rights reserved.</div>
+  <div data-i18n="copyright">&copy; 2026 StayJP — All rights reserved.</div>
   <div style="margin-top:4px" data-i18n="disclaimer">本站內容為原創整理，不隸屬於 JLPT 官方或任何教育機構。</div>
   <div style="margin-top:4px;font-size:12px;opacity:.7">語音：VOICEVOX:四国めたん</div>
   <div style="margin-top:4px"><span id="ftInfo"></span></div>
@@ -2279,8 +2279,9 @@ window.addEventListener('load', function () { setTimeout(window.ensureTTS, 300);
 <script src="translate-layer.js"></script>
 
 <!-- Firebase SDK -->
-<script src="intro-sheet.js?v=2"></script><!-- 整頁介紹(照三步走/新功能提示共用):要比下面兩支早 -->
-<script src="whatsnew.js?v=6"></script><!-- 新功能上線提示卡:要比主程式早,首頁第一次畫就帶著,不會晚一拍才擠進來 -->
+<script src="intro-sheet.js?v=3"></script><!-- 整頁介紹(照三步走/新功能提示共用):要比下面兩支早 -->
+<script src="whatsnew.js?v=7"></script>
+<script src="app-update.js?v=1"></script><!-- App 內「有新版本請更新」提醒:讀 app-version.json,只在手機 App 裡動作 --><!-- 新功能上線提示卡:要比主程式早,首頁第一次畫就帶著,不會晚一拍才擠進來 -->
 <script src="hub-guide.js?v=9"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -6860,7 +6861,7 @@ function toggleDetail(btn) {
 <script src="essentials-lessons.js"></script>
 <script src="study-guide.js"></script>
 <script src="listening.js?v=2"></script>
-<script src="flashcard.js?v=2"></script>
+<script src="flashcard.js?v=3"></script>
 <script src="keigo-quiz.js?v=2"></script>
 <script src="virtual-list.js?v=2"></script>
 <script src="calendar.js"></script>

@@ -38,14 +38,14 @@ function buildHtml(name: string, ebLeft: number | null): { subject: string; html
     subject: "你的全功能試用,明天就到期了",
     html: `
 <div style="font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1C1C1E;line-height:1.9;font-size:15px">
-  <p style="margin:0 0 16px">嗨${name ? " " + name : ""},我是做「日本再留計劃」的開發者。</p>
+  <p style="margin:0 0 16px">嗨${name ? " " + name : ""},我是做「StayJP」的開發者。</p>
   <p style="margin:0 0 16px">你的 3 天全功能試用<strong>明天到期</strong>。到期後會自動回到免費版,不會扣你任何錢——但這幾天 SRS 幫你排好的複習佇列、跨裝置同步的紀錄,就會停在免費額度上。</p>
   <p style="margin:0 0 16px">如果這幾天你有感覺到「每天 30 分鐘,真的背得起來」,現在升級最划算:</p>
   ${ebLine}
   <p style="margin:24px 0"><a href="${SITE}/pricing.html?utm_source=email&utm_campaign=trial_expiry" style="display:inline-block;background:#B8362A;color:#fff;font-weight:700;padding:12px 28px;border-radius:999px;text-decoration:none">🔒 用優惠價鎖起來 →</a></p>
   <p style="margin:0 0 16px">不確定?沒關係——首次訂閱 <strong>7 天內無條件全額退費</strong>,等於再多一週反悔期。</p>
   <p style="margin:0 0 24px">一起考過 12 月。<br>狸太郎 敬上</p>
-  <p style="margin:0;font-size:12px;color:#A9A9A9;border-top:1px solid #E5DECF;padding-top:12px">日本再留計劃 StayJP Study・${SITE}<br>不想再收到這類通知?回覆此信告訴我們即可。</p>
+  <p style="margin:0;font-size:12px;color:#A9A9A9;border-top:1px solid #E5DECF;padding-top:12px">StayJP・${SITE}<br>不想再收到這類通知?回覆此信告訴我們即可。</p>
 </div>`,
   };
 }

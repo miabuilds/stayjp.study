@@ -158,7 +158,7 @@ Hard rules:
 - Keep HTML tags, placeholders ({n}, {lv}, {date}, $1, %s), numbers, NT$ prices, emoji and leading/trailing spaces exactly as in the source.
 - Explain grammar for a ${L.name}-speaking learner: when the Chinese text contrasts Japanese with Chinese, re-anchor the contrast to ${L.name} where natural (or drop the Chinese-specific remark if it makes no sense for the reader). Never leave Chinese characters that are meant as Chinese (not Japanese).
 - An English reference is sometimes given; it is only a hint for meaning, not the thing to translate. Translate from the meaning, write natural ${L.name}.
-- Glossary (keep consistent): 小狸 = the app's tanuki mascot → ${MASCOT[lang]}; 日本再留計劃 / StayJP = the product name → "StayJP"; 跟讀 = shadowing (repeat after audio); 刷題 = drill practice; 闖關 = stage/level path; 讀解 = reading comprehension; 聽解 = listening; 模擬考 = mock exam; 單字本 = word notebook; 讀書小屋 = study room; 繪本 = picture book.
+- Glossary (keep consistent): 小狸 = the app's tanuki mascot → ${MASCOT[lang]}; StayJP = the product name → "StayJP"; 跟讀 = shadowing (repeat after audio); 刷題 = drill practice; 闖關 = stage/level path; 讀解 = reading comprehension; 聽解 = listening; 模擬考 = mock exam; 單字本 = word notebook; 讀書小屋 = study room; 繪本 = picture book.
 - Output ONLY one JSON object, no markdown fence, no commentary. Same keys as the input.`;
 }
 
@@ -514,11 +514,11 @@ function build(lang) {
   if (lang !== 'en') {
     // lang/<lang>.js:i18n 字典 + UI 對照 + patterns
     const dict = { ...fixNames(lang, loadCache(lang, 'i18n')) };
-    // 品牌名:外語一律 StayJP(「日本再留計劃」是中文圈的名字,音譯出去沒人認得)
+    // 品牌名:外語一律 StayJP(「StayJP」是中文圈的名字,音譯出去沒人認得)
     dict.site_name = 'StayJP'; dict.brand_tag = 'StayJP';
-    for (const k of ['page_title', 'verbs_page_title', 'copyright']) if (typeof dict[k] === 'string') dict[k] = dict[k].replace(/日本再留計劃|日本再留计划|Japan Stay Plan|Stay in Japan Project/g, 'StayJP');
+    for (const k of ['page_title', 'verbs_page_title', 'copyright']) if (typeof dict[k] === 'string') dict[k] = dict[k].replace(/StayJP|StayJP|StayJP|StayJP/g, 'StayJP');
     const ui = fixNames(lang, loadCache(lang, 'ui'));
-    for (const k of Object.keys(ui)) if (/^(日本再留計劃|日本再留计划)$/.test(k)) ui[k] = 'StayJP';   // 品牌名不翻
+    for (const k of Object.keys(ui)) if (/^(StayJP|StayJP)$/.test(k)) ui[k] = 'StayJP';   // 品牌名不翻
     const patsSrc = unitsUiPatterns();
     const patsOut = loadCache(lang, 'ui-patterns');
     const patterns = Object.keys(patsSrc).filter(k => patsOut[k]).map(k => ({ pattern: patsSrc[k].pattern, to: patsOut[k] }));

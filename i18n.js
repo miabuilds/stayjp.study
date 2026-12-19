@@ -98,7 +98,7 @@ const I18n = (() => {
 'zh-TW': {
   tab_mine: '我的',
   // Header
-  site_name: '日本再留計劃',
+  site_name: 'StayJP',
   search_ph: '搜尋文法・單字...',
   about: '關於',
   login: '登入',
@@ -178,7 +178,7 @@ const I18n = (() => {
   grammar_title: 'JLPT {lv} 文法筆記',
   grammar_desc: '收錄 {lv} 級別完整文法共 {n} 個文法點，含接續規則、例句及中文解說。',
   grammar_tag: '{n} 文法點',
-  brand_tag: '日本再留計劃',
+  brand_tag: 'StayJP',
 
   // Confuse intro
   confuse_title: '易混淆詞比較',
@@ -371,7 +371,7 @@ const I18n = (() => {
   ls_no_tts: '您的瀏覽器不支援語音合成',
 
   // Footer
-  copyright: '© 2026 日本再留計劃 — All rights reserved.',
+  copyright: '© 2026 StayJP — All rights reserved.',
   disclaimer: '本站為原創學習整理，建議搭配 JLPT 官方教材使用。若發現內容有誤，歡迎點卡片上「 回報此項錯誤」告知。不隸屬於 JLPT 官方或任何教育機構。',
   ft_vocab: '全站收錄 N5~N1 共 {total} 個單字（本頁 {lv} {n} 個）',
   ft_confuse: '易混淆詞比較 {n} 組收錄',
@@ -385,15 +385,15 @@ const I18n = (() => {
   cat_count_grammar: '{n} 項',
 
   // Page title
-  page_title: '日本再留計劃 — 免費 JLPT N5~N1 備考工具｜單字・文法・模考・複習',
-  verbs_page_title: '日本再留計劃 — 動詞變化完全攻略',
+  page_title: 'StayJP — 免費 JLPT N5~N1 備考工具｜單字・文法・模考・複習',
+  verbs_page_title: 'StayJP — 動詞變化完全攻略',
 
   // Language
   lang_label: '繁',
 },
 
 'zh-CN': {
-  site_name: '日本再留计划',
+  site_name: 'StayJP',
   search_ph: '搜索语法・单词...',
   about: '关于',
   login: '登录',
@@ -459,7 +459,7 @@ const I18n = (() => {
   grammar_title: 'JLPT {lv} 语法笔记',
   grammar_desc: '收录 {lv} 级别完整语法共 {n} 个语法点，含接续规则、例句及中文解说。',
   grammar_tag: '{n} 语法点',
-  brand_tag: '再留计划',
+  brand_tag: 'StayJP',
   confuse_title: '易混淆词对比',
   confuse_desc: 'N2 考试最爱考近义词辨析。每组收录差异说明 + 对比例句，掌握细微语感。',
   confuse_tag: '{n} 组',
@@ -632,7 +632,7 @@ const I18n = (() => {
   ls_retry: '再来一组',
   ls_close: '关闭',
   ls_no_tts: '您的浏览器不支持语音合成',
-  copyright: '© 2026 再留计划 — All rights reserved.',
+  copyright: '© 2026 StayJP — All rights reserved.',
   disclaimer: '本站为原创学习整理，建议搭配 JLPT 官方教材使用。若发现内容有误，欢迎点卡片上「 回报此项错误」告知。不隶属于 JLPT 官方或任何教育机构。',
   ft_vocab: '全站收录 N5~N1 共 {total} 个单词（本页 {lv} {n} 个）',
   ft_confuse: '易混淆词对比 {n} 组收录',
@@ -640,8 +640,8 @@ const I18n = (() => {
   report_error: ' 回报此项错误',
   cat_count_vocab: '{n} 个',
   cat_count_grammar: '{n} 项',
-  page_title: '再留计划 — 免费 JLPT N5~N1 备考工具｜单词・语法・模考・复习',
-  verbs_page_title: '再留计划 — 动词变化完全攻略',
+  page_title: 'StayJP — 免费 JLPT N5~N1 备考工具｜单词・语法・模考・复习',
+  verbs_page_title: 'StayJP — 动词变化完全攻略',
   lang_label: '简',
 },
   

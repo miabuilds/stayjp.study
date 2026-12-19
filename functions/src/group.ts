@@ -243,7 +243,7 @@ export const groupApi = functions.onRequest(
           to: email,
           message: {
             subject: `${ownerName} 邀請你一起用 StayJP 學日文`,
-            text: `嗨,\n\n${ownerName} 開了「日本再留計劃 StayJP」的${planName},邀請你加入。加入後就能用全部 Premium 功能(單字、文法、JLPT 刷題、AI 跟讀…),費用由主揪付款。\n\n點這裡加入(登入後就完成):\n${inviteUrl(g.invite_token)}\n\n如果你不認識寄件人,直接忽略這封信就好。\n\n日本再留計劃 StayJP`,
+            text: `嗨,\n\n${ownerName} 開了「StayJP」的${planName},邀請你加入。加入後就能用全部 Premium 功能(單字、文法、JLPT 刷題、AI 跟讀…),費用由主揪付款。\n\n點這裡加入(登入後就完成):\n${inviteUrl(g.invite_token)}\n\n如果你不認識寄件人,直接忽略這封信就好。\n\nStayJP`,
           },
           group_invite: { owner_uid: uid, at: now },
         });

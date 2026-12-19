@@ -1,5 +1,5 @@
 // ========== FLASHCARD MODE (類 26秒 快速背單字) ==========
-// 倒數自動翻面 + 手勢左右滑 + 自動播音 + 記錄 SRS
+// 倒數自動翻面 + 手勢左右滑 + 記錄 SRS
 
 // 易混淆單字自動提示：跨級別建一次「讀音→漢字集合」索引（記憶體快取），
 // 卡片渲染時若同讀音存在不同漢字，就提示注意區別（如 撮る／取る 同讀 とる）。
@@ -70,8 +70,8 @@ const FlashCard = (() => {
   let timerId = null;
   let timeLeft = COUNTDOWN_SEC;
   let flipped = false;
-  let touchStartX = 0;
-  let touchStartY = 0;
+  let busy = false;        // 卡片正在飛出去,先不收新的操作
+  let fromAns = false;     // 這張是接在上一張後面出來的(不用再跑進場動畫)
 
   // ── Exam date / 程度 / 目標 ──
   function getExamDate() { return localStorage.getItem(EXAM_KEY) || ''; }
@@ -166,6 +166,79 @@ const FlashCard = (() => {
       #quizBox .qo button.on { transition: background .2s ease; }
       #quizBox #fcExam { transition: border-color .15s ease, background .15s ease; }
       #quizBox #fcExam:hover { border-color: var(--ac) !important; }
+
+      /* ── 2026-12-17 翻卡改版:整疊卡片、跟手指滑、3D 翻面(fcx- 開頭,只有翻卡模式用) ── */
+      #quizBox:has(.fcx) { background: var(--bg3); overflow-x: hidden; }
+      .quiz-bg.pt-full #quizBox:has(.fcx) { max-height: none; }   /* 平板/大字的 85vh 上限會把整頁面板壓矮、底部按鈕被切;高度照 pt-full 的 100% 走 */
+      .fcx { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+      .fcx-top { display: flex; align-items: center; gap: 10px; flex: none; }
+      .fcx-x { flex: none; width: 40px; height: 40px; margin: 0 0 0 -8px; border: 0; background: none; color: var(--tx); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s ease, transform .12s ease; }
+      .fcx-x:active { background: var(--bd); transform: scale(.92); }
+      .fcx-x svg { width: 22px; height: 22px; }
+      .fcx-ttl { min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+      .fcx-ttl b { font-size: 16px; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .fcx-ttl span { font-size: 12px; color: var(--tx2); }
+      .fcx .srs-seg { margin-right: 0; }
+      .fcx .srs-seg button { min-height: 36px; padding: 4px 11px; }
+      .fcx-prog { flex: none; height: 6px; border-radius: 3px; background: var(--bd); overflow: hidden; margin: 14px 0 10px; }
+      .fcx-prog i { display: block; height: 100%; width: 100%; border-radius: 3px; background: var(--correct-bd); transform-origin: left center; transform: scaleX(0); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+      .fcx-stat { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--tx2); font-variant-numeric: tabular-nums; }
+      .fcx-stat > span { display: inline-flex; align-items: center; gap: 5px; min-width: 44px; }
+      .fcx-stat > span:last-child { justify-content: flex-end; }
+      .fcx-stat svg { width: 15px; height: 15px; }
+      .fcx-stat b.pop { animation: fcxPop .34s cubic-bezier(.3,1.6,.5,1); }
+      .fcx-k { color: var(--correct-bd); } .fcx-r { color: var(--ac); }
+      .fcx-stage { flex: 1 1 auto; min-height: 200px; position: relative; margin: 14px 0 6px; }
+      .fcx-card { position: absolute; left: 0; right: 0; top: 0; bottom: 18px; perspective: 1400px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; will-change: transform; transition: transform .38s cubic-bezier(.2,.9,.3,1.15), opacity .3s ease; }
+      .fcx-card.drag { transition: none; cursor: grabbing; }
+      .fcx-card.out { transition: transform .3s cubic-bezier(.4,.1,.7,.4), opacity .3s ease; pointer-events: none; }
+      .fcx-card.in { animation: fcCardIn .3s cubic-bezier(.2,.8,.2,1); }
+      .fcx-peek { transform-origin: 50% 100%; transform: translateY(14px) scale(.93); pointer-events: none; }
+      .fcx-peek.in { animation: fcxPeekIn .32s ease both; }
+      .fcx-peek .fcx-face { box-shadow: 0 4px 14px rgba(60,40,20,.06); }
+      .fcx-in { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,.9,.3,1.1); }
+      .fcx-in.flip { transform: rotateY(180deg); }
+      .fcx-face { position: absolute; inset: 0; box-sizing: border-box; background: var(--bg2); border: 1px solid var(--bd); border-radius: 24px; box-shadow: 0 12px 32px rgba(60,40,20,.10), 0 2px 6px rgba(60,40,20,.05); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 18px 16px; overflow: hidden; transition: visibility 0s .2s; }
+      .fcx-f { justify-content: center; }
+      .fcx-b { transform: rotateY(180deg); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+      .fcx-b > :first-child { margin-top: auto; } .fcx-b > :last-child { margin-bottom: auto; }
+      .fcx-in.flip .fcx-f, .fcx-in:not(.flip) .fcx-b { visibility: hidden; }
+      .fcx-word { font-family: "Hiragino Mincho ProN", "Noto Serif JP", serif; font-weight: 700; color: var(--tx); line-height: 1.25; font-size: clamp(44px, 15vw, 68px); overflow-wrap: anywhere; max-width: 100%; text-wrap: balance; }
+      .fcx-b .fc-reading, .fcx-b .fc-meaning { text-wrap: balance; }
+      .fcx-word.m { font-size: clamp(32px, 10vw, 44px); } .fcx-word.l { font-size: clamp(24px, 7.5vw, 32px); }
+      .fcx-b .fcx-word { font-size: 30px; } .fcx-b .fcx-word.l { font-size: 22px; }
+      .fcx-b .fc-reading { margin: 4px 0 0; display: inline-flex; align-items: center; gap: 8px; }
+      .fcx-b .fc-meaning { margin: 12px 0 14px; }
+      .fcx-b .fc-ex { margin: 0 0 12px; width: 100%; box-sizing: border-box; max-width: 420px; background: var(--bg3); }
+      .fcx-spk { margin-top: 18px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--bg3); color: var(--tx); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, background .15s ease; }
+      .fcx-spk:active { transform: scale(.94); background: var(--bd); }
+      .fcx-spk.sm { margin: 0; min-height: 0; width: 34px; height: 34px; padding: 0; justify-content: center; color: var(--ac2); }
+      .fcx-f::before { content: ''; flex: 1 1 0; } .fcx-tip { flex: 1 0 auto; display: flex; align-items: flex-end; justify-content: center; padding-top: 10px; min-height: 26px; line-height: 1.4; font-size: 12.5px; color: var(--tx3); }
+      .fcx-rep { flex: none; color: var(--tx3); font-size: 12px; text-decoration: none; padding: 6px 8px; }
+      .fcx-timer { position: absolute; left: 24px; right: 24px; top: 12px; height: 3px; border-radius: 2px; background: var(--bg3); overflow: hidden; }
+      .fcx-timer i { display: block; height: 100%; background: var(--ac2); opacity: .55; transform-origin: left center; animation: fcxT linear forwards; }
+      .fcx-stamp { position: absolute; top: 22px; padding: 5px 14px; border-radius: 12px; font-size: 17px; font-weight: 800; letter-spacing: .04em; opacity: 0; pointer-events: none; z-index: 2; border: 2px solid currentColor; }
+      .fcx-s-yes { left: 18px; transform: rotate(-12deg); color: var(--correct-tx); background: var(--correct-bg); }
+      .fcx-s-no { right: 18px; transform: rotate(12deg); color: var(--wrong-tx); background: var(--wrong-bg); }
+      .fcx-hint { flex: none; text-align: center; font-size: 12px; color: var(--tx3); margin: 2px 0 10px; }
+      .fcx-btns { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .fcx-btns .fc-btn { min-width: 0; min-height: 56px; padding: 8px 4px; border-radius: 18px; font-size: 15.5px; transition: transform .14s cubic-bezier(.3,1.4,.5,1), filter .15s ease; }
+      .fcx-btns .fc-btn:active { transform: scale(.94); filter: brightness(.96); }
+      @keyframes fcxT { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+      @keyframes fcxPop { 40% { transform: scale(1.45); } }
+      @keyframes fcxPeekIn { from { opacity: 0; transform: translateY(4px) scale(.88); } }
+      .fcx-stat b { display: inline-block; }
+      /* 矮螢幕、特大字:把空間讓給卡片 */
+      @media (max-height: 620px) { .fcx-hint { display: none; } .fcx-prog { margin: 10px 0 8px; } .fcx-stage { margin: 10px 0 2px; } .fcx-face { padding: 18px 14px 12px; } .fcx-spk { margin-top: 12px; } .fcx-tip { min-height: 22px; } .fcx-f .fcx-word { font-size: clamp(36px, 12vw, 52px); } .fcx-f .fcx-word.m { font-size: clamp(28px, 9vw, 38px); } .fcx-f .fcx-word.l { font-size: clamp(21px, 6.6vw, 28px); } }
+      html[data-fs="large"] .fcx .srs-seg :is(i, svg), html[data-fs="xlarge"] .fcx .srs-seg :is(i, svg) { display: none; }
+      html[data-fs="xlarge"] .fcx-hint { display: none; }
+      html[data-fs="large"] .fcx-ttl b, html[data-fs="xlarge"] .fcx-ttl b { white-space: normal; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+      html[data-fs="large"] .fcx .srs-seg button, html[data-fs="xlarge"] .fcx .srs-seg button { padding: 4px 9px; }
+      html[data-fs="xlarge"] .fcx-ttl span, html[data-fs="xlarge"] .fcx-btns .fc-btn-hint { display: none; }
+      html[data-fs="xlarge"] .fcx-stage { min-height: 170px; }
+      html[data-fs="xlarge"] .fcx-face { padding: 16px 12px 10px; border-radius: 20px; }
+      html[data-fs="xlarge"] .fcx-b .fc-meaning { margin: 8px 0 10px; }
+      @media (prefers-reduced-motion: reduce) { .fcx-in, .fcx-card, .fcx-card.out { transition-duration: .01s; } .fcx-card.in, .fcx-peek.in { animation: none; } }
     `;
     document.head.appendChild(s);
   }
@@ -313,6 +386,8 @@ const FlashCard = (() => {
     const cfHint = window.sameReadingHint ? window.sameReadingHint(item) : '';
     const box = document.getElementById('quizBox');
     const tm = typeMode();
+    if (!tm) return renderFlip(item, cfHint);
+    busy = false; fromAns = false;
     box.innerHTML = `
       <div class="qhd">
         <span>${cur+1} / ${queue.length}</span>
@@ -361,10 +436,75 @@ const FlashCard = (() => {
       const inp = document.getElementById('fcTypeIn'); if (inp) setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
       return;
     }
-    // 倒數
+  }
+
+  // ── 翻卡模式(2026-12-17 改版) ──
+  // 外框(標題、進度、底部三顆按鈕)只畫一次,換卡只換中間那疊,整頁不會每張都閃一下。
+  const _m = it => (typeof cvt === 'function' ? cvt(it.m) : it.m);
+  const _q = t => String(t || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  const _spk = it => _q(window.wordSpeakKey ? wordSpeakKey(it) : (it.r || it.w));
+  const _wc = it => { const n = [...String(it.w || '')].length; return n > 8 ? ' l' : n > 4 ? ' m' : ''; };
+  function frontHtml(item, live) {
+    return `<div class="fcx-face fcx-f">
+          ${live ? `<span class="fcx-timer"><i style="animation-duration:${COUNTDOWN_SEC}s"></i></span>` : ''}
+          <div class="fcx-word${_wc(item)}">${item.w}</div>
+          <button type="button" class="fcx-spk" ${live ? `onclick="speak('${_spk(item)}')"` : 'tabindex="-1"'}><i data-ic=volume></i> ${_E('播音','Play')}</button>
+          ${live ? `<div class="fcx-tip">${_E('點卡翻面，或等 ' + COUNTDOWN_SEC + ' 秒自動翻', 'Tap to flip, or wait ' + COUNTDOWN_SEC + 's')}</div>` : ''}
+        </div>`;
+  }
+  function backHtml(item, cfHint) {
+    const exList = Array.isArray(item.e) && item.e.length ? item.e : (item.ex && item.ex.j ? [item.ex] : []);
+    const exZ = ex => { try { if (localStorage.getItem('ui_lang') === 'en' && ex.e) return ex.e; } catch (e) {} return typeof cvt === 'function' ? cvt(ex.z) : ex.z; };
+    return `<div class="fcx-face fcx-b">
+          <div class="fcx-word${_wc(item)}">${item.w}</div>
+          <div class="fc-reading">${item.w !== item.r ? item.r : ''}<button type="button" class="fcx-spk sm" onclick="speak('${_spk(item)}')" aria-label="${_E('播音','Play')}"><i data-ic=volume></i></button></div>
+          <div class="fc-meaning">${_m(item)}</div>
+          ${cfHint ? `<div class="confuse-hint">${cfHint}</div>` : ''}
+          ${exList.length ? `<div class="fc-ex">${exList.map(ex => `<div class="fc-ex-row"><div class="fc-ex-j">${window.furiganaHTML ? window.furiganaHTML(ex.j) : ex.j}<svg class="fc-ex-spk" onclick="speak('${_q(ex.j)}')" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg></div><div class="fc-ex-z">${exZ(ex)}</div></div>`).join('')}</div>` : ''}
+          <a class="fcx-rep" href="${window.stayjpReportHref ? window.stayjpReportHref('單字卡', item.w, '單字：' + item.w + '\n讀音：' + item.r + '\n意思：' + _m(item)) : '#'}" target="_blank" rel="noopener"><i data-ic=flag></i> ${_E('回報錯誤','Report')}</a>
+        </div>`;
+  }
+  function renderFlip(item, cfHint) {
+    const box = document.getElementById('quizBox');
+    let stage = document.getElementById('fcStage');
+    if (!stage) {
+      fromAns = false;
+      box.innerHTML = `
+      <div class="fcx">
+        <div class="fcx-top">
+          <button type="button" class="fcx-x" onclick="FlashCard.close()" aria-label="${_E('返回','Back')}"><i data-ic=x></i></button>
+          <div class="fcx-ttl"><b>快速背單字</b><span>${level.toUpperCase()}</span></div>
+          <span class="srs-seg" role="tablist"><button type="button" class="on" onclick="FlashCard.setTypeMode(false)"><i data-ic=refresh></i>${_E('翻卡','Flip')}</button><button type="button" onclick="FlashCard.setTypeMode(true)"><i data-ic=edit></i>${_E('打字','Type')}</button></span>
+        </div>
+        <div class="fcx-prog"><i id="fcxProg"></i></div>
+        <div class="fcx-stat"><span class="fcx-k"><i data-ic=check></i><b id="fcxK">0</b></span><span id="fcxN"></span><span class="fcx-r"><i data-ic=refresh></i><b id="fcxR">0</b></span></div>
+        <div class="fcx-stage" id="fcStage"></div>
+        <div class="fcx-hint">${_E('手機可左滑（不會）／右滑（記得）','Swipe left = don\'t know, right = got it')}</div>
+        <div class="fcx-btns">
+          <button class="fc-btn fc-no" onclick="FlashCard.answer('unknown')"><i data-ic=x></i> ${_E('不會','Don\'t know')}<span class="fc-btn-hint">${gradeLabel('unknown')}</span></button>
+          <button class="fc-btn fc-soso" onclick="FlashCard.answer('soso')">◯ ${_E('不熟','Fuzzy')}<span class="fc-btn-hint">${gradeLabel('soso')}</span></button>
+          <button class="fc-btn fc-yes" onclick="FlashCard.answer('known')"><i data-ic=check></i> ${_E('記得','Got it')}<span class="fc-btn-hint">${gradeLabel('known')}</span></button>
+        </div>
+      </div>`;
+      if (typeof cvtStaticUI === 'function') { try { cvtStaticUI(box.querySelector('.fcx-top')); } catch (e) {} }
+      stage = document.getElementById('fcStage');
+    }
+    // 數字、進度條
+    const setN = (id, v) => { const el = document.getElementById(id); if (!el || el.textContent === String(v)) return; el.textContent = v; if (fromAns) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } };
+    setN('fcxK', score.known); setN('fcxR', score.soso + score.unknown);
+    const n = document.getElementById('fcxN'); if (n) n.textContent = (cur + 1) + ' / ' + queue.length;
+    const pg = document.getElementById('fcxProg'); if (pg) pg.style.transform = 'scaleX(' + (cur / queue.length) + ')';
+    // 這張 + 墊在後面的下一張
+    const next = queue[cur + 1];
+    stage.innerHTML = (next ? `<div class="fcx-card fcx-peek${fromAns ? ' in' : ''}" id="fcPeek" aria-hidden="true"><div class="fcx-in">${frontHtml(next, false)}</div></div>` : '')
+      + `<div class="fcx-card${fromAns ? '' : ' in'}" id="fcCard">
+        <div class="fcx-in" id="fcIn">${frontHtml(item, true)}${backHtml(item, cfHint)}</div>
+        <div class="fcx-stamp fcx-s-yes">${_E('記得','Got it')}</div><div class="fcx-stamp fcx-s-no">${_E('不會','Don\'t know')}</div>
+      </div>`;
+    try { if (window.hydrateIcons) hydrateIcons(box); } catch (e) {}
+    busy = false; fromAns = false;
     startTimer();
-    // 綁手勢
-    bindSwipe();
+    bindCard();
   }
   function setTypeMode(on) { try { localStorage.setItem(FC_TYPE_KEY, on ? '1' : ''); } catch (e) {} if (queue[cur]) renderCard(); }
   // 打字模式:對了 → 直接算「記得」進 SRS 並顯示正解與例句,按下一題;錯了 → 顯示正解,讓使用者選不熟/不會
@@ -397,30 +537,37 @@ const FlashCard = (() => {
     const b = document.getElementById('fcTypeNext'); if (b) { e.preventDefault(); b.click(); }
   });
 
+  // 倒數只是一條會縮短的細線(CSS 動畫),時間到自動翻面
   function startTimer() {
     clearInterval(timerId);
-    const fill = document.getElementById('fcBarFill');
-    const startTime = Date.now();
-    timerId = setInterval(() => {
-      const elapsed = (Date.now() - startTime) / 1000;
-      timeLeft = Math.max(0, COUNTDOWN_SEC - elapsed);
-      const pct = (timeLeft / COUNTDOWN_SEC) * 100;
-      if (fill) fill.style.width = pct + '%';
-      if (timeLeft <= 0) {
-        clearInterval(timerId);
-        if (!flipped) flip();
-      }
-    }, 100);
+    timerId = setTimeout(() => { if (!flipped) flip(); }, COUNTDOWN_SEC * 1000);
+  }
+  function stopTimer() {
+    clearInterval(timerId);
+    const t = document.querySelector('#fcCard .fcx-timer'); if (t) t.style.display = 'none';
   }
 
+  // 翻面:3D 轉過去;再點一次可以翻回正面
   function flip() {
-    if (flipped) return;
-    flipped = true;
-    clearInterval(timerId);
-    const front = document.getElementById('fcFront');
-    const back = document.getElementById('fcBack');
-    if (front) front.style.display = 'none';
-    if (back) back.style.display = '';
+    const inner = document.getElementById('fcIn');
+    if (!inner || busy) return;
+    flipped = !flipped;
+    stopTimer();
+    inner.classList.toggle('flip', flipped);
+  }
+
+  // 卡片飛出去:記得往右、不會往左、不熟往下沉;後面那張同時補上來
+  function flyOut(card, grade) {
+    stopTimer();
+    const w = card.offsetWidth || 320;
+    card.classList.remove('drag', 'in'); card.classList.add('out');
+    const sy = card.querySelector('.fcx-s-yes'), sn = card.querySelector('.fcx-s-no');
+    if (grade === 'known') { if (sy) sy.style.opacity = 1; card.style.transform = 'translate3d(' + (w * 1.35) + 'px,-20px,0) rotate(16deg)'; }
+    else if (grade === 'unknown') { if (sn) sn.style.opacity = 1; card.style.transform = 'translate3d(' + (-w * 1.35) + 'px,-20px,0) rotate(-16deg)'; }
+    else card.style.transform = 'translate3d(0,46px,0) scale(.9)';
+    card.style.opacity = 0;
+    const pk = document.getElementById('fcPeek');
+    if (pk) { pk.classList.remove('in'); pk.style.transition = 'transform .3s cubic-bezier(.2,.9,.3,1.1)'; pk.style.transform = 'none'; }
   }
 
   function answer(grade) {
@@ -429,7 +576,11 @@ const FlashCard = (() => {
     else if (grade === false) grade = 'unknown';
     const valid = typeof SRS !== 'undefined' && SRS.GRADES && SRS.GRADES[grade];
     if (!valid) grade = 'unknown';
+    if (busy) return;
     const item = queue[cur];
+    if (!item) return;
+    const card = typeMode() ? null : document.getElementById('fcCard');
+    if (card) { busy = true; flyOut(card, grade); }
     score[grade]++;
     // 單一寫入點：走 SRS 模組，不再繞過直寫 localStorage
     // 記錄失敗(例:本機儲存滿)也要讓卡片前進,不能整個按鈕沒反應
@@ -441,7 +592,7 @@ const FlashCard = (() => {
     if (grade === 'unknown' && typeof Stats !== 'undefined' && Stats.addToNotebook) {
       try {
         const added = Stats.addToNotebook(item.w, item.r, item.m, level, true);
-        if (added && typeof showToast === 'function') showToast('<i data-ic=bookmark></i> 已加入單字本：' + item.w);
+        if (added && typeof showToast === 'function') showToast('已加入單字本：' + item.w);
       } catch (e) {}
     }
 
@@ -459,25 +610,80 @@ const FlashCard = (() => {
 
     cur++;
     clearInterval(timerId);
-    setTimeout(renderCard, 120);
+    fromAns = !!card;
+    setTimeout(renderCard, card ? 240 : 120);
   }
 
-  function bindSwipe() {
+  // 手勢:卡片跟著手指走(位移+一點傾斜),左右角落的「記得/不會」跟著浮出來;
+  // 放手時滑得夠遠或夠快就送出,不然彈回原位。幾乎沒動 = 點一下 = 翻面。
+  function bindCard() {
     const card = document.getElementById('fcCard');
     if (!card) return;
-    card.addEventListener('touchstart', e => {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    card.addEventListener('touchend', e => {
-      if (!flipped) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-        answer(dx > 0 ? 'known' : 'unknown');
+    const peek = document.getElementById('fcPeek');
+    const sYes = card.querySelector('.fcx-s-yes'), sNo = card.querySelector('.fcx-s-no');
+    let pid = null, sx = 0, sy = 0, dx = 0, dy = 0, drag = false, moved = false, t0 = 0, z = 1, raf = 0, lastX = 0, lastT = 0, vx = 0;
+    const paint = () => {
+      raf = 0;
+      const p = Math.min(1, Math.abs(dx) / 110);
+      card.style.transform = 'translate3d(' + dx + 'px,' + (dy * .22) + 'px,0) rotate(' + (dx * .045) + 'deg)';
+      if (sYes) sYes.style.opacity = dx > 0 ? p : 0;
+      if (sNo) sNo.style.opacity = dx < 0 ? p : 0;
+      if (peek) peek.style.transform = 'translateY(' + (14 * (1 - p)) + 'px) scale(' + (.93 + .07 * p) + ')';
+    };
+    const reset = () => {
+      card.classList.remove('drag');
+      card.style.transform = ''; if (sYes) sYes.style.opacity = 0; if (sNo) sNo.style.opacity = 0;
+      if (peek) { peek.style.transition = 'transform .3s ease'; peek.style.transform = ''; }
+    };
+    card.addEventListener('pointerdown', e => {
+      if (busy || pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.target.closest('button,a,.fc-ex-spk')) return;
+      pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY; dx = dy = vx = 0; drag = moved = false; t0 = lastT = performance.now();
+      try { z = parseFloat(getComputedStyle(document.getElementById('quizBox')).zoom) || 1; } catch (er) { z = 1; }   // 大字級是整個面板 zoom,位移要除回去才會剛好跟手
+      card.classList.remove('in');
+    });
+    card.addEventListener('pointermove', e => {
+      if (e.pointerId !== pid) return;
+      dx = (e.clientX - sx) / z; dy = (e.clientY - sy) / z;
+      const now = performance.now();
+      if (now - lastT > 16) { vx = (e.clientX - lastX) / (now - lastT); lastX = e.clientX; lastT = now; }
+      if (!drag) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          drag = true; stopTimer(); card.classList.add('drag');
+          if (peek) { peek.classList.remove('in'); peek.style.transition = 'none'; }
+          try { card.setPointerCapture(pid); } catch (er) {}
+        } else if (Math.abs(dy) > 10) moved = true;
       }
-    }, { passive: true });
+      if (drag && !raf) raf = requestAnimationFrame(paint);
+    });
+    const end = (e, cancelled) => {
+      if (e.pointerId !== pid) return;
+      pid = null;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (drag) {
+        drag = false;
+        const far = Math.abs(dx) > Math.max(64, Math.min(120, card.offsetWidth * .3));
+        if (performance.now() - lastT > 90) vx = 0;   // 拖到一半停住再放手:不算快滑,彈回去
+        else if (lastT === t0) vx = (e.clientX - sx) / Math.max(1, performance.now() - t0);   // 滑太快、來不及取樣就用整段平均
+        const fast = Math.abs(dx) > 36 && Math.abs(vx) > .45 && (vx > 0) === (dx > 0);
+        if (!cancelled && (far || fast)) answer(dx > 0 ? 'known' : 'unknown');
+        else reset();
+      } else if (!cancelled && !moved && Math.abs(dx) < 8 && Math.abs(dy) < 8 && performance.now() - t0 < 600) flip();
+    };
+    card.addEventListener('pointerup', e => end(e, false));
+    card.addEventListener('pointercancel', e => end(e, true));
   }
+  // 鍵盤(電腦版):空白鍵翻面、← 不會、↓ 不熟、→ 記得
+  document.addEventListener('keydown', function (e) {
+    if (!document.getElementById('fcCard') || busy || e.metaKey || e.ctrlKey || e.altKey) return;
+    const bg = document.getElementById('quizBg'); if (!bg || !bg.classList.contains('show')) return;
+    if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test((e.target && e.target.tagName) || '')) return;
+    const k = e.key;
+    if (k === ' ' || k === 'Spacebar') { e.preventDefault(); flip(); }
+    else if (k === 'ArrowRight') { e.preventDefault(); answer('known'); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); answer('unknown'); }
+    else if (k === 'ArrowDown') { e.preventDefault(); answer('soso'); }
+  });
 
   function showResults() {
     clearInterval(timerId);
@@ -568,3 +774,4 @@ const FlashCard = (() => {
 
   return { start, begin, beginToday, flip, answer, close, getExamDate, setExamDate, daysUntilExam, setTypeMode, checkTyped, giveUp };
 })();
+if (typeof window !== "undefined") window.FlashCard = FlashCard;

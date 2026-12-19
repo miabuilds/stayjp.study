@@ -201,7 +201,7 @@
           + '<div class="omk-zh">' + esc(T(e.zh, e.zhE)) + '</div>'
           + '<div class="omk-words">' + words + '</div>'
           + (e.tip ? '<div class="omk-tip"><b>' + L('学問', 'Studies') + '</b>　' + esc(T(e.tip, e.tipE)) + '</div>' : '')
-          + '<div class="omk-foot"><span>' + L('日本再留計劃', 'StayJP') + '</span><div class="omk-seal">御籤</div></div>'
+          + '<div class="omk-foot"><span>' + L('StayJP', 'StayJP') + '</span><div class="omk-seal">御籤</div></div>'
         + '</div>'
         + '<div class="omk-acts">'
           + '<button type="button" onclick="Omikuji.close()">' + L('收起來', 'Close') + '</button>'

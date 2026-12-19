@@ -48,7 +48,7 @@ function mailD90(name: string, examLabel: string, days: number) {
   </ul>
   <p style="margin:24px 0"><a href="${SITE}/?utm_source=email&utm_campaign=exam_d90" style="display:inline-block;background:#B8362A;color:#fff;font-weight:700;padding:12px 28px;border-radius:999px;text-decoration:none">📅 從今天的 20 個單字開始 →</a></p>
   <p style="margin:0 0 24px">報名別忘了:這一場的報名很快就截止,先報名,讀書才有死線。</p>
-  <p style="margin:0;font-size:12px;color:#A9A9A9;border-top:1px solid #E5DECF;padding-top:12px">日本再留計劃 StayJP Study・${SITE}<br>不想再收到這類通知?回覆此信或到「我的帳號」關閉 Email 通知即可。</p>
+  <p style="margin:0;font-size:12px;color:#A9A9A9;border-top:1px solid #E5DECF;padding-top:12px">StayJP・${SITE}<br>不想再收到這類通知?回覆此信或到「我的帳號」關閉 Email 通知即可。</p>
 </div>`,
   };
 }
@@ -70,7 +70,7 @@ function mailD30(name: string, days: number, isPaid: boolean) {
   </ol>
   ${pitch}
   <p style="margin:0 0 24px">${days} 天後,考場見。</p>
-  <p style="margin:0;font-size:12px;color:#A9A9A9;border-top:1px solid #E5DECF;padding-top:12px">日本再留計劃 StayJP Study・${SITE}<br>不想再收到這類通知?回覆此信或到「我的帳號」關閉 Email 通知即可。</p>
+  <p style="margin:0;font-size:12px;color:#A9A9A9;border-top:1px solid #E5DECF;padding-top:12px">StayJP・${SITE}<br>不想再收到這類通知?回覆此信或到「我的帳號」關閉 Email 通知即可。</p>
 </div>`,
   };
 }

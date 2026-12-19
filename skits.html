@@ -4,7 +4,7 @@
 <script src="campaign.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>小狸的日本生活 — 20 秒短劇學一句日文｜StayJP 日本再留計劃</title>
+<title>小狸的日本生活 — 20 秒短劇學一句日文｜StayJP</title>
 <meta name="description" content="狸貓小狸在日本的出包日常:拉麵店、便利商店、電車、看醫生、宅配……每集 20 秒,學一句在日本馬上用得到的日文。">
 <link rel="canonical" href="https://stayjp.study/skits.html">
 <meta property="og:title" content="小狸的日本生活 — 20 秒短劇學一句日文">
@@ -104,7 +104,7 @@
 <div class="wrap">
   <header>
     <a class="backbtn" href="app.html" onclick="if(window.safeBack){safeBack('app.html');return false}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg><span id="bkTx">返回</span></a>
-    <a class="logo" href="app.html" style="text-decoration:none;color:inherit">日本再留計劃</a>
+    <a class="logo" href="app.html" style="text-decoration:none;color:inherit">StayJP</a>
     <span class="sp"></span>
     <button class="lang" id="langBtn" onclick="cycleLang()">EN</button>
   </header>
@@ -204,7 +204,7 @@ function render(){
   document.getElementById('note').innerHTML = L(
     '<b>怎麼用:</b>先看一次笑一下,再用影片下面的「下一句」一句一句聽(可以調慢速度、勾「每句停」)。最後按「跟讀這句」,AI 會幫你的發音打分。',
     '<b>How to use:</b> watch once for fun, then go line by line with “Next” (slow it down or pause after each line). Finally tap “Shadow” and AI scores your pronunciation.');
-  document.getElementById('ft').innerHTML = 'StayJP 日本再留計劃 · <a href="app.html" style="color:var(--tx3)">'+esc(L('學習工具','Study tools'))+'</a><br>'+
+  document.getElementById('ft').innerHTML = 'StayJP · <a href="app.html" style="color:var(--tx3)">'+esc(L('學習工具','Study tools'))+'</a><br>'+
     esc(L('配音','Voices'))+':VOICEVOX(ずんだもん・猫使アル ほか)';
   if(!_cur) return;
   fillPlayer(_cur, false);

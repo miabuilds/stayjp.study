@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>AI 情境對話｜StayJP 日本再留計劃</title>
+<title>AI 情境對話｜StayJP</title>
 <script>try{var _th=localStorage.getItem('theme');if(_th)document.documentElement.setAttribute('data-theme',_th);}catch(e){}</script>
 <style>
   /* 全站統一配色(暖米底+赭紅+襯線),對齊 JLPT 刷題/主站。保留舊變數名 → 元件規則零改動即換膚 */
@@ -1516,7 +1516,7 @@ paintChatUI(); applyChatPrefs();
 // ── 靜態 UI 多語:en 逐項換字、zh-CN 走 OpenCC 整頁轉(非同步,自帶重試);ko/vi/id/th 靜態繁中交給 translate-layer.js,這裡只換 title ──
 (function initStaticI18n(){
   const L=I18n.getLang();
-  if(L==='zh-CN'){ document.title='AI 情境对话｜StayJP 日本再留计划'; cvtStaticUI(document.body); return; }
+  if(L==='zh-CN'){ document.title='AI 情境对话｜StayJP'; cvtStaticUI(document.body); return; }
   if(I18n.isPacked()){ document.title=I18n.pick('AI 情境對話','AI Conversation')+' | StayJP'; return; }
   if(L!=='en') return;
   document.title='AI Conversation | StayJP';

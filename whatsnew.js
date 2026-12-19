@@ -9,7 +9,7 @@
 //   icon  icons.js 裡的圖示名(不放 emoji)
 //   go    按主要按鈕要做的事(開哪個畫面);go2 + cta2 是第二顆按鈕,可以不寫
 //   demos 每一頁上半要播哪段示意(intro-sheet.js 的 IntroSheet.demo 裡的名字);沒寫就是一頁、放 icon 那顆大圖示
-//   tx    七語文字:t 標題、d 一句說明、cta 主要按鈕、cta2 第二顆按鈕;pages:[[標題, 說明], …] 跟 demos 一頁對一頁(沒寫就用 t / d 當唯一一頁)。簡中不用寫(從繁中自動轉);哪個語言沒寫就顯示繁中
+//   tx    七語文字:tag(可不寫)最上面的小標,不寫就是「新功能」;t 標題、d 一句說明、cta 主要按鈕、cta2 第二顆按鈕;pages:[[標題, 說明], …] 跟 demos 一頁對一頁(沒寫就用 t / d 當唯一一頁)。簡中不用寫(從繁中自動轉);哪個語言沒寫就顯示繁中
 //   ok    (可不寫)回 false 就不對這個人公告(例:只有中文介面有的功能)
 //         ctaOn + on():on() 回 true 時主要按鈕改顯示 ctaOn(例:已經設過考試日的人看到「看我的考試計畫」),可以不寫
 //
@@ -25,6 +25,25 @@ const WhatsNew = (() => {
 
   // ====== 公告清單(新的放最上面)======
   const LIST = [
+    {
+      // 改名公告(2026-12-19 Mia:「日本再留計劃 文字都拿掉、改 StayJP」「通知大家有改名跟更新」)。App 新版上架後的「請更新」另外由 app-update.js 提醒
+      id: '2026-12-rename-stayjp', date: '2026-12-20', icon: 'sparkle', demos: ['rename'],
+      go: () => {},
+      tx: {
+        'zh-TW': { pages: [['我們改名叫 StayJP 了', '原本的「日本再留計劃」，現在統一叫 StayJP，圖示也換成探頭的狸太郎。\n你的帳號、學習紀錄和訂閱都不受影響，什麼都不用做。手機 App 更新到新版後，桌面上的名字和圖示也會跟著換。']],
+          tag: '公告', t: '我們改名叫 StayJP 了', d: '原本的「日本再留計劃」，現在統一叫 StayJP，圖示也換成探頭的狸太郎。', cta: '知道了' },
+        en: { pages: [['StayJP has a new look', 'We have a new icon, and the app now goes by one name everywhere: StayJP.\nYour account, progress and subscription stay exactly as they are. The icon on your home screen changes once you update the app.']],
+          tag: 'News', t: 'StayJP has a new look', d: 'A new icon, and one name everywhere: StayJP.', cta: 'Got it' },
+        ko: { pages: [['StayJP가 새 모습으로 바뀌었어요', '아이콘이 새로워졌고, 이제 이름은 어디서나 StayJP예요.\n계정, 학습 기록, 구독은 그대로예요. 앱을 업데이트하면 홈 화면 아이콘도 바뀌어요.']],
+          tag: '소식', t: 'StayJP가 새 모습으로 바뀌었어요', d: '새 아이콘, 그리고 어디서나 같은 이름 StayJP.', cta: '확인' },
+        vi: { pages: [['StayJP có diện mạo mới', 'Chúng tôi có biểu tượng mới, và từ nay ứng dụng dùng một tên duy nhất: StayJP.\nTài khoản, tiến độ học và gói đăng ký của bạn vẫn giữ nguyên. Biểu tượng trên màn hình chính sẽ đổi sau khi bạn cập nhật ứng dụng.']],
+          tag: 'Tin mới', t: 'StayJP có diện mạo mới', d: 'Biểu tượng mới, và một tên duy nhất: StayJP.', cta: 'Đã hiểu' },
+        id: { pages: [['StayJP punya tampilan baru', 'Kami punya ikon baru, dan sekarang aplikasinya memakai satu nama di mana pun: StayJP.\nAkun, progres belajar, dan langgananmu tetap sama. Ikon di layar utama berubah setelah kamu memperbarui aplikasi.']],
+          tag: 'Kabar', t: 'StayJP punya tampilan baru', d: 'Ikon baru, dan satu nama di mana pun: StayJP.', cta: 'Oke' },
+        th: { pages: [['StayJP โฉมใหม่', 'เรามีไอคอนใหม่ และตอนนี้แอปใช้ชื่อเดียวทุกที่: StayJP\nบัญชี ความคืบหน้า และการสมัครสมาชิกของคุณยังเหมือนเดิม ไอคอนบนหน้าจอโฮมจะเปลี่ยนหลังจากอัปเดตแอป']],
+          tag: 'ข่าวสาร', t: 'StayJP โฉมใหม่', d: 'ไอคอนใหม่ และชื่อเดียวทุกที่: StayJP', cta: 'รับทราบ' },
+      },
+    },
     {
       // 換朗讀聲音(voice-pick.js)。同一天的小改動(YouTube 跟讀電腦版上下排、面板改推文章)併在第二頁
       id: '2026-12-voice-pick', date: '2026-12-19',   // 故意排隔天:12/18 當天先讓歌曲那則跳完,不要一天蓋掉另一則
@@ -185,7 +204,7 @@ const WhatsNew = (() => {
     const pages = src.map((p, i) => ({ demo: (demos[i] && D[demos[i]]) ? D[demos[i]]() : D.spark(x.icon), h: p[0], b: p[1] }));
     const two = !!(tx.cta2 && typeof x.go2 === 'function');
     const ok = IntroSheet.open({
-      id: 'whnSheet', title: ui.tag, pages: pages, next: ui.next, done: on ? tx.ctaOn : tx.cta, close: ui.close,
+      id: 'whnSheet', title: tx.tag || ui.tag, pages: pages, next: ui.next, done: on ? tx.ctaOn : tx.cta, close: ui.close,
       cta2: two ? { label: tx.cta2, fn: x.go2 } : null,
       onDone: x.go,
       onClose: (how) => {

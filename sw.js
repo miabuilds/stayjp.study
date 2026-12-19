@@ -109,7 +109,7 @@ const ASSETS = [
 // 純內嵌、零外部資源，深淺色自適應。
 const OFFLINE_HTML = `<!doctype html><html lang="zh-Hant"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>連線中斷 — 日本再留計劃</title><style>
+<title>連線中斷 — StayJP</title><style>
 :root{color-scheme:light dark}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
  background:#FAF5EC;color:#17202E;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;
@@ -126,7 +126,7 @@ small{display:block;margin-top:18px;opacity:.5;font-size:13px}
 <h1>連線中斷了</h1>
 <p>這一頁還沒存到離線快取，需要網路才能開。<br>網路回來後按下面重試就好。</p>
 <button onclick="location.reload()">重新載入</button>
-<small>日本再留計劃</small>
+<small>StayJP</small>
 </div></body></html>`;
 
 function offlineResponse() {

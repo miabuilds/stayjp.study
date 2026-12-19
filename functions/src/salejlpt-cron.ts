@@ -48,7 +48,7 @@ ${P(`有朋友一起讀的話，官網有 <a href="${GROUP_URL}" style="color:#D
 ${P("另外，買過 StayJP 的人，用同一個信箱登入我們其他的 App，會自動看到家族價（原價 8 折），不用輸入任何東西：<br>StayTW 台灣華語、StayKR 韓文、StayTH 泰文、BirdSpeak 英文<br>（付款隔天起生效）")}
 <p style="margin:24px 0"><a href="${PRICING_URL}" style="display:inline-block;background:#D2603F;color:#fff;text-decoration:none;font-weight:700;padding:12px 24px;border-radius:10px">看方案</a></p>
 ${P("不買也完全沒關係，免費版一樣可以每天用。<br>有什麼卡住的地方，App 或網站裡的「回報」按鈕可以直接找到我們。")}
-${P("Mia<br>StayJP 日本再留計劃")}
+${P("Mia<br>StayJP")}
 <hr style="border:none;border-top:1px solid #E5E5EA;margin:24px 0 12px">
 <p style="margin:0;font-size:12px;color:#8E8E93">你收到這封信是因為你註冊了 StayJP。不想再收到活動與提醒信，可以到 <a href="https://stayjp.study/account.html" style="color:#8E8E93">帳號頁</a> 關閉 Email 通知。</p>
 </div>`;

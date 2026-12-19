@@ -82,7 +82,7 @@ ${P("期間：10/8(四) 00:00 到 10/11(日) 23:59（台灣時間）")}
 ${P("如果你手上有朋友或老師給的推薦碼，在官網結帳時輸入，年費、買斷可以再打約 9 折（年費 1,340、買斷 3,590）。<br>推薦碼只能在官網用，App 裡買就是 1,490 / 3,990。")}
 <p style="margin:24px 0"><a href="${PRICING_URL}" style="display:inline-block;background:#D2603F;color:#fff;text-decoration:none;font-weight:700;padding:12px 24px;border-radius:10px">看雙十方案</a></p>
 ${P("不買也完全沒關係，免費版一樣可以每天用。<br>有什麼卡住的地方，App 或網站裡的「回報」按鈕可以直接找到我們。")}
-${P("Mia<br>StayJP 日本再留計劃")}
+${P("Mia<br>StayJP")}
 <hr style="border:none;border-top:1px solid #E5E5EA;margin:24px 0 12px">
 <p style="margin:0;font-size:12px;color:#8E8E93">你收到這封信是因為你註冊了 StayJP。不想再收到活動與提醒信，可以到 <a href="https://stayjp.study/account.html" style="color:#8E8E93">帳號頁</a> 關閉 Email 通知。</p>
 </div>`;

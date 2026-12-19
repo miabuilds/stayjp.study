@@ -38,7 +38,7 @@ const IntroSheet = (() => {
 .isx-stage::before{content:"";position:absolute;left:50%;top:50%;width:min(340px,92%);aspect-ratio:1;max-height:100%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(var(--ac-rgb),.16),rgba(var(--ac-rgb),.05) 62%,rgba(var(--ac-rgb),0));pointer-events:none}
 .isx-txt{flex:none;padding:10px 26px 12px;box-sizing:border-box}
 .isx-h{margin:0;font-size:22px;line-height:1.35;font-weight:900;color:var(--tx);letter-spacing:.01em;overflow-wrap:anywhere}
-.isx-b{margin:10px 0 0;font-size:14.5px;line-height:1.75;color:var(--tx2);overflow-wrap:anywhere}
+.isx-b{margin:10px 0 0;font-size:14.5px;line-height:1.75;color:var(--tx2);overflow-wrap:anywhere;white-space:pre-line}
 .isx-page .isx-h,.isx-page .isx-b{opacity:0;transform:translate3d(0,10px,0);transition:opacity .45s ease,transform .5s cubic-bezier(.22,1,.36,1)}
 .isx-page.on .isx-h{opacity:1;transform:none;transition-delay:.12s}
 .isx-page.on .isx-b{opacity:1;transform:none;transition-delay:.2s}
@@ -195,9 +195,61 @@ html[data-fs=xlarge] .isx-h{font-size:26px}html[data-fs=xlarge] .isx-b{font-size
 .isx-voice p em i:nth-child(2){animation-duration:6s;transform-origin:50% 50%}
 @keyframes isxVSel{0%,2%{opacity:0}6%,30%{opacity:1}34%,100%{opacity:0}}
 @keyframes isxVWave{0%,5%{transform:scaleY(.25);opacity:.35}9%{transform:scaleY(1);opacity:1}13%{transform:scaleY(.45)}17%{transform:scaleY(.9)}21%{transform:scaleY(.4)}25%{transform:scaleY(.8);opacity:1}32%,100%{transform:scaleY(.25);opacity:.35}}
+/* ⑧ 改名:舊圖示滑進來 → 換成新圖示彈出來 + 名字牌 */
+.isx-rn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.isx-rn .box{position:relative;width:58%;aspect-ratio:1}
+.isx-rn .box img{position:absolute;inset:0;width:100%;height:100%;border-radius:23%;object-fit:cover}
+.isx-rn .new{box-shadow:0 18px 34px -12px rgba(200,90,40,.55),0 2px 6px rgba(60,40,20,.08)}
+.isx-rn .old{opacity:0}
+.isx-rn .box::before{content:"";position:absolute;inset:-9%;border-radius:28%;border:2px solid rgba(var(--ac-rgb),.55);opacity:0}
+.isx-rn em{font-style:normal;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--bg2);border:1px solid var(--bd);box-shadow:0 8px 18px rgba(60,40,20,.1);font-size:17px;font-weight:900;letter-spacing:.02em;color:var(--tx)}
+.isx-rn em svg{color:var(--ac)}
+.isx-rn i{position:absolute;color:var(--ac);display:flex}
+.isx-rn i:nth-of-type(1){right:10%;top:10%}
+.isx-rn i:nth-of-type(2){left:9%;top:36%;opacity:.6}
+.isx-page.on .isx-rn .old{animation:isxRnOld 7s cubic-bezier(.22,1,.36,1) infinite}
+.isx-page.on .isx-rn .new{animation:isxRnNew 7s cubic-bezier(.3,1.45,.55,1) infinite}
+.isx-page.on .isx-rn .box::before{animation:isxRnRing 7s ease-out infinite}
+.isx-page.on .isx-rn em{animation:isxRnChip 7s cubic-bezier(.22,1,.36,1) infinite}
+.isx-page.on .isx-rn i{animation:isxTwinkle 2.6s ease-in-out infinite}
+@keyframes isxRnOld{0%{opacity:0;transform:scale(.8)}5%,15%{opacity:1;transform:scale(.86)}23%,100%{opacity:0;transform:scale(.55) rotate(-8deg)}}
+@keyframes isxRnNew{0%,17%{opacity:0;transform:scale(.5) rotate(6deg)}28%,92%{opacity:1;transform:none}98%,100%{opacity:0;transform:scale(.9)}}
+@keyframes isxRnRing{0%,22%{opacity:0;transform:scale(.8)}27%{opacity:1;transform:scale(.92)}42%,100%{opacity:0;transform:scale(1.22)}}
+@keyframes isxRnChip{0%,26%{opacity:0;transform:translate3d(0,10px,0)}35%,92%{opacity:1;transform:none}98%,100%{opacity:0;transform:translate3d(0,10px,0)}}
+
+/* ⑨ 有新版本:圖示輕輕浮動 + 版本徽章彈出 + 這版有什麼(一顆一顆浮上來) */
+.isx-up{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.isx-up .box{position:relative;width:42%;aspect-ratio:1;flex:none}
+.isx-up .box img{width:100%;height:100%;border-radius:23%;display:block;box-shadow:0 18px 34px -12px rgba(200,90,40,.55),0 2px 6px rgba(60,40,20,.08)}
+.isx-up .box b{position:absolute;right:-16%;top:-10%;display:flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;background:var(--ac);color:#fff;font-size:12.5px;font-weight:900;box-shadow:0 8px 16px -6px rgba(var(--ac-rgb),.8);white-space:nowrap}
+.isx-up .box b svg{width:12px;height:12px}
+.isx-up .box::before{content:"";position:absolute;inset:-8%;border-radius:28%;border:2px solid rgba(var(--ac-rgb),.5);opacity:0}
+.isx-up .chips{display:flex;flex-direction:column;gap:7px;width:100%;flex:none}
+.isx-up .chips span{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 12px;border-radius:14px;background:var(--bg2);border:1px solid var(--bd);font-size:13px;font-weight:800;color:var(--tx);opacity:0;transform:translate3d(0,8px,0)}
+.isx-up .chips span svg{flex:none;color:var(--ac)}
+.isx-up .chips span small{min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isx-up .chips{position:relative;z-index:1}
+/* 上半示意區被文字擠矮時(小螢幕、大字、外語字長):圖示跟著縮,真的放不下就收掉下面那排(內文本來就有條列),不准蓋到標題 */
+@supports (container-type:size){
+  .isx-cq{container-type:size}
+  .isx-up .box{width:min(44cqw,calc(100cqh - 184px))}
+  .isx-rn .box{width:min(58cqw,calc(100cqh - 84px))}
+  @container (max-height:255px){.isx-up .chips{display:none}.isx-up .box{width:min(42cqw,calc(100cqh - 34px))}}
+  @container (max-height:150px){.isx-rn em,.isx-rn i{display:none}.isx-rn .box{width:min(58cqw,calc(100cqh - 26px))}}
+  @container (max-height:110px){.isx-up .box b{display:none}}
+}
+@supports not (container-type:size){@media (max-height:640px){.isx-up .chips,.isx-rn em{display:none}}}
+.isx-page.on .isx-up .box{animation:isxBob 3.4s ease-in-out infinite}
+.isx-page.on .isx-up .box b{animation:isxUpBadge 6s cubic-bezier(.3,1.5,.55,1) infinite}
+.isx-page.on .isx-up .box::before{animation:isxRing 2.2s ease-out infinite}
+.isx-page.on .isx-up .chips span{animation:isxRise 6s cubic-bezier(.22,1,.36,1) infinite}
+.isx-page.on .isx-up .chips span:nth-child(2){animation-delay:.18s}
+.isx-page.on .isx-up .chips span:nth-child(3){animation-delay:.36s}
+@keyframes isxUpBadge{0%,8%{opacity:0;transform:scale(.3)}16%,100%{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
   .isx *{animation:none!important}
-  .isx-steps .row>i,.isx-exp .grid span,.isx-keep div span,.isx-weak p span b{opacity:1;transform:none}
+  .isx-steps .row>i,.isx-exp .grid span,.isx-keep div span,.isx-weak p span b,.isx-up .chips span,.isx-up .box b{opacity:1;transform:none}
+  .isx-rn .old{opacity:0}
   .isx-plan .q u s,.isx-weak p u s{transform:scaleX(var(--w,1))}
 }
 @media(max-height:620px){.isx-h{font-size:19px}.isx-b{font-size:13.5px;line-height:1.65;margin-top:7px}.isx-btn{min-height:50px}.isx-dots{padding-bottom:12px}}
@@ -251,6 +303,12 @@ html[data-fs=xlarge] .isx-h{font-size:26px}html[data-fs=xlarge] .isx-b{font-size
       + [['標準', '四国めたん'], ['Leda', 'Premium'], ['Charon', 'Premium']].map((r) =>
         '<p><b>' + r[0] + '</b><small>' + r[1] + '</small><em><i></i><i></i><i></i><i></i></em></p>').join('')
       + '</div></div>',
+    // 改名:舊圖示 → 新圖示 + 名字牌(name 例:'StayJP')
+    rename: (name) => '<div class="isx-demo isx-cq"><div class="isx-rn"><div class="box"><img class="old" src="images/brand/icon-old.png" alt=""><img class="new" src="stayjpplan.png?v=6" alt=""></div>'
+      + '<em>' + ic('sparkle', 15) + esc(name || 'StayJP') + '</em><i>' + ic('sparkle', 20) + '</i><i>' + ic('sparkle', 14) + '</i></div></div>',
+    // 有新版本:ver = 版本號,chips = 這版有什麼(最多三個短字)
+    update: (ver, chips) => '<div class="isx-demo isx-cq"><div class="isx-up"><div class="box"><img src="stayjpplan.png?v=6" alt="">' + (ver ? '<b>' + ic('sparkle', 12) + esc(ver) + '</b>' : '') + '</div>'
+      + '<div class="chips">' + (chips || []).slice(0, 3).map((c) => '<span>' + ic('check', 14) + '<small>' + esc(c) + '</small></span>').join('') + '</div></div></div>',
     // 通用:一顆大圖示
     spark: (name) => '<div class="isx-demo"><div class="isx-spark"><span>' + ic(name || 'sparkle', 48) + '</span></div></div>',
   };

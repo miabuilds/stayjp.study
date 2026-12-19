@@ -119,14 +119,14 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script
 </head>
 <body>
 <header class="hd"><div class="hd-in">
-  <h2><a href="../home.html">日本再留計劃</a></h2>
+  <h2><a href="../home.html">StayJP</a></h2>
   <nav><a href="index.html">文法索引</a><a href="../index.html">練習工具</a><a href="../pricing.html">方案</a></nav>
 </div></header>
 <main>
 ${body}
 </main>
 <footer class="ft">
-  © 2026 日本再留計劃 / StayJP Study — 免費 JLPT N5–N1 備考工具
+  © 2026 StayJP — 免費 JLPT N5–N1 備考工具
   <div><a href="../home.html">首頁</a><a href="../index.html">學習工具</a><a href="../jlpt.html">JLPT 指南</a><a href="../terms.html">服務條款</a><a href="../privacy.html">隱私權政策</a></div>
 </footer>
 </body>
@@ -199,7 +199,7 @@ for (const lv of LEVELS) {
       headline: `${it.t} — JLPT ${LV} 文法`,
       description: desc,
       inLanguage: 'zh-Hant',
-      author: { '@type': 'Organization', name: '日本再留計劃 StayJP Study', url: SITE },
+      author: { '@type': 'Organization', name: 'StayJP', url: SITE },
       mainEntityOfPage: canonical,
     };
 
@@ -259,7 +259,7 @@ ${booksBox(lv)}`;
 // ---- 總索引 ----
 const total = LEVELS.reduce((n, lv) => n + data[lv].length, 0);
 writeFileSync(join(OUT, 'index.html'), shell({
-  title: `JLPT N5–N1 文法索引(${total} 項)|日本再留計劃`,
+  title: `JLPT N5–N1 文法索引(${total} 項)|StayJP`,
   desc: `JLPT N5 到 N1 共 ${total} 個文法點:接續、意味、例句中譯完整整理,依級別與類別分類,免費查閱與練習。`,
   canonical: `${SITE}/grammar/`,
   body: `
@@ -331,7 +331,7 @@ ${related.length ? `<h2 class="sec">更多 ${esc(c.level)} 易混淆</h2>
     headline: `${tDot} — JLPT ${c.level} 易混淆詞比較`,
     description: desc,
     inLanguage: 'zh-Hant',
-    author: { '@type': 'Organization', name: '日本再留計劃 StayJP Study', url: SITE },
+    author: { '@type': 'Organization', name: 'StayJP', url: SITE },
     mainEntityOfPage: canonical,
   };
   writeFileSync(join(CMP_OUT, `${c.id}.html`), shell({ title, desc, canonical, jsonld, body }));

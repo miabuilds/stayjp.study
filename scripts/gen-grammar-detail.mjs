@@ -31,7 +31,7 @@ for (const lv of LVS) { const f = ROOT + `grammar-detail-${lv}.js`; if (fs.exist
 const SAMPLES = new Function('window', fs.readFileSync(ROOT + 'scripts/grammar-detail-samples.js', 'utf8') + ';return window.GD_SAMPLES')({});
 const strip = s => String(s || '').replace(/<[^>]+>/g, '');
 
-const SYSTEM = `你是在台灣教日文很多年的老師,現在要幫日文 App「日本再留計劃」重寫文法詳解。讀者是台灣人,很多是零基礎的「小白」:看到術語會卡住,需要老師用聊天的方式一步一步講,看完要真的懂、真的會用。
+const SYSTEM = `你是在台灣教日文很多年的老師,現在要幫日文 App「StayJP」重寫文法詳解。讀者是台灣人,很多是零基礎的「小白」:看到術語會卡住,需要老師用聊天的方式一步一步講,看完要真的懂、真的會用。
 
 ## 寫法
 - 像老師坐在旁邊跟學生講話:用「你」,台灣口語、繁體中文、台灣用語(不要「視頻、質量、信息」這類中國用語)。不要客套、不要「讓我們一起」「希望對你有幫助」這種廢話,不要 emoji。
