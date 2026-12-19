@@ -177,8 +177,14 @@ const VoicePick = (() => {
     document.body.appendChild(tab);
     return tab;
   }
+  // 12/19 用戶回饋:每次發音都滑出來會擋到字 → 只在前 3 次播放時自己滑出來,之後不再自動出現(設定頁的選單還在)。
+  const TAB_MAX = 3, TAB_K = 'vpk_tab_shown';
+  const tabSeen = () => { try { return parseInt(localStorage.getItem(TAB_K) || '0', 10) || 0; } catch (e) { return 0; } };
   function showTab() {
     if (el || !document.body) return;
+    if (tab && tab.classList.contains('on')) { clearTimeout(tabT); tabT = setTimeout(hideTab, 6000); return; }   // 還開著:只延長,不重算次數
+    const n = tabSeen(); if (n >= TAB_MAX) return;
+    try { localStorage.setItem(TAB_K, String(n + 1)); } catch (e) {}
     const t = ensureTab();
     requestAnimationFrame(() => t.classList.add('on'));
     clearTimeout(tabT); tabT = setTimeout(hideTab, 6000);
