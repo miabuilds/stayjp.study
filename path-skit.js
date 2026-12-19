@@ -44,8 +44,48 @@
   const sndOn = () => { try { return localStorage.getItem('pathskit_snd') !== '0'; } catch (e) { return true; } };
   const bgmOn = () => true;   // 背景音樂不再單獨開關(跟著聲音開關走)
   const SND_IC = on => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/>' + (on ? '<path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>' : '<path d="M22 9l-6 6M16 9l6 6"/>') + '</svg>';
-  function applySnd() { try { if (S && S.bgm) S.bgm.muted = !sndOn(); if (S && S.voice && !S.unlocking) S.voice.muted = !sndOn(); } catch (e) {} }
+  function applySnd() { try { if (S && S.bgm) S.bgm.muted = !sndOn(); if (S && S.voice && !S.unlocking) S.voice.muted = !sndOn(); if (S && S.waGain) S.waGain.gain.value = sndOn() ? 1 : 0; } catch (e) {} }
   let S = null;   // 目前這一場
+
+  // 2026-12-19 晚 Mia:「播幾秒就一直自己暫停」。早上那版把「這句被 iPhone 擋掉」從靜音跳過改成停下來等點擊,
+  // 結果她的手機是每一句都被擋 → 每句停一次。備援:被擋的那句改用 Web Audio 播
+  // (AudioContext 在按「看這一集」那一下開好,之後每句不用再各自取得授權);連這條也不行才停下來等點擊。
+  let WA = null;
+  function waUnlock() {
+    try {
+      const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return;
+      if (!WA) WA = new AC();
+      if (WA.state !== 'running' && WA.resume) { const p = WA.resume(); if (p && p.catch) p.catch(() => {}); }
+      const s = WA.createBufferSource(); s.buffer = WA.createBuffer(1, 1, 22050); s.connect(WA.destination); s.start(0);
+    } catch (e) {}
+  }
+  // iPhone/iPad(含 App 內):台詞一律先走 Web Audio。<audio> 在她手機上第一句常常沒聲音、後面每句被擋(12/19 三次回報),
+  // 而且「靜音試播再取消靜音」失敗時不一定會丟錯誤,接不到就救不了。Android、電腦維持原本的 <audio>。
+  const IOS = (() => { try { const n = root.navigator || {}; return /iP(hone|ad|od)/.test(n.userAgent || '') || (n.platform === 'MacIntel' && n.maxTouchPoints > 1) || document.documentElement.classList.contains('ios-app'); } catch (e) { return false; } })();
+  const waFirst = () => IOS && WA && WA.state === 'running';
+  function waBuf(au) {
+    const tk = S; if (!tk || !WA || !root.fetch) return Promise.reject(new Error('nowa'));
+    tk.bufs = tk.bufs || {};
+    if (!tk.bufs[au]) tk.bufs[au] = fetch(AU + au + '.mp3?v=2').then(r => { if (!r.ok) throw new Error('http'); return r.arrayBuffer(); })
+      .then(ab => new Promise((res, rej) => { try { const p = WA.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); } catch (e) { rej(e); } }));
+    tk.bufs[au].catch(() => { if (tk.bufs) tk.bufs[au] = null; });
+    return tk.bufs[au];
+  }
+  function waStop(tk) { try { if (tk && tk.wa) { tk.wa.onended = null; tk.wa.stop(); } } catch (e) {} if (tk) tk.wa = null; }
+  function waPlay(au, onEnd, onFail) {
+    const tk = S;
+    const alive = () => S === tk && tk && !tk.dead && tk.state === 'playing';
+    if (!WA || !root.fetch) { onFail(); return; }
+    waBuf(au).then(buf => {
+        if (!alive()) return;
+        if (WA.state !== 'running' && !tk.paused) { onFail(); return; }   // 沒開成功(沒有手勢授權)
+        waStop(tk);
+        const src = WA.createBufferSource(), g = WA.createGain();
+        src.buffer = buf; g.gain.value = sndOn() ? 1 : 0; src.connect(g); g.connect(WA.destination);
+        src.onended = () => { if (tk.wa !== src) return; tk.wa = null; if (alive()) onEnd(); };
+        tk.wa = src; tk.waGain = g; tk.waOk = true; src.start(0);
+      }).catch(() => { if (alive()) onFail(); });
+  }
 
   function has(lv, i) { return !!SKITS[lv + ':' + i]; }
   function ruby(j) {
@@ -115,13 +155,15 @@
 
   // 先把第 n 句音檔抓進快取(另開一個 Audio 只載不播)
   function warm(n) {
-    try { const ln = S && S.sk.lines[n]; if (!ln) return; const a = new Audio(); a.preload = 'auto'; a.src = AU + ln.au + '.mp3?v=2'; a.load(); S.warm.push(a); if (S.warm.length > 3) S.warm.shift(); } catch (e) {}
+    try { const ln = S && S.sk.lines[n]; if (!ln) return; const a = new Audio(); a.preload = 'auto'; a.src = AU + ln.au + '.mp3?v=2'; a.load(); S.warm.push(a); if (S.warm.length > 3) S.warm.shift(); if (IOS && WA) waBuf(ln.au).catch(() => {}); } catch (e) {}
   }
 
   function start() {
     if (!S || S.state === 'playing') return;
     S.state = 'playing'; S.i = -1; S.paused = false;
     const tk = S;
+    waUnlock();
+    if (IOS && WA) { try { waBuf(S.sk.lines[0].au).catch(() => {}); if (S.sk.lines[1]) waBuf(S.sk.lines[1].au).catch(() => {}); } catch (e) {} }
     // 聲音要在這次點擊裡開:背景音樂直接播;台詞用同一個 <audio>,先靜音播一下把它解鎖(iOS)
     try {
       if (!S.bgm) { S.bgm = new Audio(AU + 'bgm.mp3?v=2'); S.bgm.loop = true; }
@@ -161,7 +203,8 @@
     let done = false;
     // 第一句的實機診斷(12/19:Mia 兩次回報「第一句沒聲音、一下就跳掉」,桌機重現不了 → 把手機上實際發生的事記到 GA 事件 pathskit_au,不再用猜的)
     const first = S.i === 0, t0 = Date.now();
-    const dg = (k) => { if (!first) return; try { if (typeof track === 'function') track('pathskit_au', { k: 'v13_' + k, ms: Date.now() - t0, ep: sk.no }); } catch (e) {} };
+    // 結果寫在事件名稱裡(psau_…):自訂參數在 GA 報表讀不出來,名稱可以。順利的只記第一句,出狀況的每句都記。
+    const dg = (k, all) => { if (!first && !all) return; try { if (typeof track === 'function') track('psau_' + k, { ms: Date.now() - t0, ep: sk.no, ln: S ? S.i : -1 }); } catch (e) {} };
     const after = (why) => { if (done) return; done = true; if (first && Date.now() - t0 < 1500) dg('early_' + (typeof why === 'string' ? why : 'timer')); if (!S || S.state !== 'playing') return; ['t', 'k'].forEach(w => S.el[w].classList.remove('talk')); bgmVol('full'); later(650, next); };
     try {
       // 順序很重要:先停、同一個檔就倒回開頭(不重新載入),最後才取消靜音。
@@ -177,8 +220,13 @@
         S.i--; S.paused = true; S.pending = next;
         try { document.getElementById('psPause').classList.add('on'); } catch (e) {}
       };
-      const fail = (e) => { const n = e && e.name; dg('fail_' + (n || 'unknown')); if (n === 'AbortError') return; if (n === 'NotAllowedError') hold(); else later(2200, after); };
-      if (S.unlocking && same) {
+      const viaWa = () => waPlay(ln.au, () => { dg('wa_ok'); after('ended'); }, () => { if (S) { S.waOk = false; S.waBad = true; } dg('wa_hold', 1); hold(); });
+      const fail = (e) => { const n = e && e.name; if (n === 'AbortError') return; dg('fail_' + (n || 'unknown'), 1); if (n === 'NotAllowedError') viaWa(); else later(2200, after); };
+      if (!S.waBad && (S.waOk || waFirst())) {
+        // iPhone 一律走這條;其他裝置是這一場已經確定 <audio> 會被擋、Web Audio 播得出來才走。Web Audio 失敗過(waBad)就退回 <audio>+點擊
+        try { a.pause(); } catch (e) {}
+        S.unlocking = false; viaWa();
+      } else if (S.unlocking && same) {
         // 點「看這一集」時的靜音試播還沒開始響(音檔還在下載):它是在點擊當下取得授權的,直接讓它當第一句。
         // 以前這裡先暫停再重播——重播那次已經不在點擊裡,iPhone 會擋掉。
         S.unlocking = false; S.unlockFail = fail; a.muted = !sndOn(); dg('reuse_trial');
@@ -209,8 +257,9 @@
     S.paused = !S.paused;
     document.getElementById('psPause').classList.toggle('on', S.paused);
     try {
-      if (S.paused) { S.voice.pause(); S.bgm.pause(); }
+      if (S.paused) { S.voice.pause(); S.bgm.pause(); try { if (WA && WA.suspend) WA.suspend(); } catch (e) {} }
       else {
+        waUnlock();   // 這一下是點擊:順便把 Web Audio 開回來(暫停時收起來的,或一開始沒開成的)
         const pb = S.bgm.play(); if (pb && pb.catch) pb.catch(() => {});
         if (S.pending) { const f = S.pending; S.pending = null; f(); }
         else if (S.voice.src && !S.voice.ended && S.voice.currentTime > 0) { const pv = S.voice.play(); if (pv && pv.catch) pv.catch(() => {}); }
@@ -241,6 +290,7 @@
     S.dead = true; S.timers.forEach(clearTimeout);
     try { if (S.voice) { S.voice.onended = null; S.voice.onerror = null; S.voice.pause(); } } catch (e) {}
     try { if (S.bgm) S.bgm.pause(); } catch (e) {}
+    waStop(S);
     S = null;
   }
   function done() { const o = S && S.opt; stop(); if (o && o.onDone) o.onDone(); }
