@@ -5524,6 +5524,8 @@ let dailyMode = true;
 let grammarDailyMode = true;
 const DAILY_NEW = (function(){ try{ const v=parseInt(localStorage.getItem('daily_new')||'',10); return [10,20,30].includes(v)?v:20; }catch(e){ return 20; } })();   // onboarding 選的每日節奏(10/20/30);offset 以字數計,改值安全
 const GRAMMAR_DAILY_NEW = 10;
+// 批次位置不能翻過最後一批(否則出現「共 0 個」的空白頁);已經卡在尾端之後的舊進度也拉回最後一批
+function clampBatchOffset(off, len, n) { return (len > 0 && off >= len) ? Math.floor((len - 1) / n) * n : off; }
 const DAILY_KEY = 'daily_progress';
 
 // 真實學習進度(取代舊的「翻到第幾個」totalOffset):learned=進過SRS的量、mastered=interval≥21
@@ -5546,8 +5548,9 @@ function getDailyProgress(lv) {
   try {
     const d = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}');
     const today = DayKey.today();
-    if (!d[lv] || d[lv].date !== today) return { date: today, learned: 0, offset: d[lv] ? d[lv].totalOffset || 0 : 0, totalOffset: d[lv] ? d[lv].totalOffset || 0 : 0 };
-    return d[lv];
+    const p = (!d[lv] || d[lv].date !== today) ? { date: today, learned: 0, offset: d[lv] ? d[lv].totalOffset || 0 : 0, totalOffset: d[lv] ? d[lv].totalOffset || 0 : 0 } : d[lv];
+    p.totalOffset = clampBatchOffset(p.totalOffset || 0, getVocabData(lv).length, DAILY_NEW);
+    return p;
   } catch(e) { return { date: DayKey.today(), learned: 0, offset: 0, totalOffset: 0 }; }
 }
 function saveDailyProgress(lv, prog) {
@@ -5588,7 +5591,7 @@ function nextDailyBatch() {
   const lv = currentLevel;
   const data = getVocabData(lv);
   const prog = getDailyProgress(lv);
-  prog.totalOffset = Math.min(prog.totalOffset + DAILY_NEW, data.length);
+  prog.totalOffset = clampBatchOffset(prog.totalOffset + DAILY_NEW, data.length, DAILY_NEW);
   prog.date = DayKey.today();
   saveDailyProgress(lv, prog);
   doRender();
@@ -5610,8 +5613,9 @@ function getGrammarDailyProgress(lv) {
     const d = JSON.parse(localStorage.getItem(DAILY_KEY) || '{}');
     const k = 'g_' + lv;
     const today = DayKey.today();
-    if (!d[k] || d[k].date !== today) return { date: today, learned: 0, totalOffset: d[k] ? d[k].totalOffset || 0 : 0 };
-    return d[k];
+    const p = (!d[k] || d[k].date !== today) ? { date: today, learned: 0, totalOffset: d[k] ? d[k].totalOffset || 0 : 0 } : d[k];
+    p.totalOffset = clampBatchOffset(p.totalOffset || 0, getGrammarData(lv).data.length, GRAMMAR_DAILY_NEW);
+    return p;
   } catch(e) { return { date: DayKey.today(), learned: 0, totalOffset: 0 }; }
 }
 function saveGrammarDailyProgress(lv, prog) {
@@ -5644,7 +5648,7 @@ function nextGrammarBatch() {
   const lv = currentLevel;
   const gd = getGrammarData(lv);
   const prog = getGrammarDailyProgress(lv);
-  prog.totalOffset = Math.min(prog.totalOffset + GRAMMAR_DAILY_NEW, gd.data.length);
+  prog.totalOffset = clampBatchOffset(prog.totalOffset + GRAMMAR_DAILY_NEW, gd.data.length, GRAMMAR_DAILY_NEW);
   prog.date = DayKey.today();
   saveGrammarDailyProgress(lv, prog);
   doRender();
@@ -5882,7 +5886,7 @@ function renderVocab() {
       ${window.ToolQuota&&ToolQuota.upsellLine?ToolQuota.upsellLine():''}
       ${dailyView?`<div class="daily-batch-row">
         ${prog.totalOffset>0?`<button class="daily-btn" onclick="prevDailyBatch()">${t('prev_batch')}</button>`:''}
-        ${prog.totalOffset<cnt?`<button class="daily-btn" onclick="nextDailyBatch()">${t('next_batch')}</button>`:''}
+        ${prog.totalOffset+DAILY_NEW<cnt?`<button class="daily-btn" onclick="nextDailyBatch()">${t('next_batch')}</button>`:''}
         ${prog.totalOffset>0?`<button class="daily-btn daily-reset" onclick="resetDailyBatch()" title="${t('reset_progress')}">↺</button>`:''}
       </div>`:''}
     </div>`;
@@ -5980,7 +5984,7 @@ function renderVocab() {
     if (dailyView && vc) {
       h += `<div class="daily-batch-row" style="margin-top:20px;justify-content:center">
         ${prog.totalOffset>0?`<button class="daily-btn" onclick="prevDailyBatch()">${t('prev_batch')}</button>`:''}
-        ${prog.totalOffset<data.length?`<button class="daily-btn" onclick="nextDailyBatch()">${t('next_batch')}</button>`:''}
+        ${prog.totalOffset+DAILY_NEW<data.length?`<button class="daily-btn" onclick="nextDailyBatch()">${t('next_batch')}</button>`:''}
       </div>`;
     }
     mn.innerHTML = h;
@@ -6135,7 +6139,7 @@ function render() {
       ${window.ToolQuota&&ToolQuota.upsellLine?ToolQuota.upsellLine():''}
       ${grammarDailyMode?`<div class="daily-batch-row">
         ${gProg.totalOffset>0?`<button class="daily-btn" onclick="prevGrammarBatch()">${t('prev_batch')}</button>`:''}
-        ${gProg.totalOffset<cnt?`<button class="daily-btn" onclick="nextGrammarBatch()">${t('next_batch')}</button>`:''}
+        ${gProg.totalOffset+GRAMMAR_DAILY_NEW<cnt?`<button class="daily-btn" onclick="nextGrammarBatch()">${t('next_batch')}</button>`:''}
         ${gProg.totalOffset>0?`<button class="daily-btn daily-reset" onclick="resetGrammarBatch()" title="${t('reset_progress')}">↺</button>`:''}
       </div>`:''}
     </div>`;
@@ -6197,7 +6201,7 @@ function render() {
   if (grammarDailyMode && !lf && !showFavOnly && vc) {
     h += `<div class="daily-batch-row" style="margin-top:20px;justify-content:center">
       ${gProg.totalOffset>0?`<button class="daily-btn" onclick="prevGrammarBatch()">${t('prev_batch')}</button>`:''}
-      ${gProg.totalOffset<data.length?`<button class="daily-btn" onclick="nextGrammarBatch()">${t('next_batch')}</button>`:''}
+      ${gProg.totalOffset+GRAMMAR_DAILY_NEW<data.length?`<button class="daily-btn" onclick="nextGrammarBatch()">${t('next_batch')}</button>`:''}
     </div>`;
   }
   // Affiliate block on N3+ grammar pages — most relevant audience for italki conversion.
