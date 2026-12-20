@@ -287,6 +287,12 @@ html[data-fs=xlarge] .isx-h{font-size:26px}html[data-fs=xlarge] .isx-b{font-size
     // 進度都還在:chips = 四個字
     keep: (chips) => '<div class="isx-demo isx-card"><div class="isx-fill isx-keep"><img src="' + IMG + 'tanuki-p06.png" alt="">'
       + '<div>' + chips.map((c) => '<span>' + ic('check', 14) + '<small>' + esc(c) + '</small></span>').join('') + '</div></div></div>',
+    // 角色聊天:三張角色圖排成扇形(名字是日文,各語言共用)
+    chars: () => '<div class="isx-demo" style="display:flex;align-items:center;justify-content:center">'
+      + [['koharu', -9, 0], ['aoi', 0, -14], ['ren', 9, 0]].map((c, i) => '<span style="position:relative;flex:none;width:36%;aspect-ratio:3/4.2;margin:0 -3%;border-radius:16px;overflow:hidden;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.18);transform:rotate(' + c[1] + 'deg) translateY(' + c[2] + 'px);z-index:' + (i === 1 ? 2 : 1) + '"><img src="images/chars/' + c[0] + '-bg.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 14%"></span>').join('')
+      + '</div>',
+    // 首頁「今天做這個」(字都是日文,各語言共用)
+    today3: () => demo.steps([['flag', '今日のステージ'], ['refresh', '復習'], ['target', 'JLPT 5 問']], 'スタート'),
     // 考試計畫(字都是日文,各語言共用)
     plan: () => '<div class="isx-demo isx-card"><div class="isx-fill isx-plan">'
       + '<div class="cd"><span>' + ic('calendar', 20) + '</span><p><small>JLPT N3</small><b>あと 86 日</b></p></div>'

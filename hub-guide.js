@@ -28,12 +28,12 @@ const HubGuide = (() => {
   // 網址帶 ?home=2 可以看回舊版(出問題時對照用)
   function v3() { try { return !/[?&]home=2\b/.test(location.search); } catch (e) { return true; } }
   // 首頁的角色聊天入口:[代號, 名字, 標籤, EN]。人設本體在 chat-chars.js,這裡只放卡片要顯示的字
-  const CH3 = [['koharu', '小春', '新手推薦', 'Beginner'], ['aoi', '葵', '日常聊天', 'Casual'], ['ren', '蓮', '職場敬語', 'Polite']];
+  const CH3 = () => [['koharu', '小春', L('新手推薦', 'Beginner')], ['aoi', '葵', L('日常聊天', 'Casual')], ['ren', '蓮', L('職場敬語', 'Polite')]];
   const CH3_NEW_UNTIL = '2027-01-20';
   function chHtml() {
     const nw = Date.now() < new Date(CH3_NEW_UNTIL + 'T00:00:00+08:00').getTime();
     return '<div class="hg-sec hg3-sec">' + L('跟角色聊日文', 'Chat with a character') + (nw ? '<em class="hg3-new">NEW</em>' : '') + '<small>' + L('選一個人，邊聊邊完成小目標', 'Pick someone and chat') + '</small></div>'
-      + '<div class="hg3-ch">' + CH3.map((c) => '<button type="button" onclick="HubGuide.chat(\'' + c[0] + '\')"><img src="images/chars/' + c[0] + '-bg.webp" alt="" loading="lazy"><span><b>' + c[1] + '</b><small>' + L(c[2], c[3]) + '</small></span></button>').join('') + '</div>';
+      + '<div class="hg3-ch">' + CH3().map((c) => '<button type="button" onclick="HubGuide.chat(\'' + c[0] + '\')"><img src="images/chars/' + c[0] + '-bg.webp" alt="" loading="lazy"><span><b>' + c[1] + '</b><small>' + c[2] + '</small></span></button>').join('') + '</div>';
   }
   function chat(k) { tk('guide_char', { k: k }); location.href = 'speak-chat.html?ch=' + encodeURIComponent(k); }
   function jdToday() {
