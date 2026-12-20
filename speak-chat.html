@@ -408,6 +408,7 @@
   #chat.chmode .inbar{margin-top:12px;background:var(--veil);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:0;box-shadow:0 -1px 6px rgba(0,0,0,.08)}
   #chat.chmode .msgs>*{transition:opacity .25s;animation:chin .35s cubic-bezier(.32,.72,0,1) backwards}
   @keyframes chin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #chat.chmode .msgs>.nochin{animation:none}
   @media(prefers-reduced-motion:reduce){#chat.chmode .msgs>*{animation:none}}
   #chat.chmode .bubble{box-shadow:0 3px 14px rgba(0,0,0,.18)}
   #chat.chmode .bubble.ai{background:var(--panel)}
@@ -991,7 +992,7 @@ function startChat(k, customScene){
   if(_lkHintIdx!==-1) _lkHintIdx=-2;   // 查字提示只在第一場出現過一次
   scBump(k);   // 本地練習次數 +1(情境卡進度徽章用)
   document.getElementById('chatTtl').innerHTML = `<span class="t-jp">${esc(scene.jp||'')}</span><span class="t-sub">${esc(sceneTitle(scene))} · ${curLv()}</span>`;
-  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('msgs').innerHTML = ''; window._chShown=0;
   document.getElementById('say').value = '';
   _prevRawNative=''; _recBase=''; _sessFin=''; _lastFin='';
   try { if (scene.k!=='custom' && !scene.char) localStorage.setItem('sc_last', JSON.stringify({ k: scene.k, lv: activeLv })); } catch(e) {}
@@ -1030,7 +1031,7 @@ function renderMsgs(streamingAi){
   // 不再對齊頁面底(inbar margin-top:auto 的空白會把唯一一則訊息推出視野=「有聲音沒字」)。
   // 使用者往上翻舊訊息(離底 >240px)時不打擾。
   const away = (document.body.scrollHeight - window.innerHeight - window.scrollY) > 240;
-  box.innerHTML = html;
+  box.innerHTML = html; /* 串流時每個片段都整段重畫,已經出現過的泡泡不要再跑進場動畫(不然會一直閃) */ (function(){ var ks=box.children, n=window._chShown||0; for(var q=0;q<ks.length&&q<n;q++) ks[q].classList.add('nochin'); window._chShown=ks.length; })();
   chFade();
   if (!away) {
     const msgs = box.querySelectorAll('.msg');
