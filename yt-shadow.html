@@ -401,7 +401,7 @@ function loginWith(p){
   firebase.auth().signInWithPopup(provider).catch(function(e){ var c=e&&e.code; if(c==='auth/cancelled-popup-request'||c==='auth/popup-closed-by-user') return; try{ alert((typeof enOr==='function'?enOr('登入失敗:','Sign-in failed: '):'登入失敗:')+(e&&e.message||e)); }catch(e2){} }).finally(function(){ _ytSigning=false; });
 }
 </script>
-<script src="ai-consent.js"></script>
+<script src="ai-consent.js?v=2"></script>
 <script src="tutor.js"></script>
 <script>
 // 單字查詢彈窗(ux-extras)的「發音」呼叫全域 speak()。

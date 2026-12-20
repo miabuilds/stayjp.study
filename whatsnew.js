@@ -26,6 +26,25 @@ const WhatsNew = (() => {
   // ====== 公告清單(新的放最上面)======
   const LIST = [
     {
+      // 角色聊天＋首頁精簡版(2026-12-20 Mia 看過公告文字)。date 是上線日,真的上線那天要改成當天
+      id: '2026-12-char-chat', date: '2026-12-21', icon: 'chat', demos: ['chars', 'today3'],
+      go: () => { location.href = 'speak-chat.html'; },
+      tx: {
+        'zh-TW': { pages: [['跟角色聊日文', '小春、葵、蓮三位角色上線了。選一個人、選一個情境，邊聊邊完成三個小目標，聊完有點評告訴你哪句可以說得更自然。'], ['首頁也變簡單了', '一打開就是「今天做這個」，按一顆按鈕就開始。']],
+          t: '跟角色聊日文', d: '小春、葵、蓮三位角色上線了，邊聊邊完成三個小目標。', cta: '去聊聊' },
+        en: { pages: [['Chat with a character', 'Meet Koharu, Aoi and Ren. Pick someone and a situation, hit three small goals as you chat, then get a review showing which lines could sound more natural.'], ['A simpler home screen', 'Open the app and you see “Do this today”. One button and you are studying.']],
+          t: 'Chat with a character', d: 'Koharu, Aoi and Ren are here. Hit three small goals as you chat.', cta: 'Start chatting' },
+        ko: { pages: [['캐릭터와 일본어로 대화해요', '코하루, 아오이, 렌 세 캐릭터가 새로 왔어요. 사람과 상황을 고르고, 대화하면서 작은 목표 세 가지를 달성해 보세요. 대화가 끝나면 어떤 문장을 더 자연스럽게 말할 수 있는지 알려 줘요.'], ['홈 화면도 더 간단해졌어요', '앱을 열면 바로 “오늘은 이것부터”가 보여요. 버튼 하나만 누르면 시작돼요.']],
+          t: '캐릭터와 일본어로 대화해요', d: '코하루, 아오이, 렌이 새로 왔어요. 대화하면서 작은 목표 세 가지를 달성해 보세요.', cta: '대화하러 가기' },
+        vi: { pages: [['Trò chuyện tiếng Nhật với nhân vật', 'Ba nhân vật Koharu, Aoi và Ren đã có mặt. Chọn một người, chọn một tình huống, vừa trò chuyện vừa hoàn thành ba mục tiêu nhỏ. Kết thúc sẽ có nhận xét cho bạn biết câu nào có thể nói tự nhiên hơn.'], ['Trang chủ cũng gọn hơn', 'Mở ứng dụng là thấy ngay “Hôm nay làm cái này”. Bấm một nút là bắt đầu học.']],
+          t: 'Trò chuyện tiếng Nhật với nhân vật', d: 'Koharu, Aoi và Ren đã có mặt. Vừa trò chuyện vừa hoàn thành ba mục tiêu nhỏ.', cta: 'Trò chuyện ngay' },
+        id: { pages: [['Ngobrol bahasa Jepang dengan karakter', 'Tiga karakter baru sudah hadir: Koharu, Aoi, dan Ren. Pilih satu orang, pilih satu situasi, lalu selesaikan tiga target kecil sambil ngobrol. Setelah selesai ada ulasan yang menunjukkan kalimat mana yang bisa dibuat lebih alami.'], ['Beranda juga lebih simpel', 'Begitu dibuka, langsung muncul “Kerjakan ini hari ini”. Tekan satu tombol dan kamu langsung belajar.']],
+          t: 'Ngobrol bahasa Jepang dengan karakter', d: 'Koharu, Aoi, dan Ren sudah hadir. Selesaikan tiga target kecil sambil ngobrol.', cta: 'Mulai ngobrol' },
+        th: { pages: [['คุยภาษาญี่ปุ่นกับตัวละคร', 'ตัวละครใหม่สามคนมาแล้ว: โคฮารุ อาโออิ และเร็น เลือกหนึ่งคน เลือกหนึ่งสถานการณ์ แล้วคุยไปพร้อมกับทำเป้าหมายเล็ก ๆ สามข้อ คุยจบมีสรุปบอกว่าประโยคไหนพูดให้เป็นธรรมชาติขึ้นได้'], ['หน้าแรกก็เรียบง่ายขึ้น', 'เปิดแอปมาก็เจอ “วันนี้ทำสิ่งนี้” ทันที กดปุ่มเดียวก็เริ่มเรียนได้เลย']],
+          t: 'คุยภาษาญี่ปุ่นกับตัวละคร', d: 'โคฮารุ อาโออิ และเร็นมาแล้ว คุยไปพร้อมกับทำเป้าหมายเล็ก ๆ สามข้อ', cta: 'ไปคุยกัน' },
+      },
+    },
+    {
       // 改名公告(2026-12-19 Mia:「日本再留計劃 文字都拿掉、改 StayJP」「通知大家有改名跟更新」)。App 新版上架後的「請更新」另外由 app-update.js 提醒
       id: '2026-12-rename-stayjp', date: '2026-12-20', icon: 'sparkle', demos: ['rename'],
       go: () => {},

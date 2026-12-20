@@ -2112,7 +2112,7 @@ try {
   <div class="mi-feat">
   <a class="more-item" href="jlpt-drill.html"><svg class="mi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg><span>JLPT 刷題特區</span><span class="mi-new">NEW</span></a>
   <a class="more-item" href="speak.html"><svg class="mi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v4M9 21h6"/></svg><span>AI 跟讀練習</span><span class="mi-new">NEW</span></a>
-  <a class="more-item" href="speak-chat.html"><svg class="mi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.4 7.2L4 21l1.8-5.2A8 8 0 1 1 21 12z"/></svg><span>AI 情境對話</span><span class="mi-new">NEW</span></a>
+  <a class="more-item" href="speak-chat.html"><svg class="mi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.4 7.2L4 21l1.8-5.2A8 8 0 1 1 21 12z"/></svg><span>AI 情境對話</span><span class="mi-new" data-since="2026-12-20">NEW</span></a>
   <a class="more-item yt-web-only" href="yt-shadow.html"><svg class="mi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>YouTube 跟讀</span><span class="mi-new">NEW</span></a>
   <a class="more-item" href="skits.html"><svg class="mi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2.5"/><polygon points="10.5 9 15 12 10.5 15 10.5 9"/></svg><span>小狸短劇</span><span class="mi-new">NEW</span></a>
   <a class="more-item" href="changelog.html"><svg class="mi-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>更新紀錄</span></a>
@@ -2275,14 +2275,14 @@ window.addEventListener('load', function () { setTimeout(window.ensureTTS, 300);
 <!-- i18n -->
 <script src="i18n.js"></script>
 <!-- 執行期 UI 中文→英文翻譯層(僅 lang=en 生效;學習內容由 content overlay 處理) -->
-<script src="ui-map.js?v=2"></script>
+<script src="ui-map.js?v=3"></script>
 <script src="translate-layer.js"></script>
 
 <!-- Firebase SDK -->
-<script src="intro-sheet.js?v=3"></script><!-- 整頁介紹(照三步走/新功能提示共用):要比下面兩支早 -->
-<script src="whatsnew.js?v=7"></script>
+<script src="intro-sheet.js?v=4"></script><!-- 整頁介紹(照三步走/新功能提示共用):要比下面兩支早 -->
+<script src="whatsnew.js?v=8"></script>
 <script src="app-update.js?v=1"></script><!-- App 內「有新版本請更新」提醒:讀 app-version.json,只在手機 App 裡動作 --><!-- 新功能上線提示卡:要比主程式早,首頁第一次畫就帶著,不會晚一拍才擠進來 -->
-<script src="hub-guide.js?v=9"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
+<script src="hub-guide.js?v=11"></script><!-- 要比主程式早:首頁第一次畫就是引導版,不會先閃舊面板 -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -6907,7 +6907,7 @@ function toggleDetail(btn) {
 </script>
 <script src="tour.js?v=2"></script>
 <script src="tool-quota.js?v=2"></script>
-<script src="ai-consent.js"></script>
+<script src="ai-consent.js?v=2"></script>
 <script src="quick-parse.js"></script>
 <script src="my-vocab.js"></script>
 <script src="tutor.js?v=2"></script>
@@ -6972,5 +6972,8 @@ function toggleDetail(btn) {
 <script defer src="newbie-offer.js"></script>
 <script defer src="acq.js"></script>
 <script defer src="promo-banner.js"></script>
+<script>/* NEW 標籤自動下架(2026-12-20):<span class="mi-new" data-since="YYYY-MM-DD"> 上線滿 30 天就拿掉;沒寫日期的一律拿掉。新功能要掛 NEW 就寫上線日期 */
+(function(){function run(){var now=Date.now();document.querySelectorAll(".mi-new").forEach(function(el){var d=el.getAttribute("data-since"),t=d?new Date(d+"T00:00:00+08:00").getTime():0;if(!t||now-t>30*864e5)el.remove();});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();})();</script>
 </body>
 </html>
