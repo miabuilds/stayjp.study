@@ -26,6 +26,7 @@
                     'When you use “AI Shadowing”, “AI Chat”, the tutor or “My words”, StayJP sends <b>the sentence you read (converted to text), the chat text you type, or the words and sentences you look up and write</b> through StayJP’s server to <b>Anthropic (Claude)</b> to generate feedback, explanations and replies.') + '</div>' +
         '<ul style="margin:10px 0 0 18px;padding:0;color:var(--tx2,#666);font-size:13.5px">' +
           '<li>' + T('不會送出錄音檔、姓名、Email 或任何帳號識別資料。', 'No audio recordings, name, email, or account identifiers are sent.') + '</li>' +
+          '<li>' + T('AI 回覆的句子會送到語音合成服務(Google Cloud、ElevenLabs)轉成聲音。', 'The AI’s replies are sent to speech synthesis services (Google Cloud, ElevenLabs) to be read aloud.') + '</li>' +
           '<li>' + T('依 Anthropic API 條款,送出的內容不用於訓練模型。', 'Under Anthropic’s API terms, the content is not used to train models.') + '</li>' +
           '<li>' + T('詳見<a href="privacy.html#third-party" target="_blank" rel="noopener" style="color:var(--ac,#e0563f)">隱私政策・第三方服務</a>。', 'See the <a href="privacy.html#third-party" target="_blank" rel="noopener" style="color:var(--ac,#e0563f)">Privacy Policy · third-party services</a>.') + '</li>' +
         '</ul>' +

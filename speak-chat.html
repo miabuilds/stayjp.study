@@ -285,6 +285,87 @@
   .rv-actions{flex-direction:column;gap:10px;margin-top:16px}
   .rv-actions .btn{width:100%;padding:13px 16px;font-size:15px}
   .rv-actions .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* ── 角色聊天(2026-12-20)── 選角色的卡片 */
+  :root{--rom:#C2476B}
+  @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--rom:#F08BA8}}
+  :root[data-theme=dark]{--rom:#F08BA8}
+  .chsec{margin:4px 0 20px}
+  .chsec-h{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:18px;font-weight:700}
+  .chnew{font-family:-apple-system,sans-serif;font-size:10.5px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 9px;letter-spacing:.04em}
+  .chsec-s{font-size:13px;color:var(--ink2);margin:4px 0 12px;line-height:1.5}
+  .chlist{display:flex;flex-direction:column;gap:12px}
+  .chcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:var(--sh);transition:border-color .15s,transform .12s}
+  .chcard:active{transform:scale(.985)}
+  .chcard.open{border-color:var(--accent)}
+  .chav{position:relative;flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:28px;font-weight:700}
+  .chav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .chbody{flex:1;min-width:0;display:block}
+  .chname{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .chname b{font-family:var(--serif);font-size:19px}
+  .chname small{font-size:12px;color:var(--accent)}
+  .chd,.chone{display:block}
+  .chd{font-size:12.5px;color:var(--ink2);margin-top:1px}
+  .chone{font-size:13px;margin-top:5px;line-height:1.5}
+  .chtag{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:3px 10px}
+  .chprog{display:inline-block;margin:8px 0 0 8px;font-size:11.5px;font-weight:600;color:var(--ink3)}
+  .chgo{flex:none;color:var(--ink3);display:flex}
+  .chscn{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+  .chscn[hidden]{display:none}
+  .chscn-h{font-size:12.5px;font-weight:700;color:var(--ink2);padding:13px 16px 9px}
+  .chscn button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 16px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer;min-height:66px}
+  .chscn button:active{background:var(--bg3)}
+  .chscn .th{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:var(--bg3)}
+  .chscn .st{flex:1;min-width:0;font-weight:600;line-height:1.4}
+  .chscn .lkn{display:block;font-size:11.5px;font-weight:400;color:var(--ink3);margin-top:2px}
+  .chscn .rm{flex:none;font-size:11px;font-weight:700;color:var(--rom);background:color-mix(in srgb,var(--rom) 13%,transparent);border-radius:999px;padding:2px 9px}
+  .chscn .dn{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .chscn .go{flex:none;color:var(--ink3);display:flex}
+  .chscn button.lk{opacity:.5;cursor:default}
+  .chscn-n{font-size:11.5px;color:var(--ink3);padding:10px 16px 13px;border-top:1px solid var(--line)}
+  .chfic{font-size:11.5px;color:var(--ink3);text-align:center;margin-top:12px}
+  /* 對話中:角色圖當整頁背景(不蓋淡),訊息靠下排,把臉露出來 */
+  #chat.chmode::before{content:'';position:fixed;inset:0;z-index:-1;background-image:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 45%,rgba(0,0,0,.5) 100%),var(--chatbg);background-size:cover;background-position:center top;background-color:var(--chc,#2a2420)}
+  @media(min-aspect-ratio:1/1){
+    /* 桌機:圖鋪滿對話欄的寬度(680),左右邊緣淡出到底色 */
+    #chat.chmode::before{background-size:100% 100%,680px auto;background-repeat:no-repeat;background-position:center,center top;background-color:transparent;
+      -webkit-mask-image:linear-gradient(90deg,transparent calc(50% - 342px),#000 calc(50% - 300px),#000 calc(50% + 300px),transparent calc(50% + 342px));
+      mask-image:linear-gradient(90deg,transparent calc(50% - 342px),#000 calc(50% - 300px),#000 calc(50% + 300px),transparent calc(50% + 342px))}
+  }
+  #chat.chmode .chatbar{background:rgba(20,16,14,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:0;margin-bottom:10px}
+  #chat.chmode .chatbar .cbtn,#chat.chmode .chatbar .t-jp{color:#fff}
+  #chat.chmode .chatbar .t-sub{color:rgba(255,255,255,.85)}
+  #chat.chmode .msgs{margin-top:auto}
+  #chat.chmode .inbar{margin-top:12px;background:var(--veil);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:0;box-shadow:0 -1px 6px rgba(0,0,0,.08)}
+  #chat.chmode .msgs>*{transition:opacity .25s;animation:chin .35s cubic-bezier(.32,.72,0,1) backwards}
+  @keyframes chin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){#chat.chmode .msgs>*{animation:none}}
+  #chat.chmode .bubble{box-shadow:0 3px 14px rgba(0,0,0,.18)}
+  #chat.chmode .bubble.ai{background:var(--panel)}
+  #chat.chmode .msg.ai{position:relative;padding-left:48px;max-width:92%}
+  .chface{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);background:var(--bg3)}
+  #chat.chmode .bact{background:var(--panel);border-radius:22px;margin:6px 0 0;padding:0 4px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+  /* 角色的臉要露出來:泡泡裡的單字卡和查字小提示先收起來(句子裡的字照樣可以點來查) */
+  #chat.chmode .wchips,#chat.chmode .lk-hint{display:none}
+  #chat.chmode .typing{align-self:flex-start;background:rgba(20,16,14,.55);color:#fff;border-radius:999px;padding:6px 14px}
+  #chat.chmode .err{background:var(--panel);border-radius:12px;padding:10px 14px}
+  .chmis{position:sticky;top:66px;z-index:4;margin:0 0 12px;background:var(--veil);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:11px 14px;box-shadow:0 4px 18px rgba(0,0,0,.16);color:var(--ink);cursor:pointer}
+  .chmis[hidden]{display:none}
+  .chmis-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+  .chmis-h .lb{flex:none;font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 6px}
+  .chmis-h .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chmis-h .n{flex:none;font-size:12.5px;color:var(--accent)}
+  .chbar{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+  .chbar b{display:block;height:100%;border-radius:3px;background:var(--ok);transition:width .5s cubic-bezier(.32,.72,0,1)}
+  .chgoals{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .chmis.fold .chgoals,.chmis.fold .chmis-sc{display:none}
+  .chmis-sc{font-size:13px;line-height:1.6;color:var(--ink2);margin-top:10px}
+  .chgoals li{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;text-align:left}
+  .chgoals .ck{flex:none;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--ink3);display:grid;place-items:center;margin-top:1px;color:#fff;font-size:11px;font-weight:700}
+  .chgoals li.ok .ck{background:var(--ok);border-color:var(--ok)}
+  .chgoals li.ok span{opacity:.6;text-decoration:line-through}
+  .chgoals li.new .ck{animation:chpop .5s cubic-bezier(.3,1.4,.6,1)}
+  @keyframes chpop{0%{transform:scale(.4)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
 </style>
 <script src="accent.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WP4D34LE3"></script>
@@ -304,6 +385,7 @@
     <div style="margin-bottom:8px"><a href="#" class="backbtn" onclick="if(window.history.length>1){window.history.back()}else{location.href='app.html'};return false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>返回</a></div>
     <h1>情境對話 <span class="muted" style="font-weight:400">Beta</span></h1>
     <div class="sub">選一個情境和難度,AI 會扮演對方跟你一來一往練對話。可以用說的(語音辨識)或打字。免費體驗 1 場,Premium 每天 5 場。</div>
+    <div id="chSec" data-nolang></div>
     <div id="scTop"></div>
     <div class="lvtabs" id="lvtabs"></div>
     <div class="sc-prog" id="scProg"></div>
@@ -329,6 +411,7 @@
       <button type="button" class="cpill" id="endBtn" onclick="endChat()"><i data-ic=clipboard></i><span>看點評</span></button>
       <button type="button" class="cbtn" id="setBtn" onclick="ChatSet.toggle()" aria-label="對話設定" aria-haspopup="dialog" aria-expanded="false"><i data-ic=settings data-sz=24></i></button>
     </div>
+    <div class="chmis fold" id="chMis" data-nolang hidden onclick="this.classList.toggle('fold')"></div>
     <div class="msgs" id="msgs"></div>
     <div class="inbar">
       <div class="hints" id="hints"></div>
@@ -385,10 +468,11 @@
 
 </div>
 
-<script src="ai-consent.js"></script>
+<script src="ai-consent.js?v=2"></script>
 <script src="day-key.js"></script>
 <script src="daily-log.js"></script>
 <script src="icons.js"></script>
+<script src="chat-chars.js?v=1"></script>
 <script src="ui-modal.js?v=2"></script>
 <script src="i18n.js"></script>
 <script src="translate-layer.js"></script>
@@ -495,7 +579,7 @@ const _cp=(function(){ const d={zh:true,furi:true,auto:true,bg:true}; try{ const
 function cpSave(){ try{ localStorage.setItem(CP_KEY, JSON.stringify(_cp)); }catch(e){} }
 function applyChatPrefs(){
   const app=document.getElementById('app'); if(app) app.classList.toggle('no-furi', !_cp.furi);
-  const c=document.getElementById('chat'); if(c) c.classList.toggle('has-bg', c.dataset.bgok==='1' && _cp.bg);
+  const c=document.getElementById('chat'); if(c){ c.classList.toggle('has-bg', c.dataset.bgok==='1' && _cp.bg); c.classList.toggle('chmode', !!(scene&&scene.char) && _cp.bg); }
 }
 let showZh = _cp.zh;     // 對話中是否顯示中文翻譯;關掉 → 只靠日文+語音理解,練聽力
 function toggleZh(){ showZh=!showZh; _cp.zh=showZh; cpSave(); if(scene) renderMsgs(); }
@@ -652,7 +736,7 @@ async function leaveChat(){
   }
   backToPick();
 }
-function backToPick(){ hardStopRec(); try{ if(_turnAbort) _turnAbort.abort(); }catch(e){} busy=false; setBusy(false); scene=null; history=[]; _logSaved=false; _logDocId=null; show('pick'); }
+function backToPick(){ hardStopRec(); try{ if(_turnAbort) _turnAbort.abort(); }catch(e){} busy=false; setBusy(false); scene=null; history=[]; _logSaved=false; _logDocId=null; show('pick'); chRenderCards(); }
 
 // ── 開始 / 進行對話 ──
 // 站上標準雙登入(照 auth-header.js)
@@ -697,8 +781,103 @@ function ensureDictLv(lv){
   }catch(e){} };
   document.head.appendChild(sc);
 }
+// ── 角色聊天(2026-12-20):跟情境對話共用同一套對話、點評、紀錄與每日場數,差別只有「跟誰聊」──
+// 顯示字在 chat-chars.js;人設與尺度在後端(speak-chat.ts 的 CHAT_CHARS),這裡只送角色代號與情境代號。
+const CH_UR='學習者';   // 提示句的角色標記(後端同一個字;cleanHints 用它驗視角)
+const chT=p=>enOr(p[0],p[1]);
+const chUI=k=>{ const u=(window.CH_UI||{})[k]; return u?chT(u):''; };
+function chDoneMap(){ try{ return JSON.parse(localStorage.getItem('sc_ch_mis')||'{}')||{}; }catch(e){ return {}; } }
+// 這位角色有哪些情境。r 開頭=戀愛情境;App 裡先不放(分級確認後再開)
+function chIds(k){ const c=(window.CH_CHARS||{})[k]; if(!c) return []; const ids=c.mis.map(m=>m.id); return IN_APP ? ids.filter(id=>id.charAt(0)!=='r') : ids; }
+function chMisOf(k,id){ const c=(window.CH_CHARS||{})[k]; return c ? c.mis.find(m=>m.id===id) : null; }
+function chDoneN(k){ const d=chDoneMap()[k]||[]; return chIds(k).filter(id=>d.indexOf(id)>=0).length; }
+function chPickMission(k){ const d=chDoneMap()[k]||[], ids=chIds(k).filter(id=>id.charAt(0)!=='r'); return ids.find(id=>d.indexOf(id)<0)||ids[0]; }
+// 戀愛情境照順序開:r2 要先完成 r1、r3 要先完成 r2
+function chLocked(k,id){ if(id.charAt(0)!=='r') return false; const n=+id.slice(1); if(n<=1) return false; return (chDoneMap()[k]||[]).indexOf('r'+(n-1))<0; }
+// 角色說話的等級:小春固定簡單句、蓮至少 N4(職場說法需要句子長度);超出範圍就夾回去
+function chLv(k){ const c=(window.CH_CHARS||{})[k], i=LEVELS.indexOf(activeLv); if(!c||!c.lv||i<0) return activeLv; return LEVELS[Math.max(LEVELS.indexOf(c.lv[0]), Math.min(LEVELS.indexOf(c.lv[1]), i))]; }
+function curLv(sc){ sc=sc||scene; return (sc&&sc.char) ? chLv(sc.char) : activeLv; }
+function chAv(k){ const c=CH_CHARS[k]; return '<span class="chav" style="background:'+c.c+'">'+esc(c.n.charAt(0))+'<img src="images/chars/'+k+'.jpg" alt="" onerror="this.remove()"></span>'; }
+function chRenderCards(){
+  const el=document.getElementById('chSec'); if(!el||!window.CH_CHARS) return;
+  el.innerHTML='<div class="chsec"><div class="chsec-h">'+esc(chUI('title'))+'<span class="chnew">NEW</span></div><div class="chsec-s">'+esc(chUI('sub'))+'</div><div class="chlist">'+
+    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k];
+      return '<button type="button" class="chcard" id="chCard_'+k+'" aria-expanded="false" onclick="chToggle(\''+k+'\')">'+chAv(k)+'<span class="chbody"><span class="chname"><b>'+esc(c.n)+'</b><small>'+esc(c.yomi)+'</small></span><span class="chd">'+esc(chT(c.d))+'</span><span class="chone">'+esc(chT(c.one))+'</span><span class="chtag">'+esc(chT(c.tag))+'</span><span class="chprog">'+chDoneN(k)+' / '+chIds(k).length+'</span></span><span class="chgo"><i data-ic=arrowRight data-sz=18></i></span></button><div class="chscn" id="chScn_'+k+'" hidden></div>'; }).join('')+
+    '</div><div class="chfic">'+esc(chUI('fic'))+'</div></div>';
+  try{ if(window.hydrateIcons) hydrateIcons(el); }catch(e){}
+}
+// 點角色卡 → 卡片下面展開情境清單;再點一次收起來,一次只開一位
+function chToggle(k){
+  Object.keys(CH_CHARS).forEach(function(o){
+    const box=document.getElementById('chScn_'+o), card=document.getElementById('chCard_'+o); if(!box) return;
+    const on=(o===k)&&box.hidden;
+    box.hidden=!on; if(card){ card.classList.toggle('open',on); card.setAttribute('aria-expanded',on?'true':'false'); }
+    if(!on) return;
+    const ids=chIds(o), done=chDoneMap()[o]||[];
+    box.innerHTML='<div class="chscn-h">'+esc(chUI('pick'))+'</div>'+ids.map(function(id){
+      const m=chMisOf(o,id), rom=id.charAt(0)==='r', lock=chLocked(o,id);
+      return '<button type="button"'+(lock?' class="lk" disabled':' onclick="startChar(\''+o+'\',\''+id+'\')"')+'><img class="th" alt="" src="images/chars/'+o+(rom?'-'+id+'-th':'')+'.jpg" onerror="this.style.visibility=\'hidden\'"><span class="st">'+esc(chT(m.t))+(lock?'<span class="lkn">'+esc(chUI('lock'))+'</span>':'')+'</span>'+(rom?'<span class="rm">'+esc(chUI('rom'))+'</span>':'')+(done.indexOf(id)>=0?'<span class="dn">✓</span>':'')+'<span class="go"><i data-ic='+(lock?'lock':'arrowRight')+' data-sz=16></i></span></button>';
+    }).join('')+(ids.some(id=>id.charAt(0)==='r')?'<div class="chscn-n">'+esc(chUI('romnote'))+'</div>':'');
+    try{ if(window.hydrateIcons) hydrateIcons(box); }catch(e){}
+    setTimeout(function(){ try{ box.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} },60);
+  });
+}
+function startChar(k,mid){
+  const c=(window.CH_CHARS||{})[k]; if(!c) return;
+  if(!mid||chIds(k).indexOf(mid)<0||chLocked(k,mid)) mid=chPickMission(k);
+  const m=chMisOf(k,mid); if(!m) return;
+  startChat('ch_'+k, { k:'ch_'+k, char:k, mission:mid, goals:[], jp:c.n, t:m.t[0], tE:m.t[1], ur:CH_UR, voice:c.voice, hv:'f', desc:'char:'+k });
+}
+function chMisNow(){ return (scene&&scene.char) ? chMisOf(scene.char, scene.mission) : null; }
+function chGoalsHTML(fresh){ const m=chMisNow(); if(!m) return ''; const got=scene.goals||[];
+  return '<ul class="chgoals">'+m.g.map((g,i)=>'<li class="'+(got.indexOf(i+1)>=0?'ok':'')+((fresh||[]).indexOf(i+1)>=0?' new':'')+'"><b class="ck">'+(got.indexOf(i+1)>=0?'✓':'')+'</b><span>'+esc(chT(g))+'</span></li>').join('')+'</ul>'; }
+function chRenderMis(fresh){
+  const el=document.getElementById('chMis'), m=chMisNow(); if(!el) return;
+  if(!m){ el.hidden=true; return; }
+  const got=scene.goals||[], all=got.length>=3;
+  el.hidden=false;
+  el.innerHTML='<div class="chmis-h"><span class="lb">'+esc(chUI('mis'))+'</span><span class="t">'+esc(all?chUI('done'):chT(m.t))+'</span><span class="n">'+got.length+' / 3</span></div><div class="chbar"><b style="width:'+Math.round(got.length/3*100)+'%"></b></div><div class="chmis-sc">'+esc(chT(m.sc||CH_CHARS[scene.char].scene))+'</div>'+chGoalsHTML(fresh);
+}
+let _chFoldT=0;
+// AI 每輪回報「到目前為止做到的目標」;便宜模型偶爾漏報,所以這裡只增不減
+function chGoals(list){
+  if(!chMisNow()) return;
+  const had=scene.goals||[], add=(list||[]).filter((n,i,a)=>n>=1&&n<=3&&had.indexOf(n)<0&&a.indexOf(n)===i);
+  if(!add.length) return;
+  scene.goals=had.concat(add);
+  const el=document.getElementById('chMis'); if(el) el.classList.remove('fold');   // 有新進度就打開給他看,過幾秒再收起來(不擋角色的臉)
+  chRenderMis(add); clearTimeout(_chFoldT); _chFoldT=setTimeout(function(){ const e=document.getElementById('chMis'); if(e) e.classList.add('fold'); }, 3200);
+  if(scene.goals.length>=3){ try{ const d=chDoneMap(), arr=d[scene.char]||[]; if(arr.indexOf(scene.mission)<0) arr.push(scene.mission); d[scene.char]=arr; localStorage.setItem('sc_ch_mis',JSON.stringify(d)); }catch(e){} }
+}
+function chFace(mood){ const k=scene&&scene.char; if(!k) return ''; const m=/^(smile|shy|wow|think)$/.test(mood||'')?mood:'smile'; return '<img class="chface" alt="" src="images/chars/'+k+'-'+m+'.jpg" onerror="this.onerror=null;this.src=\'images/chars/'+k+'.jpg\'">'; }
+// 進入角色對話:掛背景(情境有自己的圖就用,沒有就用角色主圖;圖還沒到先用角色代表色)
+function chEnter(){
+  const k=scene.char, c=CH_CHARS[k], chatEl=document.getElementById('chat'), mid=scene.mission;
+  chatEl.style.setProperty('--chc', c.c); chatEl.style.setProperty('--chatbg','none');
+  const base='images/chars/'+k+'-bg.webp', own='images/chars/'+k+'-'+mid+'-bg.webp';
+  const put=function(u){ if(scene&&scene.char===k&&scene.mission===mid) chatEl.style.setProperty('--chatbg','url('+u+')'); };
+  const im=new Image(); im.onload=function(){ put(own); }; im.onerror=function(){ const i2=new Image(); i2.onload=function(){ put(base); }; i2.src=base; }; im.src=own;
+  const el=document.getElementById('chMis'); if(el) el.classList.remove('fold');   // 開場先攤開:這個情境的旁白+三個目標;開口後收成一行
+  chRenderMis();
+}
+// 角色的臉要一直看得到:停在最新訊息時,捲到臉那一帶的舊訊息淡出;往上捲回去看就全部恢復
+let _chFadeQ=0;
+function chFade(){
+  if(_chFadeQ) return; _chFadeQ=requestAnimationFrame(function(){ _chFadeQ=0;
+    const chatEl=document.getElementById('chat'), on=chatEl&&chatEl.classList.contains('chmode')&&chatEl.style.display!=='none';
+    const kids=document.querySelectorAll('#msgs>*'); if(!on){ kids.forEach(function(el){ el.style.opacity=''; el.style.pointerEvents=''; }); return; }
+    // 還沒開口前(只有旁白和開場白)什麼都不淡;開始聊之後,最新的兩則訊息(自己那句+對方的回覆)一定看得清楚
+    const H=window.innerHeight, de=document.documentElement, started=history.some(h=>h.role==='me'), live=started&&(window.scrollY+H)>=(de.scrollHeight-60), z0=H*.34, z1=H*.44;
+    const ms=[]; kids.forEach(function(el,i){ if(el.classList.contains('msg')) ms.push(i); }); const keep=ms.length>=2?ms[ms.length-2]:0;
+    kids.forEach(function(el,i){
+      const o=(live&&i<keep)?Math.max(0,Math.min(1,(el.getBoundingClientRect().top-z0)/(z1-z0))):1;
+      el.style.opacity=o>=1?'':String(o); el.style.pointerEvents=o<.3?'none':'';
+    });
+  });
+}
+window.addEventListener('scroll',chFade,{passive:true}); window.addEventListener('resize',chFade);
 function startChat(k, customScene){
-  const s0 = SCENES.find(s=>s.k===k); if(!s0) return;
+  const s0 = (customScene&&customScene.char) ? customScene : SCENES.find(s=>s.k===k); if(!s0) return;
   if(s0.custom && !customScene){ openCreate(); return; }   // 自訂主題 → 自創情境表單(原本是 prompt() 一行字)
   if(window.AIConsent && !AIConsent.has()){ AIConsent.ensure().then(function(ok){ if(ok) startChat(k, customScene); }); return; }   // 第一次用 AI 聊聊先取得資料傳送同意
   ensureDictLv(activeLv);
@@ -707,17 +886,18 @@ function startChat(k, customScene){
   history = []; _logSaved=false;
   if(_lkHintIdx!==-1) _lkHintIdx=-2;   // 查字提示只在第一場出現過一次
   scBump(k);   // 本地練習次數 +1(情境卡進度徽章用)
-  document.getElementById('chatTtl').innerHTML = `<span class="t-jp">${esc(scene.jp||'')}</span><span class="t-sub">${esc(sceneTitle(scene))} · ${activeLv}</span>`;
+  document.getElementById('chatTtl').innerHTML = `<span class="t-jp">${esc(scene.jp||'')}</span><span class="t-sub">${esc(sceneTitle(scene))} · ${curLv()}</span>`;
   document.getElementById('msgs').innerHTML = '';
   document.getElementById('say').value = '';
   _prevRawNative=''; _recBase=''; _sessFin=''; _lastFin='';
-  try { if (scene.k!=='custom') localStorage.setItem('sc_last', JSON.stringify({ k: scene.k, lv: activeLv })); } catch(e) {}
+  try { if (scene.k!=='custom' && !scene.char) localStorage.setItem('sc_last', JSON.stringify({ k: scene.k, lv: activeLv })); } catch(e) {}
   // 場景背景圖(有切好的才掛;veil 由 CSS 蓋淡)
   const chatEl=document.getElementById('chat');
   const bgOk=['conbini','resto','station','clinic','shop','interview','house','coworker','cityhall','phone','salon','izakaya','delivery','smalltalk','custom','bank','post','moving','dentist','gym','school','trouble','ticket','meeting','friend'];
   const bgK=scene.img||scene.k;
   if(bgOk.includes(bgK)){ chatEl.style.setProperty('--chatbg','url(images/scenes/bg/'+bgK+'.jpg)'); chatEl.dataset.bgok='1'; }
   else { chatEl.dataset.bgok=''; }
+  if(scene.char) chEnter(); else chRenderMis();   // 角色聊天:掛角色背景與任務卡;一般情境把任務卡收掉
   applyChatPrefs();   // 設定裡關掉「場景背景圖」就不掛 has-bg
   show('chat');
   turn();   // AI 先開場
@@ -747,6 +927,7 @@ function renderMsgs(streamingAi){
   // 使用者往上翻舊訊息(離底 >240px)時不打擾。
   const away = (document.body.scrollHeight - window.innerHeight - window.scrollY) > 240;
   box.innerHTML = html;
+  chFade();
   if (!away) {
     const msgs = box.querySelectorAll('.msg');
     const last = msgs.length ? msgs[msgs.length - 1] : box.lastElementChild;   // 錨訊息泡泡,別錨到教練卡/輸入中指示
@@ -794,7 +975,7 @@ function kanaOpts(words){
 function aiBubble(m){
   const jp = m.jp || m.text || '';
   addWordEntries(m.words);
-  return `<div class="msg ai"><div class="bubble ai">
+  return `<div class="msg ai">${chFace(m.mood)}<div class="bubble ai">
     <div class="bjp"><span>${(jp&&window.furiganaHTMLRich)?window.furiganaHTMLRich(jp, kanaOpts(m.words)):(esc(jp)||'…')}</span></div>
 
     ${(showZh && m.zh)?`<div class="bzh">${esc(cvt(m.zh))}</div>`:''}
@@ -829,20 +1010,22 @@ function fixBlock(fix, ok, why, said){
   if(fix){
     const jp=window.furiganaHTMLRich?furiganaHTMLRich(fix):esc(fix);
     return '<div class="fixbox"><small><i data-ic=bulb></i> '+enOr('更自然的說法','More natural')+'</small>'
-      +'<div class="fixjp"><span>'+jp+'</span><button class="spk" onclick="playTTS(this.dataset.t,scene&&scene.voice)" data-t="'+esc(fix)+'" aria-label="'+enOr('播放','Play')+'"><i data-ic=volume></i></button></div>'
+      +'<div class="fixjp"><span>'+jp+'</span><button class="spk" onclick="playTTS(this.dataset.t,scene&&(scene.hv||scene.voice))" data-t="'+esc(fix)+'" aria-label="'+enOr('播放','Play')+'"><i data-ic=volume></i></button></div>'
       +(why?'<em>'+esc(cvt(why))+'</em>':'')+'</div>';
   }
   if(ok) return '<div class="fixgood"><i data-ic=check></i> '+enOr('很好','Nice')+(why?'<span>'+esc(cvt(why))+'</span>':'')+'</div>';
   return '';
 }
 function parseTurn(text){
-  const o={jp:'',kana:'',zh:'',coach:'',fix:'',hints:[]};
+  const o={jp:'',kana:'',zh:'',coach:'',fix:'',hints:[],goals:[],mood:''};
   const bare=[];   // 沒有任何欄位前綴的行(模型偶爾漏打 JP: 前綴,台詞變裸行)
   for(const line of String(text).split('\n')){
     let m=line.match(/^\s*(JP|KANA|ZH|COACH|FIX)[::]\s?(.*)$/);   // 全形冒號也收:模型偶爾打成「JP:」
     if(m){ const v=(m[2]||'').trim(); if(m[1]==='JP'){ if(v) o.jp=v; } else o[m[1].toLowerCase()]=v; continue; }   // JP 只收非空行:模型偶爾多吐一行空 JP,別把正文蓋掉
     m=line.match(/^\s*HINT[::]\s?(.*)$/);
     if(m){ const v=(m[1]||'').trim(); if(v) o.hints.push(v); continue; }
+    m=line.match(/^\s*(GOAL|MOOD)[::]\s?(.*)$/);   // 角色聊天:任務進度與這句的心情
+    if(m){ if(m[1]==='GOAL') o.goals=((m[2]||'').match(/[1-3]/g)||[]).map(Number); else o.mood=((m[2]||'').toLowerCase().match(/smile|shy|wow|think/)||[''])[0]; continue; }
     m=line.match(/^\s*WORDS[::]\s?(.*)$/);
     if(m){ o.words=(m[1]||'').trim(); continue; }
     if(line.trim()) bare.push(line.trim());
@@ -962,7 +1145,7 @@ async function turn(isRetry){
   try{
     const t = await auth.currentUser.getIdToken();
     const r = await fetch(FN_CHAT,{ method:'POST', signal:_sig, headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},
-      body:JSON.stringify({ mode:'chat', scene:sc.desc, userRole:(sc.ur||''), level:activeLv, lang:I18n.getLang(), history:history.map(h=>({role:h.role,text:h.role==='ai'?(h.jp||h.text):h.text})) }) });
+      body:JSON.stringify({ mode:'chat', scene:sc.desc, userRole:(sc.ur||''), level:curLv(sc), lang:I18n.getLang(), kind:sc.char?'char':undefined, persona:sc.char, mission:sc.mission, history:history.map(h=>({role:h.role,text:h.role==='ai'?(h.jp||h.text):h.text})) }) });
     if(!r.ok){
       let d={}; try{d=await r.json();}catch(e){}
       renderMsgs();
@@ -980,6 +1163,7 @@ async function turn(isRetry){
     history.push(ai);
     renderMsgs();
     renderHints(ai.hints);                    // 給「你可以這樣回」的建議
+    chGoals(ai.goals);                        // 角色聊天:任務進度
     // 沒提前播到就補播;提前播的跟最終顯示不同(模型偶爾多吐一行 JP,後蓋前)→ 以畫面為準重播正確的
     if(ai.jp && ai.jp!==spokenJp && _cp.auto) playTTS(ai.jp, scene.voice);   // 設定裡關掉「自動播放」就不自己播,泡泡下面的喇叭照樣能按
   }catch(e){
@@ -1075,6 +1259,7 @@ async function sendMine(){
   _transOrig=null; { const tn=document.getElementById('transNote'); if(tn) tn.textContent=''; }   // 翻譯提示跟著清掉
   _prevRawNative='';   // 訊息已送出:下一段辨識是全新開始,別再剝上一段前綴
   renderHints([]);   // 你已經回了 → 清掉上一輪建議
+  { const e=document.getElementById('chMis'); if(e) e.classList.add('fold'); }   // 開始講話後任務卡收成一行
   renderMsgs();
   turn();
 }
@@ -1113,7 +1298,7 @@ async function saveChatLog(rv){
     if(!msgs.length) return;
     const col=db.collection('users/'+u.uid+'/chat_logs');
     rv=rv||{};
-    const doc={ ts:Date.now(), sceneK:scene.k||'', sceneIc:scene.ic||'💬', sceneT:scene.t||'',
+    const doc={ ts:Date.now(), sceneK:scene.k||'', sceneIc:scene.ic||'💬', sceneT:scene.char?(scene.jp+'・'+scene.t):(scene.t||''),
       lv:activeLv, voice:scene.voice||'f', score:Number(rv.score)||null,
       // 總點評也保留:使用者要能回頭看「錯在哪、怎樣更好」(用戶回饋)
       good:rv.good||'', improve:rv.improve||'', tip:rv.tip||'', msgs };
@@ -1541,7 +1726,7 @@ paintChatUI(); applyChatPrefs();
 auth.onAuthStateChanged(u=>{
   try{var _b=document.getElementById("boot"); if(_b)_b.remove();}catch(e){}
   document.getElementById('app').style.display='block';
-  renderLvTabs(); renderScenes(); show('pick');
+  renderLvTabs(); renderScenes(); chRenderCards(); show('pick');
   if(I18n.getLang()==='zh-CN') cvtStaticUI(document.body);   // 初次渲染可能早於 OpenCC 載完 → 再掃一次(自帶重試)
 });
 </script>

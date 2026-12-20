@@ -5,6 +5,7 @@
 // 不需 API key、不需額外 SDK。TTS API 已在專案啟用。
 // ⚠️ 測試版:限 admin 呼叫 → 真實用戶打不到、不產生成本、不曝光。
 import * as functions from "firebase-functions/v2/https";
+import { defineSecret } from "firebase-functions/params";
 import * as admin from "firebase-admin";
 import { GoogleAuth } from "google-auth-library";
 import { getAiConfig, consumeQuota } from "./ai-quota";
@@ -21,8 +22,46 @@ const VOICES: Record<string, string> = {
   "f2": "ja-JP-Neural2-D",  // 女(另一種音色)
 };
 
+// 角色聊天(2026-12-20)三位角色的聲音:ElevenLabs 聲音庫(Mia 試聽後選的)。
+// [ElevenLabs voice id, 失敗/到上限/沒金鑰時退回的 Google 聲音]
+const ELEVENLABS_API_KEY = defineSecret("ELEVENLABS_API_KEY");
+const EL_CHAR: Record<string, [string, string]> = {
+  koharu: ["6KjeF79VZF00h2NU8wKp", "f"],
+  aoi: ["lhTvHflPVOqgSWyuWQry", "f2"],
+  ren: ["pUgmTF2V1ptIKsYb6qON", "m"],
+};
+const EL_DAILY_CAP = 3000;   // ElevenLabs 按字計費 → 全站每天最多幾句,超過就退回 Google(成本天花板)
+async function elQuota(chars: number): Promise<boolean> {
+  try {
+    const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    const ref = admin.firestore().doc("counters/tts_el_" + day);
+    return await admin.firestore().runTransaction(async (tx) => {
+      const d: any = (await tx.get(ref)).data() || {};
+      if ((d.n || 0) >= EL_DAILY_CAP) return false;
+      tx.set(ref, { n: (d.n || 0) + 1, chars: (d.chars || 0) + chars }, { merge: true });
+      return true;
+    });
+  } catch { return false; }   // 計數壞了就不用按字計費的那條路
+}
+async function elevenSpeak(voiceId: string, text: string): Promise<string | null> {
+  let key = "";
+  try { key = ELEVENLABS_API_KEY.value(); } catch { key = ""; }
+  if (!key) return null;
+  if (!(await elQuota(text.length))) return null;
+  try {
+    const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + voiceId + "?output_format=mp3_44100_64", {
+      method: "POST",
+      headers: { "xi-api-key": key, "content-type": "application/json" },
+      signal: (AbortSignal as any).timeout ? (AbortSignal as any).timeout(20000) : undefined,
+      body: JSON.stringify({ text, model_id: "eleven_v3", language_code: "ja" }),   // 試聽時用的同一組設定
+    });
+    if (!r.ok) { console.warn("[tts-el] " + r.status); return null; }
+    return Buffer.from(await r.arrayBuffer()).toString("base64");
+  } catch { return null; }
+}
+
 export const ttsSpeak = functions.onRequest(
-  { cors: true, region: "asia-east1" },
+  { cors: true, region: "asia-east1", secrets: [ELEVENLABS_API_KEY] },
   async (req, res) => {
     try {
       if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }   // 爬蟲 GET 戳門 → 405,不進錯誤日誌
@@ -40,7 +79,14 @@ export const ttsSpeak = functions.onRequest(
       const { text, voice, rate } = (req.body || {}) as { text?: string; voice?: string; rate?: number };
       if (!text || !text.trim()) { res.status(400).json({ error: "缺 text" }); return; }
 
-      const voiceName = VOICES[voice || "f"] || VOICES.f;
+      let vKey = voice || "f";
+      if (Object.prototype.hasOwnProperty.call(EL_CHAR, vKey)) {
+        const [elId, back] = EL_CHAR[vKey];
+        const b64 = await elevenSpeak(elId, text.slice(0, 400));
+        if (b64) { res.json({ audio: b64, engine: "elevenlabs" }); return; }
+        vKey = back;
+      }
+      const voiceName = VOICES[vKey] || VOICES.f;
       const speakingRate = Math.min(1.3, Math.max(0.7, Number(rate) || 1.0));
 
       const client = await googleAuth.getClient();
