@@ -1077,7 +1077,7 @@ function cleanHints(arr){
       // 只有「短且不含標點空白」的前綴才視為角色標記;句子內容裡剛好有»時(帶標點)整句原樣保留,不誤殺
       const isTag=tag.length<=8&&!/[「」。、,.!?！?？\s｜|]/.test(tag);
       if(isTag){
-        if(ur&&tag&&tag!==ur) continue;   // 模型自己標成別的角色 → 視角錯亂,丟棄
+        if(ur&&tag&&tag!==ur&&!(ur===CH_UR&&tag==='学習者')) continue;   // 模型自己標成別的角色 → 視角錯亂,丟棄
         h=body;
       }
     }
