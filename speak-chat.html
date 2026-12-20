@@ -1166,7 +1166,7 @@ function parseFromBubble(btn){
   Tutor.askSentence(jp, { source:'chat', scene: scene ? (enOr(scene.t||'', scene.tE||scene.t||'')) : '', direct:true });
 }
 // tutor.js 例句的 🔊 走 window.speak;這頁沒有預錄音,接雲端 TTS(同泡泡的播放鈕)
-if(!window.speak) window.speak=function(t){ try{ playTTS(t, scene&&scene.voice); }catch(e){} };
+if(!window.speak) window.speak=function(t){ try{ playTTS(t, scene&&(scene.hv||scene.voice)); }catch(e){} };
 firebase.auth().onAuthStateChanged(function(u){ if(u&&window.FavSents) FavSents.load(true); });
 let _hints=[];
 // 角色標記驗證:後端要求模型每個 HINT 開頭寫「<使用者角色>»」——寫標記這個動作本身逼模型想清楚說話者;

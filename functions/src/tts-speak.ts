@@ -30,24 +30,26 @@ const EL_CHAR: Record<string, [string, string]> = {
   aoi: ["lhTvHflPVOqgSWyuWQry", "f2"],
   ren: ["pUgmTF2V1ptIKsYb6qON", "m"],
 };
-const EL_DAILY_CAP = 3000;   // ElevenLabs 按字計費 → 全站每天最多幾句,超過就退回 Google(成本天花板)
-async function elQuota(chars: number): Promise<boolean> {
+// ElevenLabs 按字計費、點數是預付的 → 全站每天最多幾句,超過就退回 Google。
+// 2026-12-21 Mia:「先做每日上限」→ 預設 200 句(原本 3000 等於沒設);config/ai 的 elDaily 可以不部署直接調。
+const EL_DAILY_CAP = 200;
+async function elQuota(chars: number, cap: number): Promise<boolean> {
   try {
     const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
     const ref = admin.firestore().doc("counters/tts_el_" + day);
     return await admin.firestore().runTransaction(async (tx) => {
       const d: any = (await tx.get(ref)).data() || {};
-      if ((d.n || 0) >= EL_DAILY_CAP) return false;
+      if ((d.n || 0) >= cap) return false;
       tx.set(ref, { n: (d.n || 0) + 1, chars: (d.chars || 0) + chars }, { merge: true });
       return true;
     });
   } catch { return false; }   // 計數壞了就不用按字計費的那條路
 }
-async function elevenSpeak(voiceId: string, text: string): Promise<string | null> {
+async function elevenSpeak(voiceId: string, text: string, cap: number): Promise<string | null> {
   let key = "";
   try { key = ELEVENLABS_API_KEY.value(); } catch { key = ""; }
   if (!key) return null;
-  if (!(await elQuota(text.length))) return null;
+  if (!(await elQuota(text.length, cap))) return null;
   try {
     const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + voiceId + "?output_format=mp3_44100_64", {
       method: "POST",
@@ -82,7 +84,8 @@ export const ttsSpeak = functions.onRequest(
       let vKey = voice || "f";
       if (Object.prototype.hasOwnProperty.call(EL_CHAR, vKey)) {
         const [elId, back] = EL_CHAR[vKey];
-        const b64 = await elevenSpeak(elId, text.slice(0, 400));
+        const capRaw = Number((cfg as any).elDaily);
+        const b64 = await elevenSpeak(elId, text.slice(0, 400), Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : EL_DAILY_CAP);
         if (b64) { res.json({ audio: b64, engine: "elevenlabs" }); return; }
         vKey = back;
       }
