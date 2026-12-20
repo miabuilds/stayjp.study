@@ -874,6 +874,8 @@ function chRenderCards(){
     Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k], ids=chIds(k), done=chDoneMap()[k]||[];
       return '<button type="button" class="chp" style="--c:'+c.c+'" onclick="chOpen(\''+k+'\')" aria-label="'+esc(c.n)+'"><img class="chp-img" src="images/chars/'+k+'-bg.webp" alt="" loading="lazy" onerror="this.remove()"><span class="chp-tag">'+esc(chT(c.tag))+'</span><span class="chp-b"><span class="chp-n"><b>'+esc(c.n)+'</b><small>'+esc(c.yomi)+'</small></span><span class="chp-d">'+esc(chT(c.d))+'</span><span class="chp-pg">'+ids.map(id=>'<i class="'+(id.charAt(0)==='r'?'r':'')+(done.indexOf(id)>=0?' on':'')+'"></i>').join('')+'</span></span></button>'; }).join('')+
     '</div><div class="chfic">'+esc(chUI('fic'))+'</div></div>';
+  // 從首頁的角色卡進來(speak-chat.html?ch=koharu):直接打開那位的介紹頁,只做一次
+  if(!window._chDeep){ window._chDeep=1; try{ const k=new URLSearchParams(location.search).get('ch'); if(k&&CH_CHARS[k]) setTimeout(function(){ chOpen(k); },250); }catch(e){} }
 }
 // 一般情境的縮圖用不同表情,清單才不會三格都同一張臉
 const CH_TH={m1:'smile',m2:'wow',m3:'think'};

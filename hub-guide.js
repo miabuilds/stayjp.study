@@ -24,6 +24,17 @@ const HubGuide = (() => {
   function flowOn() { return on() && !!flow().on; }
 
   // ── 三步 ──
+  // 首頁精簡版(2026-12-20 預覽,還沒對外):網址帶 ?home=3 或 localStorage hg_v3=1 才會出現
+  function v3() { try { return /[?&]home=3\b/.test(location.search) || ls('hg_v3') === '1'; } catch (e) { return false; } }
+  // 首頁的角色聊天入口:[代號, 名字, 標籤, EN]。人設本體在 chat-chars.js,這裡只放卡片要顯示的字
+  const CH3 = [['koharu', '小春', '新手推薦', 'Beginner'], ['aoi', '葵', '日常聊天', 'Casual'], ['ren', '蓮', '職場敬語', 'Polite']];
+  const CH3_NEW_UNTIL = '2027-01-20';
+  function chHtml() {
+    const nw = Date.now() < new Date(CH3_NEW_UNTIL + 'T00:00:00+08:00').getTime();
+    return '<div class="hg-sec hg3-sec">' + L('跟角色聊日文', 'Chat with a character') + (nw ? '<em class="hg3-new">NEW</em>' : '') + '<small>' + L('選一個人，邊聊邊完成小目標', 'Pick someone and chat') + '</small></div>'
+      + '<div class="hg3-ch">' + CH3.map((c) => '<button type="button" onclick="HubGuide.chat(\'' + c[0] + '\')"><img src="images/chars/' + c[0] + '-bg.webp" alt="" loading="lazy"><span><b>' + c[1] + '</b><small>' + L(c[2], c[3]) + '</small></span></button>').join('') + '</div>';
+  }
+  function chat(k) { tk('guide_char', { k: k }); location.href = 'speak-chat.html?ch=' + encodeURIComponent(k); }
   function jdToday() {
     const rec = lsJson('jd_rec', {}), d = today(); let n = 0;
     for (const k in rec) if (rec[k] && rec[k].last === d) n++;
@@ -100,7 +111,7 @@ const HubGuide = (() => {
   // ── 今天 ──
   function weekHtml(done, GOAL) { try { return _hubWeekHtml(L, GOAL, done); } catch (e) { return ''; } }
   function todayHtml(ctx) {
-    const z = zero();
+    const z = zero(), N3 = v3();
     const st = z ? [] : steps();
     const n = st.filter((x) => x.done).length, all = !z && n === st.length;
     const cur = st.findIndex((x) => !x.done), now = st[cur] || st[0];
@@ -117,16 +128,17 @@ const HubGuide = (() => {
         + '<button type="button" class="hg-link" onclick="HubGuide.skipZero()">' + L('我已經會五十音了，直接開始每天三步', 'I already know kana — go to the daily three') + '</button>';
     } else {
       hero = '<div class="hg-hero hg-s' + (all ? 'd' : cur + 1) + '">'
-        + '<div class="hg-hero-tx"><small>' + (all ? L('今天的三步・全部完成', 'Today’s three · all done') : L('今天的三步・第 ' + (cur + 1) + ' 步', 'Today’s three · step ' + (cur + 1))) + '</small>'
+        + '<div class="hg-hero-tx"><small>' + (N3 && !all ? L('今天做這個', 'Do this today') : all ? L('今天的三步・全部完成', 'Today’s three · all done') : L('今天的三步・第 ' + (cur + 1) + ' 步', 'Today’s three · step ' + (cur + 1))) + '</small>'
         + '<b>' + (all ? L('今天完成了！', 'Done for today!') : escH(now.t)) + '</b>'
         + '<span>' + (all ? (ctx.streak > 0 ? L('連續 ' + ctx.streak + ' 天，明天見', ctx.streak + '-day streak — see you tomorrow') : L('明天再來三步', 'Same three tomorrow')) : escH(now.s)) + '</span></div>'
         + '<img class="hg-hero-img" src="images/mascot/' + (all ? 'tanuki-p06' : now.img) + '.png" alt="">'
-        + '<div class="hg-dots">' + st.map((x, i) => '<i class="' + (x.done ? 'ok' : i === cur ? 'cur' : '') + '"></i>').join('') + '</div>'
+        + (N3 ? '<ol class="hg3-steps">' + st.map((x, i) => (i === cur && !all) ? '' : '<li><button type="button" class="' + (x.done ? 'ok' : i === cur ? 'cur' : '') + '" onclick="HubGuide.go(\'' + x.k + '\')"><em>' + (x.done ? '✓' : (i + 1)) + '</em><b>' + escH(x.t) + '</b><small>' + (x.done ? L('完成', 'Done') : L(x.min + ' 分', x.min + ' min')) + '</small></button></li>').join('') + '</ol>'
+          : '<div class="hg-dots">' + st.map((x, i) => '<i class="' + (x.done ? 'ok' : i === cur ? 'cur' : '') + '"></i>').join('') + '</div>')
         + (all ? '<button type="button" class="hg-go" onclick="HubGuide.explore()"><i data-ic=sparkle></i> ' + L('還有時間？去探索加碼', 'Got time? Explore more') + '</button>'
           : '<button type="button" class="hg-go" onclick="HubGuide.next()"><i data-ic=play></i> ' + (n === 0 ? L('開始', 'Start') : L('繼續', 'Continue')) + '<small>' + L('剩約 ' + min + ' 分鐘', '~' + min + ' min left') + '</small></button>')
         + '</div>';
     }
-    const route = z ? '' : '<div class="hg-sec">' + L('今天的路線', 'Today’s route') + '</div>'
+    const route = (z || N3) ? '' : '<div class="hg-sec">' + L('今天的路線', 'Today’s route') + '</div>'
       + '<ol class="hg-route">' + st.map((x, i) =>
         '<li><button type="button" class="hg-rt hg-rt-' + x.k + (x.done ? ' ok' : '') + (i === cur ? ' cur' : '') + '" onclick="HubGuide.go(\'' + x.k + '\')">'
         + '<span class="hg-rt-ic"><i data-ic=' + x.ic + '></i>' + (x.done ? '<em>✓</em>' : '') + '</span>'
@@ -134,7 +146,7 @@ const HubGuide = (() => {
         + '<span class="hg-rt-min">' + (x.done ? L('完成', 'Done') : i === cur ? L('現在', 'Now') : L(x.min + ' 分', x.min + ' min')) + '</span>'
         + '</button></li>').join('') + '</ol>';
     const xt = (oc, ic, t, d) => '<button type="button" onclick="' + oc + '"><span class="hg-x-ic"><i data-ic=' + ic + '></i></span><span class="hg-x-tx"><b>' + t + '</b><small>' + d + '</small></span></button>';
-    const extra = z ? '' : '<div class="hg-sec">' + (all ? L('還有時間？挑一個加碼', 'Got time? Pick one') : L('三步做完再來加碼', 'Extras after the three steps')) + '</div>'
+    const extra = (z || N3) ? '' : '<div class="hg-sec">' + (all ? L('還有時間？挑一個加碼', 'Got time? Pick one') : L('三步做完再來加碼', 'Extras after the three steps')) + '</div>'
       + '<div class="hg-extra' + (all ? ' lit' : '') + '">'
       // 2026-12-18 Mia:「面板不應該是來讀一本繪本,應該是點進去讀文章,文章比較有用」→ 不分級別都導去文章(繪本還在「探索」和更多選單裡)
       + xt('Articles.open()', 'news', L('讀一篇文章', 'Read an article'), L('分級文章，點字就能查', 'Graded, tap any word'))
@@ -147,14 +159,15 @@ const HubGuide = (() => {
       + ((window.WhatsNew && WhatsNew.card) ? WhatsNew.card() : '')   // 新功能上線提示(whatsnew.js)
       + ((window.Starter5 && Starter5.hubHtml) ? Starter5.hubHtml() : '')
       + route
+      + ((N3 && !z) ? chHtml() : '')
       + ((!z && window.ExamPlan && ExamPlan.hubHtml) ? ExamPlan.hubHtml() : '')   // 考試計畫卡(exam-plan.js):倒數 + 今日任務;還在五十音階段的人先不放
       + '<div class="hg-week"><div class="hg-week-h"><b>' + L('本週', 'This week') + '</b><small>' + L('今天 ' + ctx.done + ' / ' + ctx.GOAL, 'Today ' + ctx.done + ' / ' + ctx.GOAL) + '</small></div>' + weekHtml(ctx.done, ctx.GOAL)
         + '<div class="hg-week-say"><img src="images/mascot/tanuki-cheer.png" alt=""><span>' + (ctx.done >= ctx.GOAL ? L('今天的目標達成了，火點起來了！', 'Goal reached today!') : ctx.done > 0 ? L('再 ' + (ctx.GOAL - ctx.done) + ' 個就達標，今天的火就點起來了', (ctx.GOAL - ctx.done) + ' more to hit today’s goal') : L('做完第一步，今天的火就會亮起來', 'Finish step one to light today’s flame')) + '</span></div></div>'
       + extra
       + (z ? '' : '<div class="hg-lv"><span><i data-ic=flag></i> ' + L('目前闖關：', 'Path: ') + '<b>' + ((st.find((x) => x.k === 'path') || {}).lv || 'n5').toUpperCase() + '</b></span><button type="button" onclick="Path.openMap()">' + L('看地圖・換級數', 'Map · change level') + '</button></div>')
-      + '<div class="hg-sec">' + L('大家常用', 'Most used') + '</div><div class="hg-pop">'
+      + (N3 ? '' : '<div class="hg-sec">' + L('大家常用', 'Most used') + '</div><div class="hg-pop">'
         + POP.map((x) => '<button type="button" onclick="HubGuide.pop(\'' + x[0] + '\')"><span><i data-ic=' + x[2] + '></i></span><b>' + L(x[3], x[4]) + '</b></button>').join('')
-      + '</div>'
+      + '</div>')
       + '<button type="button" class="hg-explore" onclick="HubGuide.explore()"><img src="images/mascot/tanuki-p12.png" alt=""><span><b>' + L('探索全部功能', 'Explore everything') + '</b><small>' + L('AI 跟讀、AI 聊聊、YouTube 跟讀、文章…都搬到這了', 'Vocab, grammar, AI chat, YouTube… all here') + '</small></span><em>›</em></button>'
       + '</div>';
   }
@@ -385,6 +398,25 @@ const HubGuide = (() => {
 .hg-lv { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding: 12px 15px; border-radius: 14px; background: var(--bg3); font-size: 13.5px; color: var(--tx2); }
 .hg-lv b { color: var(--tx); }
 .hg-lv button { flex: none; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--bd); background: var(--bg2); color: var(--tx); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.hg3-steps { grid-column: 1 / -1; position: relative; list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hg3-steps button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 0; border-radius: 13px; background: rgba(255,255,255,.15); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.hg3-steps button.cur { background: rgba(255,255,255,.3); }
+.hg3-steps button.ok { opacity: .72; }
+.hg3-steps em { flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.26); font-size: 12.5px; font-style: normal; font-weight: 900; }
+.hg3-steps button.cur em { background: #fff; color: rgb(var(--c)); }
+.hg3-steps b { flex: 1; min-width: 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hg3-steps button.ok b { text-decoration: line-through; }
+.hg3-steps small { flex: none; font-size: 12px; font-weight: 700; opacity: .9; }
+.hg3-sec { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hg3-sec small { flex-basis: 100%; font-size: 12.5px; font-weight: 500; }
+.hg3-new { font-size: 10px; font-style: normal; font-weight: 800; letter-spacing: .04em; color: #fff; background: var(--ac); border-radius: 99px; padding: 2px 8px; }
+.hg3-ch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hg3-ch button { position: relative; aspect-ratio: 3 / 4.1; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--bg3); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 3px 0 var(--bd); }
+.hg3-ch button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bd); }
+.hg3-ch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 14%; }
+.hg3-ch button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 48%, rgba(0,0,0,.78) 100%); }
+.hg3-ch span { position: absolute; z-index: 1; left: 10px; right: 8px; bottom: 9px; display: flex; flex-direction: column; gap: 2px; }
+.hg3-ch b { font-size: 17px; } .hg3-ch small { font-size: 11.5px; opacity: .92; }
 .hg-skel { height: 76px; margin-top: 12px; border-radius: 18px; background: var(--bg3); opacity: .7; animation: hgSk 1.1s ease-in-out infinite alternate; }
 .hg-skel-hero { height: 214px; border-radius: 24px; margin-top: 0; }
 @keyframes hgSk { from { opacity: .45; } to { opacity: .8; } }
@@ -416,7 +448,7 @@ const HubGuide = (() => {
     document.head.appendChild(s);
   }
 
-  return { on, render, steps, go, next, afterHtml, after, pop, explore, home, skipZero, off, intro, introClose, syncNav, flowOn, jdToday, JD_N };
+  return { on, render, steps, go, next, chat, afterHtml, after, pop, explore, home, skipZero, off, intro, introClose, syncNav, flowOn, jdToday, JD_N };
 })();
 if (typeof window !== 'undefined') window.HubGuide = HubGuide;
 // 開關要在首頁第一次畫之前就定好(所以放這裡,不放頁尾):
