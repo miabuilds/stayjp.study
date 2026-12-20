@@ -282,6 +282,41 @@
   .ring{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;font-size:22px;font-weight:800;color:#fff;flex-shrink:0}
   .rv-line{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
   .rv-line .lb{font-weight:700;color:var(--accent);margin-right:6px}
+  /* 點評頁(2026-12-20 改版):分數環+這場的數字+任務結果+這次學到的說法 */
+  .rv-top{display:flex;gap:16px;align-items:center}
+  .rv-ring{flex:none;position:relative;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--bg3) 0);display:grid;place-items:center}
+  .rv-ring::before{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--panel)}
+  .rv-ring b{position:relative;font-size:30px;font-weight:800;color:var(--rc);font-variant-numeric:tabular-nums}
+  .rv-ring.pop{animation:rvpop .6s cubic-bezier(.3,1.4,.6,1)}
+  @keyframes rvpop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+  @media(prefers-reduced-motion:reduce){.rv-ring.pop{animation:none}}
+  .rv-who{flex:1;min-width:0}
+  .rv-who .t{font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.3}
+  .rv-who .s{font-size:12.5px;color:var(--ink2);margin-top:3px}
+  .rv-face{flex:none;width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .rv-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .rv-stats div{background:var(--bg3);border-radius:14px;padding:12px 8px;text-align:center}
+  .rv-stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rv-stats span{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.35}
+  .rv-sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .rv-sec>h3{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--ink2);margin-bottom:10px}
+  .rv-sec>h3 i{color:var(--accent)}
+  .rv-sec>h3 .n{margin-left:auto;font-size:12.5px;color:var(--accent)}
+  .rv-sec .chgoals{margin-top:0}
+  .rv-fix{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  .rv-fix:last-child{border-bottom:0;padding-bottom:0}
+  .rv-fix .tx{flex:1;min-width:0}
+  .rv-fix .was{font-size:13px;color:var(--ink3);text-decoration:line-through;line-height:1.5}
+  .rv-fix .now{font-size:16px;font-weight:600;line-height:1.9;margin-top:1px}
+  .rv-fix .why{font-size:12.5px;color:var(--ink2);line-height:1.55;margin-top:2px}
+  .rv-card{display:flex;gap:11px;align-items:flex-start;border-radius:14px;padding:13px 14px;margin-top:10px;font-size:14px;line-height:1.6;background:var(--bg3)}
+  .rv-card .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:var(--accent)}
+  .rv-card small{display:block;font-size:11.5px;font-weight:800;color:var(--accent);margin-bottom:1px}
+  .rv-card.good .ic,.rv-card.good small{color:var(--ok)}
+  .rv-card.imp .ic,.rv-card.imp small{color:var(--warn)}
+  .rv-enc{margin-top:14px;text-align:center;font-weight:700;color:var(--ok);font-size:14.5px;line-height:1.6}
+  .rv-next{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .rv-next .btn{width:100%;padding:13px 16px;font-size:15px}
   .rv-actions{flex-direction:column;gap:10px;margin-top:16px}
   .rv-actions .btn{width:100%;padding:13px 16px;font-size:15px}
   .rv-actions .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -294,22 +329,56 @@
   .chsec-h{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:18px;font-weight:700}
   .chnew{font-family:-apple-system,sans-serif;font-size:10.5px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:2px 9px;letter-spacing:.04em}
   .chsec-s{font-size:13px;color:var(--ink2);margin:4px 0 12px;line-height:1.5}
-  .chlist{display:flex;flex-direction:column;gap:12px}
-  .chcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:var(--sh);transition:border-color .15s,transform .12s}
-  .chcard:active{transform:scale(.985)}
-  .chcard.open{border-color:var(--accent)}
-  .chav{position:relative;flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:28px;font-weight:700}
-  .chav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .chbody{flex:1;min-width:0;display:block}
-  .chname{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-  .chname b{font-family:var(--serif);font-size:19px}
-  .chname small{font-size:12px;color:var(--accent)}
-  .chd,.chone{display:block}
-  .chd{font-size:12.5px;color:var(--ink2);margin-top:1px}
-  .chone{font-size:13px;margin-top:5px;line-height:1.5}
-  .chtag{display:inline-block;margin-top:8px;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:3px 10px}
-  .chprog{display:inline-block;margin:8px 0 0 8px;font-size:11.5px;font-weight:600;color:var(--ink3)}
-  .chgo{flex:none;color:var(--ink3);display:flex}
+  /* 選角色:直式大圖卡,橫向滑 */
+  .chrow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chrow::-webkit-scrollbar{display:none}
+  .chp{position:relative;flex:1 0 clamp(150px,43%,212px);aspect-ratio:3/4.3;border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;scroll-snap-align:start;background:var(--c,#888);color:#fff;font:inherit;text-align:left;box-shadow:var(--sh);transition:transform .18s cubic-bezier(.32,.72,0,1)}
+  .chp:active{transform:scale(.97)}
+  @media(hover:hover){.chp:hover .chp-img{transform:scale(1.045)}}
+  .chp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 14%;transition:transform .5s cubic-bezier(.32,.72,0,1)}
+  .chp::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(0,0,0,.78) 100%)}
+  .chp-tag{position:absolute;z-index:1;left:10px;top:10px;font-size:11px;font-weight:700;color:#fff;background:rgba(20,16,14,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:3px 10px;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chp-b{position:absolute;z-index:1;left:12px;right:12px;bottom:12px;display:block}
+  .chp-n{display:flex;align-items:baseline;gap:7px}
+  .chp-n b{font-family:var(--serif);font-size:22px;line-height:1.15}
+  .chp-n small{font-size:12px;opacity:.92}
+  .chp-d{display:block;font-size:12px;opacity:.92;margin-top:3px;line-height:1.4}
+  .chp-pg{display:flex;gap:4px;margin-top:9px}
+  .chp-pg i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
+  .chp-pg i.on{background:#fff}
+  .chp-pg i.r{background:color-mix(in srgb,var(--rom) 55%,rgba(255,255,255,.3))}
+  .chp-pg i.r.on{background:#FFB3C7}
+  /* 角色介紹頁:整頁從下面滑上來 */
+  .chsheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);opacity:0;transition:opacity .3s ease}
+  .chsheet[hidden]{display:none}
+  .chsheet.in{opacity:1}
+  .chs-card{position:absolute;left:50%;top:0;bottom:0;width:100%;max-width:680px;transform:translate(-50%,100%);background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;transition:transform .42s cubic-bezier(.32,.72,0,1)}
+  .chsheet.in .chs-card{transform:translate(-50%,0)}
+  @media(prefers-reduced-motion:reduce){.chsheet,.chs-card{transition:none}}
+  .chs-hero{position:relative;height:min(52vh,430px);min-height:270px;background:var(--c,#888);overflow:hidden}
+  .chs-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 12%}
+  .chs-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 52%,var(--bg) 100%)}
+  .chs-x{position:absolute;z-index:2;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,16,14,.5);color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .chs-body{position:relative;z-index:1;margin-top:-64px;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 28px)}
+  .chs-n{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .chs-n b{font-family:var(--serif);font-size:32px;line-height:1.15}
+  .chs-n small{font-size:14px;color:var(--accent);font-weight:600}
+  .chs-d{font-size:13.5px;color:var(--ink2);margin-top:4px}
+  .chs-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chs-chips span{font-size:12px;font-weight:700;color:var(--accent);background:var(--soft);border-radius:999px;padding:4px 11px}
+  .chs-chips span.lv{color:var(--ink2);background:var(--bg3)}
+  .chs-one{font-size:14px;line-height:1.65;margin-top:12px}
+  .chs-hi{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;border-bottom-left-radius:6px;padding:13px 13px 13px 16px;box-shadow:var(--sh)}
+  .chs-hi .tx{flex:1;min-width:0}
+  .chs-hi .jp{font-size:15.5px;font-weight:600;line-height:1.6}
+  .chs-hi .tr{font-size:12.5px;color:var(--ink2);margin-top:4px;line-height:1.5}
+  .chs-play{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.4,.6,1)}
+  .chs-play:active{transform:scale(.9)}
+  .chs-play.on{animation:chpulse 1.1s ease-in-out infinite}
+  @keyframes chpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}50%{box-shadow:0 0 0 9px transparent}}
+  .chs-body .chscn{margin-top:18px}
+  /* 寬螢幕:介紹頁縮成置中的直式卡片,大圖才不會被切到只剩半張臉 */
+  @media(min-width:700px){.chs-card{max-width:440px;top:24px;bottom:24px;border-radius:24px}.chs-hero{height:min(56vh,470px)}}
   .chscn{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
   .chscn[hidden]{display:none}
   .chscn-h{font-size:12.5px;font-weight:700;color:var(--ink2);padding:13px 16px 9px}
@@ -472,7 +541,7 @@
 <script src="day-key.js"></script>
 <script src="daily-log.js"></script>
 <script src="icons.js"></script>
-<script src="chat-chars.js?v=1"></script>
+<script src="chat-chars.js?v=2"></script>
 <script src="ui-modal.js?v=2"></script>
 <script src="i18n.js"></script>
 <script src="translate-layer.js"></script>
@@ -797,35 +866,68 @@ function chLocked(k,id){ if(id.charAt(0)!=='r') return false; const n=+id.slice(
 // 角色說話的等級:小春固定簡單句、蓮至少 N4(職場說法需要句子長度);超出範圍就夾回去
 function chLv(k){ const c=(window.CH_CHARS||{})[k], i=LEVELS.indexOf(activeLv); if(!c||!c.lv||i<0) return activeLv; return LEVELS[Math.max(LEVELS.indexOf(c.lv[0]), Math.min(LEVELS.indexOf(c.lv[1]), i))]; }
 function curLv(sc){ sc=sc||scene; return (sc&&sc.char) ? chLv(sc.char) : activeLv; }
-function chAv(k){ const c=CH_CHARS[k]; return '<span class="chav" style="background:'+c.c+'">'+esc(c.n.charAt(0))+'<img src="images/chars/'+k+'.jpg" alt="" onerror="this.remove()"></span>'; }
+const CH_NEW_UNTIL='2027-01-20';   // 「NEW」標籤掛到這天為止,之後自動不顯示
+const chIsNew=()=>Date.now() < new Date(CH_NEW_UNTIL+'T00:00:00+08:00').getTime();
 function chRenderCards(){
   const el=document.getElementById('chSec'); if(!el||!window.CH_CHARS) return;
-  el.innerHTML='<div class="chsec"><div class="chsec-h">'+esc(chUI('title'))+'<span class="chnew">NEW</span></div><div class="chsec-s">'+esc(chUI('sub'))+'</div><div class="chlist">'+
-    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k];
-      return '<button type="button" class="chcard" id="chCard_'+k+'" aria-expanded="false" onclick="chToggle(\''+k+'\')">'+chAv(k)+'<span class="chbody"><span class="chname"><b>'+esc(c.n)+'</b><small>'+esc(c.yomi)+'</small></span><span class="chd">'+esc(chT(c.d))+'</span><span class="chone">'+esc(chT(c.one))+'</span><span class="chtag">'+esc(chT(c.tag))+'</span><span class="chprog">'+chDoneN(k)+' / '+chIds(k).length+'</span></span><span class="chgo"><i data-ic=arrowRight data-sz=18></i></span></button><div class="chscn" id="chScn_'+k+'" hidden></div>'; }).join('')+
+  el.innerHTML='<div class="chsec"><div class="chsec-h">'+esc(chUI('title'))+(chIsNew()?'<span class="chnew">NEW</span>':'')+'</div><div class="chsec-s">'+esc(chUI('sub'))+'</div><div class="chrow">'+
+    Object.keys(CH_CHARS).map(k=>{ const c=CH_CHARS[k], ids=chIds(k), done=chDoneMap()[k]||[];
+      return '<button type="button" class="chp" style="--c:'+c.c+'" onclick="chOpen(\''+k+'\')" aria-label="'+esc(c.n)+'"><img class="chp-img" src="images/chars/'+k+'-bg.webp" alt="" loading="lazy" onerror="this.remove()"><span class="chp-tag">'+esc(chT(c.tag))+'</span><span class="chp-b"><span class="chp-n"><b>'+esc(c.n)+'</b><small>'+esc(c.yomi)+'</small></span><span class="chp-d">'+esc(chT(c.d))+'</span><span class="chp-pg">'+ids.map(id=>'<i class="'+(id.charAt(0)==='r'?'r':'')+(done.indexOf(id)>=0?' on':'')+'"></i>').join('')+'</span></span></button>'; }).join('')+
     '</div><div class="chfic">'+esc(chUI('fic'))+'</div></div>';
+}
+// 一般情境的縮圖用不同表情,清單才不會三格都同一張臉
+const CH_TH={m1:'smile',m2:'wow',m3:'think'};
+function chScnHTML(k){
+  const ids=chIds(k), done=chDoneMap()[k]||[];
+  return '<div class="chscn"><div class="chscn-h">'+esc(chUI('pick'))+'</div>'+ids.map(function(id){
+    const m=chMisOf(k,id), rom=id.charAt(0)==='r', lock=chLocked(k,id);
+    return '<button type="button"'+(lock?' class="lk" disabled':' onclick="startChar(\''+k+'\',\''+id+'\')"')+'><img class="th" alt="" src="images/chars/'+k+'-'+(rom?id+'-th':(CH_TH[id]||'smile'))+'.jpg" onerror="this.style.visibility=\'hidden\'"><span class="st">'+esc(chT(m.t))+(lock?'<span class="lkn">'+esc(chUI('lock'))+'</span>':'')+'</span>'+(rom?'<span class="rm">'+esc(chUI('rom'))+'</span>':'')+(done.indexOf(id)>=0?'<span class="dn">✓</span>':'')+'<span class="go"><i data-ic='+(lock?'lock':'arrowRight')+' data-sz=16></i></span></button>';
+  }).join('')+(ids.some(id=>id.charAt(0)==='r')?'<div class="chscn-n">'+esc(chUI('romnote'))+'</div>':'')+'</div>';
+}
+// 角色介紹頁:大圖、一句招呼(可以試聽這位角色的聲音)、情境清單。整頁從下面滑上來
+let _chHi=null;
+function chOpen(k){
+  const c=(window.CH_CHARS||{})[k]; if(!c) return;
+  let el=document.getElementById('chSheet');
+  if(!el){ el=document.createElement('div'); el.id='chSheet'; el.className='chsheet'; el.hidden=true; el.setAttribute('data-nolang','');
+    el.addEventListener('click',function(e){ if(e.target===el) chClose(); }); document.body.appendChild(el); }
+  const lv=c.lv[0]===c.lv[1]?c.lv[0]:(c.lv[0]+'–'+c.lv[1]);
+  el.innerHTML='<div class="chs-card" role="dialog" aria-modal="true" aria-label="'+esc(c.n)+'" style="--c:'+c.c+'"><div class="chs-hero"><img src="images/chars/'+k+'-bg.webp" alt="" onerror="this.remove()"><button type="button" class="chs-x" onclick="chClose()" aria-label="'+esc(chUI('close'))+'"><i data-ic=x data-sz=22></i></button></div>'+
+    '<div class="chs-body"><div class="chs-n"><b>'+esc(c.n)+'</b><small>'+esc(c.yomi)+'</small></div><div class="chs-d">'+esc(chT(c.d))+'</div>'+
+    '<div class="chs-chips"><span>'+esc(chT(c.tag))+'</span><span class="lv">'+esc(chUI('lvl'))+' '+lv+'</span></div>'+
+    '<div class="chs-one">'+esc(chT(c.one))+'</div>'+
+    '<div class="chs-hi"><div class="tx"><div class="jp">'+esc(c.hi[0])+'</div><div class="tr">'+esc(enOr(c.hi[1],c.hi[2]))+'</div></div><button type="button" class="chs-play" id="chHiBtn" onclick="chHello(\''+k+'\')" aria-label="'+esc(chUI('hear'))+'" title="'+esc(chUI('hear'))+'"><i data-ic=volume data-sz=22></i></button></div>'+
+    chScnHTML(k)+'</div></div>';
   try{ if(window.hydrateIcons) hydrateIcons(el); }catch(e){}
+  el.hidden=false; document.documentElement.style.overflow='hidden';
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('in'); }); });
+  document.addEventListener('keydown',_chEsc);
 }
-// 點角色卡 → 卡片下面展開情境清單;再點一次收起來,一次只開一位
-function chToggle(k){
-  Object.keys(CH_CHARS).forEach(function(o){
-    const box=document.getElementById('chScn_'+o), card=document.getElementById('chCard_'+o); if(!box) return;
-    const on=(o===k)&&box.hidden;
-    box.hidden=!on; if(card){ card.classList.toggle('open',on); card.setAttribute('aria-expanded',on?'true':'false'); }
-    if(!on) return;
-    const ids=chIds(o), done=chDoneMap()[o]||[];
-    box.innerHTML='<div class="chscn-h">'+esc(chUI('pick'))+'</div>'+ids.map(function(id){
-      const m=chMisOf(o,id), rom=id.charAt(0)==='r', lock=chLocked(o,id);
-      return '<button type="button"'+(lock?' class="lk" disabled':' onclick="startChar(\''+o+'\',\''+id+'\')"')+'><img class="th" alt="" src="images/chars/'+o+(rom?'-'+id+'-th':'')+'.jpg" onerror="this.style.visibility=\'hidden\'"><span class="st">'+esc(chT(m.t))+(lock?'<span class="lkn">'+esc(chUI('lock'))+'</span>':'')+'</span>'+(rom?'<span class="rm">'+esc(chUI('rom'))+'</span>':'')+(done.indexOf(id)>=0?'<span class="dn">✓</span>':'')+'<span class="go"><i data-ic='+(lock?'lock':'arrowRight')+' data-sz=16></i></span></button>';
-    }).join('')+(ids.some(id=>id.charAt(0)==='r')?'<div class="chscn-n">'+esc(chUI('romnote'))+'</div>':'');
-    try{ if(window.hydrateIcons) hydrateIcons(box); }catch(e){}
-    setTimeout(function(){ try{ box.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} },60);
-  });
+function _chEsc(e){ if(e.key==='Escape') chClose(); }
+function chClose(now){
+  const el=document.getElementById('chSheet'); if(!el||el.hidden) return;
+  try{ if(_chHi){ _chHi.pause(); _chHi=null; } }catch(e){}
+  document.removeEventListener('keydown',_chEsc); document.documentElement.style.overflow='';
+  el.classList.remove('in');
+  if(now){ el.hidden=true; return; }
+  setTimeout(function(){ if(!el.classList.contains('in')) el.hidden=true; }, 440);
 }
+// 試聽:預先錄好的一句招呼(不打語音 API)
+function chHello(k){
+  const b=document.getElementById('chHiBtn');
+  try{ if(_chHi){ _chHi.pause(); const was=_chHi; _chHi=null; if(b) b.classList.remove('on'); if(was._k===k) return; } }catch(e){}
+  const a=new Audio('images/chars/'+k+'-hello.mp3'); a._k=k; _chHi=a;
+  const off=function(){ if(_chHi===a) _chHi=null; const x=document.getElementById('chHiBtn'); if(x) x.classList.remove('on'); };
+  a.onended=off; a.onerror=off; if(b) b.classList.add('on');
+  a.play().catch(off);
+}
+// 點評頁的「聊下一個情境」:這位角色下一個還沒鎖住的情境
+function chNextId(){ if(!scene||!scene.char) return ''; const ids=chIds(scene.char), i=ids.indexOf(scene.mission); for(let j=i+1;j<ids.length;j++){ if(!chLocked(scene.char,ids[j])) return ids[j]; } return ''; }
 function startChar(k,mid){
   const c=(window.CH_CHARS||{})[k]; if(!c) return;
   if(!mid||chIds(k).indexOf(mid)<0||chLocked(k,mid)) mid=chPickMission(k);
   const m=chMisOf(k,mid); if(!m) return;
+  chClose(true);
   startChat('ch_'+k, { k:'ch_'+k, char:k, mission:mid, goals:[], jp:c.n, t:m.t[0], tE:m.t[1], ur:CH_UR, voice:c.voice, hv:'f', desc:'char:'+k });
 }
 function chMisNow(){ return (scene&&scene.char) ? chMisOf(scene.char, scene.mission) : null; }
@@ -1272,7 +1374,7 @@ async function endChat(){
   hardStopRec();   // 進點評頁必停麥克風(原本錄音中按結束,mic 一直亮著繼續錄)
   const mine = history.filter(h=>h.role==='me').length;
   if(mine===0){ _reviewBusy=false; show('review'); document.getElementById('reviewCard').innerHTML='<div class="muted">'+enOr('還沒開始對話,先聊幾句再看點評','No conversation yet — chat a little first')+'</div>'; return; }
-  show('review');
+  show('review'); _rvPopped=false;
   const card=document.getElementById('reviewCard'); card.innerHTML='<div class="muted">'+enOr('整理你的表現中…','Reviewing your performance…')+'</div>';
   try{
     const t=await auth.currentUser.getIdToken();
@@ -1360,19 +1462,52 @@ function parseReview(text){
   }
   return o;
 }
+// 這場對話的數字與修正清單(從對話紀錄算,不另外問 AI)
+function rvFacts(){
+  const nz=t=>String(t||'').replace(/[\s、。,.!?！？「」『』…~〜ー]/g,'');
+  let said=0, ok=0; const fixes=[];
+  history.forEach(function(m,i){ if(m.role!=='me') return; said++;
+    const fb=history[i+1]; if(!fb||fb.role!=='ai') return;
+    if(fb.fix && nz(m.text).indexOf(nz(fb.fix))<0) fixes.push({was:m.text, now:fb.fix, why:fb.coach||''});
+    else if(fb.fixOk || fb.fix) ok++;
+  });
+  return { said, ok, fixes };
+}
+let _rvPopped=false;
 function renderReview(text, done){
-  const d=parseReview(text); const sc=Number(d.score)||0;
+  const d=parseReview(text); const has=d.score!=null; const sc=Math.max(0,Math.min(100,Number(d.score)||0));
   const col=sc>=85?'var(--ok)':sc>=60?'var(--warn)':'var(--bad)';
-  const head = d.score!=null
-    ? `<div class="rv-head"><div class="ring" style="background:${col}">${sc}</div><div style="font-weight:700">${enOr('這次對話的表現','How this chat went')}</div></div>`
-    : '<div class="muted">'+enOr('整理你的表現中…','Reviewing your performance…')+'</div>';
-  document.getElementById('reviewCard').innerHTML = head
-    + (d.good?`<div class="rv-line"><span class="lb">${enOr('做得好','Well done')}</span>${esc(cvt(d.good))}</div>`:'')
-    + (d.improve?`<div class="rv-line"><span class="lb">${enOr('可加強','To improve')}</span>${esc(cvt(d.improve))}</div>`:'')
-    + (d.tip?`<div class="rv-line"><span class="lb">${enOr('小建議','Tip')}</span>${esc(cvt(d.tip))}</div>`:'')
-    + (d.encourage?`<div class="rv-line" style="color:var(--ok);font-weight:600;border:0">${esc(cvt(d.encourage))}</div>`:'')
-    + (!done && d.score!=null?'<div class="muted" style="margin-top:6px">…</div>':'');
-  const act=document.getElementById('rvActions'); if(act) act.style.display = done ? 'flex' : 'none';
+  const card=document.getElementById('reviewCard');
+  if(!has){ _rvPopped=false; card.innerHTML='<div class="muted">'+enOr('整理你的表現中…','Reviewing your performance…')+'</div>'; return; }
+  const ch=scene&&scene.char, f=rvFacts(), got=(scene&&scene.goals)||[];
+  const face=ch?'<img class="rv-face" alt="" src="images/chars/'+ch+'-'+(sc>=85?'wow':sc>=60?'smile':'think')+'.jpg" onerror="this.remove()">':'';
+  const who=scene?(ch?(scene.jp+'・'+sceneTitle(scene)):((scene.jp?scene.jp+' ':'')+sceneTitle(scene))):'';
+  let h='<div class="rv-top"><div class="rv-ring'+(_rvPopped?'':' pop')+'" style="--p:'+sc+';--rc:'+col+'"><b>'+sc+'</b></div><div class="rv-who"><div class="t">'+enOr('這次對話的表現','How this chat went')+'</div><div class="s">'+esc(cvt(who))+(scene?' · '+esc(curLv()):'')+'</div></div>'+face+'</div>';
+  _rvPopped=true;
+  h+='<div class="rv-stats"><div><b>'+f.said+'</b><span>'+enOr('你說了幾句','Lines you said')+'</span></div><div><b>'+f.ok+'</b><span>'+enOr('說得自然','Natural')+'</span></div><div><b>'+f.fixes.length+'</b><span>'+enOr('可以更好','Could be better')+'</span></div></div>';
+  if(ch && chMisNow()){
+    h+='<div class="rv-sec" data-nolang><h3><i data-ic=target></i>'+esc(chUI('mis'))+'：'+esc(chT(chMisNow().t))+'<span class="n">'+(got.length>=3?esc(chUI('done')):esc(chUI('left').replace('{n}',3-got.length)))+'</span></h3>'+chGoalsHTML()+'</div>';
+  }
+  if(f.fixes.length){
+    h+='<div class="rv-sec"><h3><i data-ic=edit></i>'+enOr('這次可以記起來的說法','Phrases worth remembering')+'</h3>'+f.fixes.slice(0,4).map(function(x){
+      const jp=window.furiganaHTMLRich?furiganaHTMLRich(x.now):esc(x.now);
+      return '<div class="rv-fix"><div class="tx"><div class="was">'+esc(x.was)+'</div><div class="now"><span>'+jp+'</span></div>'+(x.why?'<div class="why">'+esc(cvt(x.why))+'</div>':'')+'</div><button type="button" class="spk" onclick="playTTS(this.dataset.t,scene&&(scene.hv||scene.voice))" data-t="'+esc(x.now)+'" aria-label="'+enOr('播放','Play')+'"><i data-ic=volume data-sz=21></i></button></div>'; }).join('')+'</div>';
+  }
+  const line=(cls,ic,lb,tx)=>tx?'<div class="rv-card '+cls+'"><span class="ic"><i data-ic='+ic+' data-sz=17></i></span><div><small>'+lb+'</small>'+esc(cvt(tx))+'</div></div>':'';
+  h+='<div class="rv-sec"><h3><i data-ic=clipboard></i>'+enOr('教練怎麼說','What the coach says')+'</h3>'
+    + line('good','check',enOr('做得好','Well done'),d.good)
+    + line('imp','flag',enOr('可加強','To improve'),d.improve)
+    + line('','bulb',enOr('小建議','Tip'),d.tip)
+    + (d.encourage?'<div class="rv-enc">'+esc(cvt(d.encourage))+'</div>':'')
+    + (!done?'<div class="muted" style="margin-top:8px">…</div>':'')+'</div>';
+  if(done && ch){
+    const nx=chNextId();
+    h+='<div class="rv-next" data-nolang>'+(nx?'<button type="button" class="btn pri" onclick="startChar(\''+ch+'\',\''+nx+'\')">'+esc(chUI('next'))+'：'+esc(chT(chMisOf(ch,nx).t))+'</button>':'')
+      +'<button type="button" class="btn" onclick="startChar(\''+ch+'\',\''+scene.mission+'\')">'+esc(chUI('again'))+'</button></div>';
+  }
+  card.innerHTML=h;
+  try{ if(window.hydrateIcons) hydrateIcons(card); }catch(e){}
+  const act=document.getElementById('rvActions'); if(act){ act.style.display = done ? 'flex' : 'none'; const b0=act.querySelector('.btn'); if(b0) b0.classList.toggle('pri', !(ch&&chNextId())); }   // 有「聊下一個情境」時,主按鈕只留那一顆
 }
 function resumeChat(){ show('chat'); renderMsgs(); }
 // 結束:停掉錄音/串流,回學習面板(App 內也是 app.html)
