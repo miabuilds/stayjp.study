@@ -24,8 +24,9 @@ const HubGuide = (() => {
   function flowOn() { return on() && !!flow().on; }
 
   // ── 三步 ──
-  // 首頁精簡版(2026-12-20 預覽,還沒對外):網址帶 ?home=3 或 localStorage hg_v3=1 才會出現
-  function v3() { try { return /[?&]home=3\b/.test(location.search) || ls('hg_v3') === '1'; } catch (e) { return false; } }
+  // 首頁精簡版(2026-12-20 Mia 看過截圖定案「首頁換成這版」):三步收進主卡、加角色聊天入口。
+  // 網址帶 ?home=2 可以看回舊版(出問題時對照用)
+  function v3() { try { return !/[?&]home=2\b/.test(location.search); } catch (e) { return true; } }
   // 首頁的角色聊天入口:[代號, 名字, 標籤, EN]。人設本體在 chat-chars.js,這裡只放卡片要顯示的字
   const CH3 = [['koharu', '小春', '新手推薦', 'Beginner'], ['aoi', '葵', '日常聊天', 'Casual'], ['ren', '蓮', '職場敬語', 'Polite']];
   const CH3_NEW_UNTIL = '2027-01-20';
