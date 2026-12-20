@@ -54,6 +54,52 @@
   .sc-resume .rt1{font-size:11.5px;color:var(--ink3);font-weight:700}
   .sc-resume .rt2{font-weight:800;color:var(--accent);font-size:15px}
   .sc-resume .go{margin-left:auto;font-weight:800;color:var(--accent);font-size:18px}
+
+  /* ── 選情境頁改版(2026-12-21 Mia:「這頁 UI/UX 可以更好看」)── */
+  #pick .pk-top{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+  #pick .pk-top h1{flex:1;min-width:0;margin:0;font-size:clamp(22px,5.6vw,27px)}
+  #app .pk-back{flex-shrink:0;width:44px;height:44px;min-height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);color:var(--ink2)}
+  .pk-back:active,.pk-ib:active{transform:scale(.94)}
+  .pk-acts{display:flex;gap:6px;flex-shrink:0}
+  #app .pk-ib{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit}
+  .pk-ib span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .pk-sub{color:var(--ink2);font-size:14px;line-height:1.55;margin:0 0 10px}
+  .pk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  .pk-chips span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink2);background:var(--bg3);border-radius:99px;padding:5px 11px}
+  .pk-chips i{color:var(--accent)}
+  #scTop{margin:18px 0 0}
+  #scTop .sc-resume{margin:0 0 12px}
+  .sc-resume .go{display:flex;font-size:inherit}
+  .qk{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qk-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;border-radius:18px;padding:14px 14px 15px;cursor:pointer;min-width:0;overflow:hidden;transition:transform .12s}
+  .qk-t:active{transform:scale(.97)}
+  .qk-t b{font-size:15.5px;font-weight:800;line-height:1.35;margin-top:8px}
+  .qk-t small{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .qk-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+  .qk-ic img{width:100%;height:100%;object-fit:cover;display:block}
+  .qk-a{border:0;color:#fff;background:linear-gradient(140deg,var(--hero1),var(--hero2));box-shadow:var(--sh)}
+  .qk-a::after{content:'';position:absolute;right:-30px;top:-30px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.1);pointer-events:none}
+  .qk-a .qk-ic{background:rgba(255,255,255,.2)}
+  .qk-a small{color:rgba(255,255,255,.9)}
+  .qk-b{border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--sh)}
+  .qk-b .qk-ic{background:var(--soft)}
+  .qk-b small{color:var(--ink2)}
+  .qk-lb{position:absolute;top:14px;right:12px;font-size:11px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:99px;padding:3px 9px}
+  .pk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 0}
+  .pk-h h2{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.3}
+  .pk-h .sc-prog{margin:0;flex-shrink:0}
+  .pk-h .sc-prog .bar{flex-basis:56px}
+  #pick .lvtabs{gap:2px;background:var(--bg3);border-radius:14px;padding:4px;margin:12px 0 14px}
+  #pick .lvtab{border:0;background:transparent;border-radius:11px;padding:7px 0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+  #pick .lvtab.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  #pick .scenes{gap:12px;margin-top:0}
+  #pick .scene{border:0;border-radius:18px}
+  #pick .scene .sc-body{padding:11px 13px 14px}
+  #pick .scene .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pick .scene .jpw{min-height:37px;display:flex;align-items:flex-end}
+  @media(min-width:700px){.chp{flex:1 1 0;min-width:0}.qk-t{padding:18px 20px 20px}.qk-t b{font-size:17px}.qk-t small{font-size:13px}}
+  #pick .sc-sec{font-size:13px;color:var(--ink2);margin:14px 0 -2px}
+  #pick .sc-sec:first-child{margin-top:2px}
   /* 自創情境 hero(KOL:「自創情景」是賣點,要放最顯眼)+ 每日推薦卡 */
   :root{--hero1:#C6553B;--hero2:#A9442D}
   @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--hero1:#B4502F;--hero2:#8A3720}}
@@ -452,16 +498,19 @@
 
   <!-- 選主題 -->
   <div id="pick">
-    <div style="margin-bottom:8px"><a href="#" class="backbtn" onclick="if(window.history.length>1){window.history.back()}else{location.href='app.html'};return false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>返回</a></div>
-    <h1>情境對話 <span class="muted" style="font-weight:400">Beta</span></h1>
-    <div class="sub">選一個情境和難度,AI 會扮演對方跟你一來一往練對話。可以用說的(語音辨識)或打字。免費體驗 1 場,Premium 每天 5 場。</div>
+    <div class="pk-top">
+      <a href="#" class="pk-back" aria-label="返回" onclick="if(window.history.length>1){window.history.back()}else{location.href='app.html'};return false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <h1>情境對話</h1>
+      <span class="pk-acts"><button type="button" class="pk-ib" onclick="openLogs()"><i data-ic=clock data-sz=19></i><span>對話紀錄</span></button><button type="button" class="pk-ib" onclick="FavSents.open()"><i data-ic=star data-sz=19></i><span>收藏句</span></button></span>
+    </div>
+    <div class="pk-sub">AI 扮演對方,跟你一來一往練對話</div>
+    <div class="pk-chips"><span><i data-ic=mic data-sz=14></i>用說的或打字</span><span><i data-ic=sparkle data-sz=14></i>免費 1 場・Premium 每天 5 場</span></div>
     <div id="chSec" data-nolang></div>
     <div id="scTop"></div>
+    <div class="pk-h"><h2>選一個情境</h2><div class="sc-prog" id="scProg"></div></div>
     <div class="lvtabs" id="lvtabs"></div>
-    <div class="sc-prog" id="scProg"></div>
     <div class="scenes" id="scenes"></div>
     <div class="muted" style="margin-top:14px"><i data-ic=bulb></i> AI 回覆與評分由模型自動生成,可能有誤,僅供練習參考。 這是「對話」練習;想練單句跟讀請到 <a href="speak.html" style="color:var(--accent)">跟讀練習</a>。</div>
-    <div style="margin-top:10px"><button class="btn sm" onclick="openLogs()"><i data-ic=clock></i> 對話紀錄</button> <button class="btn sm" onclick="FavSents.open()"><i data-ic=star></i> 收藏句</button></div>
   </div>
 
   <!-- 自創情境表單 -->
@@ -701,15 +750,6 @@ function renderScenes(){
     return `<div class="scene" onclick="startChat('${s.k}')">${done}<div class="sc-img"><img src="images/scenes/card/${sceneImgK(s.k)}.webp" alt="" loading="lazy" onerror="this.outerHTML='<span class=sc-emo><i data-ic=chat data-sz=36></i></span>'"></div><div class="sc-body"><div class="jpw">${s.yomi?`<ruby>${esc(s.jp)}<rt>${esc(s.yomi)}</rt></ruby>`:esc(s.jp)}</div><div class="t">${esc(sceneTitle(s))}</div><div class="d">${esc(s.dE?enOr(s.d,s.dE):s.d)}</div></div></div>`;
   };
   let h = '';
-  // 繼續上次:一鍵回到上次的場景+難度(降低「今天練什麼」的選擇門檻)
-  try {
-    const last = JSON.parse(localStorage.getItem('sc_last')||'null');
-    const ls = last && SCENES.find(x=>x.k===last.k && x.k!=='custom');
-    if (ls) h += `<div class="sc-resume" onclick="activeLv='${esc(last.lv||'N4')}';renderLvTabs&&renderLvTabs();startChat('${ls.k}')">
-      <img class="sc-thumb" src="images/scenes/card/${ls.img||ls.k}.webp" alt="">
-      <span><span class="rt1">${enOr('繼續上次','Continue')}</span><br><span class="rt2">${esc(ls.jp)}(${esc(sceneTitle(ls))}) · ${esc(last.lv||'N4')}</span></span>
-      <span class="go">→</span></div>`;
-  } catch(e) {}
   for (const g of SCENE_GROUPS) {
     h += `<div class="sc-sec">${enOr(g.t, g.tE)}</div>`;
     h += g.ks.map(k => SCENES.find(x=>x.k===k)).filter(Boolean).map(sceneCard).join('');
@@ -728,20 +768,29 @@ function renderScenes(){
 function renderTop(){
   const el=document.getElementById('scTop'); if(!el) return;
   const f=SCENES.find(x=>x.k==='daily5');
-  el.innerHTML =
-    `<div class="sc-hero">
-      <div class="hr-top"><span class="hr-ic"><i data-ic=sparkle></i></span>
-        <div><div class="hr-t">${enOr('自創情境','Create your own scene')}</div>
-        <div class="hr-d">${enOr('想練什麼情境自己設定,馬上開始專屬對話','Set up any situation you want to practice and start a chat made just for you')}</div></div></div>
-      <button class="hr-go" onclick="openCreate()"><i data-ic=edit></i> ${enOr('建立','Create')}</button>
-    </div>`
-    + (f ? `<div class="sc-feat" onclick="startChat('daily5')">
-      <span class="ft-ic"><img class="sc-thumb" src="images/scenes/card/${f.img}.webp" alt="" onerror="this.outerHTML='<i data-ic=sun></i>'"></span>
-      <span class="ft-body"><span class="ft-lb"><i data-ic=star></i> ${enOr('每日推薦','Daily pick')}</span>
-        <div class="ft-t">${esc(enOr(f.t,f.tE))}</div>
-        <div class="ft-d">${esc(enOr(f.d,f.dE))} · <span id="featLv">${esc(activeLv)}</span></div></span>
-      <span class="ft-go"><i data-ic=arrowRight></i></span>
-    </div>` : '');
+  let rs='';
+  // 繼續上次:一鍵回到上次的場景+難度(降低「今天練什麼」的選擇門檻)
+  try {
+    const last = JSON.parse(localStorage.getItem('sc_last')||'null');
+    const ls = last && SCENES.find(x=>x.k===last.k && x.k!=='custom');
+    if (ls) rs = `<div class="sc-resume" onclick="activeLv='${esc(last.lv||'N4')}';renderLvTabs&&renderLvTabs();startChat('${ls.k}')">
+      <img class="sc-thumb" src="images/scenes/card/${ls.img||ls.k}.webp" alt="">
+      <span><span class="rt1">${enOr('繼續上次','Continue')}</span><br><span class="rt2">${esc(ls.jp)}(${esc(sceneTitle(ls))}) · ${esc(last.lv||'N4')}</span></span>
+      <span class="go"><i data-ic=arrowRight></i></span></div>`;
+  } catch(e) {}
+  el.innerHTML = rs + `<div class="qk">
+      <button type="button" class="qk-t qk-a" onclick="openCreate()">
+        <span class="qk-ic"><i data-ic=sparkle data-sz=20></i></span>
+        <b>${enOr('自創情境','Create your own scene')}</b>
+        <small>${enOr('想練什麼情境自己設定,馬上開始專屬對話','Set up any situation you want to practice and start a chat made just for you')}</small>
+      </button>`
+    + (f ? `<button type="button" class="qk-t qk-b" onclick="startChat('daily5')">
+        <span class="qk-ic"><img src="images/scenes/card/${f.img}.webp" alt="" onerror="this.outerHTML='<i data-ic=sun></i>'"></span>
+        <span class="qk-lb">${enOr('每日推薦','Daily pick')} · <span id="featLv">${esc(activeLv)}</span></span>
+        <b>${esc(enOr(f.t,f.tE))}</b>
+        <small>${esc(enOr(f.d,f.dE))}</small>
+      </button>` : '') + `</div>`;
+  if(window.Icons&&Icons.scan) try{ Icons.scan(el); }catch(e){}
 }
 
 // ── 自創情境表單:情境/地點 + 我的角色 + 對方角色(選填)+ 想練的重點(選填)──
