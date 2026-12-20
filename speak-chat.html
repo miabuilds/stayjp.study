@@ -84,7 +84,7 @@
   .qk-b{border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--sh)}
   .qk-b .qk-ic{background:var(--soft)}
   .qk-b small{color:var(--ink2)}
-  .qk-lb{position:absolute;top:14px;right:12px;font-size:11px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:99px;padding:3px 9px}
+  .qk-lb{position:absolute;top:14px;right:12px;max-width:calc(100% - 72px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:800;color:var(--accent);background:var(--soft);border-radius:99px;padding:3px 9px}
   .pk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:28px 0 0}
   .pk-h h2{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.3}
   .pk-h .sc-prog{margin:0;flex-shrink:0}
@@ -504,7 +504,7 @@
       <span class="pk-acts"><button type="button" class="pk-ib" onclick="openLogs()"><i data-ic=clock data-sz=19></i><span>對話紀錄</span></button><button type="button" class="pk-ib" onclick="FavSents.open()"><i data-ic=star data-sz=19></i><span>收藏句</span></button></span>
     </div>
     <div class="pk-sub">AI 扮演對方,跟你一來一往練對話</div>
-    <div class="pk-chips"><span><i data-ic=mic data-sz=14></i>用說的或打字</span><span><i data-ic=sparkle data-sz=14></i>免費 1 場・Premium 每天 5 場</span></div>
+    <div class="pk-chips"><span><i data-ic=mic data-sz=14></i>用說的或打字</span><span><i data-ic=sparkle data-sz=14></i>免費體驗 1 場,Premium 每天 5 場</span></div>
     <div id="chSec" data-nolang></div>
     <div id="scTop"></div>
     <div class="pk-h"><h2>選一個情境</h2><div class="sc-prog" id="scProg"></div></div>
@@ -1895,9 +1895,12 @@ paintChatUI(); applyChatPrefs();
   const q=s=>document.querySelector(s);
   const set=(el,txt)=>{ if(el) el.textContent=txt; };
   set(q('#boot div:nth-child(2)'),'Loading…');
-  set(q('#pick a'),'‹ Back');
-  const h1=q('#pick h1'); if(h1) h1.innerHTML='Scenario Chat <span class="muted" style="font-weight:400">Beta</span>';
-  set(q('#pick .sub'),'Pick a scene and level — the AI plays the other person and chats with you turn by turn. Speak (speech recognition) or type. 1 free session; Premium gets 5 per day.');
+  { const bk=q('#pick .pk-back'); if(bk) bk.setAttribute('aria-label','Back'); }
+  set(q('#pick h1'),'Scenario Chat');
+  set(q('#pick .pk-sub'),'The AI plays the other person and chats with you turn by turn');
+  { const cs=document.querySelectorAll('#pick .pk-chips span'); const tx=['Speak or type','1 free session · Premium: 5 a day']; cs.forEach((c,i)=>{ if(c.lastChild&&c.lastChild.nodeType===3&&tx[i]) c.lastChild.nodeValue=tx[i]; }); }
+  set(q('#pick .pk-h h2'),'Pick a scene');
+  { const ib=document.querySelectorAll('#pick .pk-ib'); const tx=['Chat history','Saved sentences']; ib.forEach((x,i)=>{ const s=x.querySelector('span'); if(s&&tx[i]){ s.textContent=tx[i]; x.setAttribute('aria-label',tx[i]); } }); }
   const note=q('#pick > .muted'); if(note) note.innerHTML='<i data-ic=bulb></i> This is conversation practice — for single-sentence shadowing, go to <a href="speak.html" style="color:var(--accent)">Speaking practice</a>.';
   set(q('#topicBtn2'),'Change topic');
   set(q('#resumeBtn'),'Back to chat');
