@@ -1080,7 +1080,9 @@ function renderMsgs(streamingAi){
   // 不再對齊頁面底(inbar margin-top:auto 的空白會把唯一一則訊息推出視野=「有聲音沒字」)。
   // 使用者往上翻舊訊息(離底 >240px)時不打擾。
   const away = (document.body.scrollHeight - window.innerHeight - window.scrollY) > 240;
-  box.innerHTML = html; /* 串流時每個片段都整段重畫,已經出現過的泡泡不要再跑進場動畫(不然會一直閃) */ (function(){ var ks=box.children, n=window._chShown||0; for(var q=0;q<ks.length&&q<n;q++) ks[q].classList.add('nochin'); window._chShown=ks.length; })();
+  /* 舊泡泡被 chFade 調淡過:重畫前記下透明度,重畫後直接接上,不然每個串流片段都會「全亮→淡」跑一次 .25s 漸變=舊泡泡一直閃 */
+  const _op=[].map.call(box.children,function(el){ return [el.style.opacity, el.style.pointerEvents]; });
+  box.innerHTML = html; /* 串流時每個片段都整段重畫,已經出現過的泡泡不要再跑進場動畫(不然會一直閃) */ (function(){ var ks=box.children, n=window._chShown||0; for(var q=0;q<ks.length&&q<n;q++){ ks[q].classList.add('nochin'); if(_op[q]){ ks[q].style.opacity=_op[q][0]; ks[q].style.pointerEvents=_op[q][1]; } } window._chShown=ks.length; })();
   chFade();
   if (!away) {
     const msgs = box.querySelectorAll('.msg');
