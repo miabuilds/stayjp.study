@@ -346,7 +346,8 @@ html.stayjp-native .dl-row { display: none; }
 @keyframes upIn { from { opacity: 0; transform: translate3d(0,14px,0); } to { opacity: 1; transform: none; } }
 @keyframes sideIn { from { opacity: 0; transform: translate3d(34px,0,0) scale(.97); } to { opacity: 1; transform: none; } }
 .hi { animation: upIn .7s var(--e-cont) both; animation-delay: calc(var(--i, 0) * 70ms); }
-.phone { animation: sideIn .9s var(--e-surf) both; animation-delay: calc(260ms + var(--i, 0) * 90ms); }
+/* 動畫掛在卡片裡面那層:卡片本身是橫向列的對齊點,它一位移,列就會跟著重新對齊,手機上看起來會抖 */
+.phone > * { animation: sideIn .9s var(--e-surf) both; animation-delay: calc(260ms + var(--i, 0) * 90ms); }
 
 /* 往下捲才出現的區塊:有 JS 才先藏,捲到再浮上來 */
 html.js-rv .rv { opacity: 0; transform: translate3d(0,16px,0); }
