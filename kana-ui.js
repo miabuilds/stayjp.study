@@ -22,7 +22,7 @@ window.Kana = (function () {
     if (document.getElementById('kanaCss')) return;
     var st = document.createElement('style'); st.id = 'kanaCss';
     st.textContent = [
-      '#kanaMask{position:fixed;inset:0;z-index:9000;background:var(--bg,#faf9f6);overflow-y:auto;-webkit-overflow-scrolling:touch}',
+      '#kanaMask{position:fixed;inset:0;z-index:9000;background:var(--bg,#faf9f6);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
       '.kana-wrap{max-width:560px;margin:0 auto;padding:14px 16px 90px}',
       'body:has(#kanaMask) #tutorFab,body:has(#kanaMask) #tutorHint{display:none!important}',   // 全螢幕的五十音表:右下 AI 小狸會蓋住「ほ」那一欄
       '.kana-top{position:sticky;top:0;background:var(--bg,#faf9f6);display:flex;align-items:center;gap:10px;padding:8px 0 10px;border-bottom:1px solid var(--bd,#e8e5e0);z-index:2}',
@@ -232,7 +232,12 @@ window.Kana = (function () {
     function move(e) { if (!drawing) return; e.preventDefault(); var p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
     function up() { drawing = false; }
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    window.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    // LINE/IG/FB 等 App 內建瀏覽器:只有 touch-action:none 擋不住它們「往下拉關掉視窗」的手勢,
+    // 畫布上的 touch 事件要非 passive 直接 preventDefault,手勢才不會傳到外層視窗(民眾回報 12/22)
+    function stopTouch(e) { if (e.cancelable) e.preventDefault(); }
+    cv.addEventListener('touchstart', stopTouch, { passive: false });
+    cv.addEventListener('touchmove', stopTouch, { passive: false });
     cv._clear = function () { ctx.clearRect(0, 0, cv.width, cv.height); };
     // 清除鈕(加到 stage 下方 btns 若尚無)
     var stage = document.getElementById('kdStage');
