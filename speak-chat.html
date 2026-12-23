@@ -1128,9 +1128,50 @@ function kanaOpts(words){
   try{ if(words && window.KanaLookup) extra=KanaLookup.parseAiWords(words).map(e=>({ w:e.w, r:e.r, m:cvt(e.m||'') })); }catch(e){}
   return { kana:true, kanaExtra:extra };
 }
+// 台詞的標音以 AI 給的 KANA(整句讀音)為準(2026-12-23 Mia 回報:小春「何名様ですか」上面只標「な」,聲音念的是なんめいさま → 看起來像念錯)。
+// 字典是 N5/N4 單字拼的:沒收的詞留白或只標到一半、同字不同讀(何=なに/なん)也會錯。做法:JP 的假名當錨點去對 KANA,
+// 切出每段漢字的讀音;跟字典標的不一樣的那幾段才寫進逐句更正表(FURI_FIX),字典標對的照舊(保留點字查意思)。對不上就完全不動。
+function _k2h(x){ return String(x||'').replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0x60); }); }
+function _exHash(t){ let h=5381; for(let q=0;q<t.length;q++){ const cp=t.codePointAt(q); if(cp>0xffff) q++; h=((Math.imul(h,33)^cp)>>>0); } return ('0000000'+h.toString(16)).slice(-8); }
+function kanaFix(jp, kana, opts){
+  try{
+    if(!jp || !kana || !window.furiganaHTMLRich || /[<>&]/.test(jp)) return;
+    const key=_exHash(jp);
+    if(window.FURI_FIX && window.FURI_FIX[key] && !window.FURI_FIX[key]._ai) return;   // 站上本來就有人工更正的句子不碰
+    if(window.FURI_FIX) delete window.FURI_FIX[key];
+    const toks=jp.match(/[ぁ-ゖァ-ヶー]+|[一-鿿々〆0-9０-９A-Za-zＡ-Ｚａ-ｚ]+|[^ぁ-ゖァ-ヶー一-鿿々〆0-9０-９A-Za-zＡ-Ｚａ-ｚ]+/g)||[];
+    let re='^'; const runs=[]; let pos=0;
+    for(const t of toks){
+      if(/^[ぁ-ゖァ-ヶー]/.test(t)) re+=_k2h(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      else if(/^[一-鿿々〆0-9０-９A-Za-zＡ-Ｚａ-ｚ]/.test(t)){ const hasK=/[一-鿿々〆]/.test(t); re+=hasK?'(.+?)':'(.*?)'; runs.push({t:t, s:pos, pure:/^[一-鿿々〆]+$/.test(t)}); }
+      pos+=t.length;
+    }
+    if(!runs.some(function(r){ return r.pure; })) return;
+    const m=_k2h(kana).replace(/[^ぁ-ゖー]/g,'').match(new RegExp(re+'$'));
+    if(!m) return;   // 對不上(串流到一半、模型的假名行寫法不同)→ 照字典
+    // 字典目前怎麼標:逐字記下「這個位置的讀音」
+    const html=window.furiganaHTMLRich(jp, opts);
+    const rd=[]; let b='';
+    html.replace(/<ruby>([^<]*)<rt>([^<]*)<\/rt><\/ruby>|<[^>]+>|([^<]+)/g, function(_, base, r, txt){
+      if(base!=null){ rd.push({s:b.length, e:b.length+base.length, r:_k2h(r)}); b+=base; } else if(txt!=null) b+=txt; return ''; });
+    if(b!==jp) return;
+    const fix=[]; let amb=false;
+    runs.forEach(function(run, i){
+      if(!run.pure) return;
+      const want=m[i+1]; if(!want || want.length>run.t.length*6) return;
+      let got='', p=run.s; const e=run.s+run.t.length; let bad=false;
+      while(p<e){ const x=rd.find(function(y){ return y.s<=p && p<y.e; }); if(!x){ bad=true; break; } if(x.s<run.s || x.e>e){ bad=true; break; } got+=x.r; p=x.e; }
+      if(bad || got!==want){ fix.push([run.t, want]); if(jp.indexOf(run.t)!==run.s) amb=true; }
+    });
+    // 要更正的那段字在句子前面別的詞裡也出現過(今日…日)→ 更正表是照位置比對字面,會套錯地方;這種句子整句都照 KANA 標
+    if(amb){ fix.length=0; runs.forEach(function(run, i){ if(run.pure && m[i+1]) fix.push([run.t, m[i+1]]); }); }
+    if(fix.length){ fix._ai=1; (window.FURI_FIX=window.FURI_FIX||{})[key]=fix; }
+  }catch(e){}
+}
 function aiBubble(m){
   const jp = m.jp || m.text || '';
   addWordEntries(m.words);
+  if(jp && !m._jpFromKana) kanaFix(jp, m.kana || m.k, kanaOpts(m.words));
   return `<div class="msg ai">${chFace(m.mood)}<div class="bubble ai">
     <div class="bjp"><span>${(jp&&window.furiganaHTMLRich)?window.furiganaHTMLRich(jp, kanaOpts(m.words)):(esc(jp)||'…')}</span></div>
 
