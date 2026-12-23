@@ -232,4 +232,35 @@ for (let t = T(2026, 12, 4, 0); t <= T(2026, 12, 16, 0); t += 600e3) {
   n += 18;
 }
 
+// ── Stay 家族價(2026-12-23):年費 1,590 / 買斷 3,990,跟其他優惠取最低、不疊加;月費沒有 ──
+{
+  for (const p of ['yearly', 'lifetime']) assert.strictEqual(F.FAMILY[p], B.FAMILY_PRICES[p], `${p} 家族價不一致`);
+  assert.strictEqual(B.FAMILY_PRICES.yearly, 1590); assert.strictEqual(B.FAMILY_PRICES.lifetime, 3990);
+  const OUT = T(2026, 12, 23, 12), IN = T(2026, 12, 10, 12);   // 檔期外 / 檔期內(12/7～12/13)
+  const fam = (name, plan, now, hasRef, isCamp, wb, family, want, wantFam) => {
+    const b = B.resolveWebPrice(plan, now, hasRef, isCamp, wb, family), f = F.price(plan, hasRef, isCamp, now, wb, family);
+    assert.strictEqual(b.twd, want, `[後端] ${name}: got ${b.twd}, want ${want}`);
+    assert.strictEqual(f.twd, want, `[前端] ${name}: got ${f.twd}, want ${want}`);
+    assert.strictEqual(b.family, wantFam, `[後端] ${name} family 旗標`); assert.strictEqual(f.family, wantFam, `[前端] ${name} family 旗標`);
+    n++;
+  };
+  fam('家族 年費', 'yearly', OUT, false, false, false, true, 1590, true);
+  fam('家族 買斷', 'lifetime', OUT, false, false, false, true, 3990, true);
+  fam('家族 月費不變', 'monthly', OUT, false, false, false, true, B.PLANS.monthly.price_twd, false);
+  fam('家族＋推薦碼 年費(不疊加,取低)', 'yearly', OUT, true, false, false, true, 1590, true);
+  fam('家族＋推薦碼 買斷', 'lifetime', OUT, true, false, false, true, 3990, true);
+  fam('不是家族 年費', 'yearly', OUT, false, false, false, false, 1990, false);
+  fam('不是家族＋碼 買斷', 'lifetime', OUT, true, false, false, false, 4490, false);
+  fam('檔期內 家族 年費(檔期價 1,490 比較低)', 'yearly', IN, false, false, false, true, 1490, false);
+  fam('檔期內 家族 買斷(家族 3,990 比 4,190 低)', 'lifetime', IN, false, false, false, true, 3990, true);
+  fam('檔期內 家族＋碼 買斷(4,190−400=3,790 比較低)', 'lifetime', IN, true, false, false, true, 3790, false);
+  fam('取消後限時價＋家族 年費', 'yearly', OUT, false, true, true, true, 1490, false);
+  fam('取消後限時價＋家族 買斷', 'lifetime', OUT, false, true, true, true, 3990, true);
+  // 全掃:每種組合前後端同價
+  for (const plan of SOLO_PLANS) for (const now of [OUT, IN]) for (const r of [false, true]) for (const c of [false, true]) for (const w of [false, true]) for (const fa of [false, true]) {
+    const b = B.resolveWebPrice(plan, now, r, c, w, fa), f = F.price(plan, r, c, now, w, fa);
+    assert.strictEqual(f.twd, b.twd, `家族掃描 ${plan} ${now} ${r} ${c} ${w} ${fa}`); assert.strictEqual(!!f.family, !!b.family); n++;
+  }
+}
+
 console.log(`✓ test-sale-price: ${n} 個情境 + ${sweep} 個掃描點全部通過`);

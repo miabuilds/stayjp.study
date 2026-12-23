@@ -803,9 +803,18 @@ function _wbDate(ms) {
   try { return d.toLocaleString(lg, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); }
   catch (e) { return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
 }
+// Stay 家族價(2026-12-23):買過別的 Stay App 的帳號,年費/買斷 8 折;資格由後端判定(newbieOffer API 的 family),跟其他優惠取最低。
+// 只在官網:App 內買走商店內購(原價),而且 App 裡不能放官網價格(Apple 3.1.1)→ App 內一律當沒有。
+function _familyOn() {
+  try {
+    if ((window.STAYJP_NATIVE && STAYJP_NATIVE.isNativeApp) || document.documentElement.classList.contains('ios-app')) return false;
+    const u = _auth.currentUser;
+    return !!(u && window.NewbieOffer && NewbieOffer.family && NewbieOffer.uid === u.uid);
+  } catch (e) { return false; }
+}
 function _price(plan) {
   const nb = !window.__refActive && _newbieOn() && !_winbackOn();   // 新人價不跟取消後限時價疊加(= createPayment)
-  if (window.Campaign && Campaign.price) return Campaign.price(plan, window.__refActive || nb, window.__refActive ? window.__refCampaign : true, undefined, _winbackOn());
+  if (window.Campaign && Campaign.price) return Campaign.price(plan, window.__refActive || nb, window.__refActive ? window.__refCampaign : true, undefined, _winbackOn(), _familyOn());
   const list = (PLAN_TERMS[plan] || {}).twd || 0, off = (window.__refActive || nb) ? (CODE_DISCOUNT[plan] || 0) : 0;
   return { twd: list - off, list, onSale: false, refOff: off, saleTwd: list };
 }
@@ -814,7 +823,7 @@ function resolvedTerms(plan) {
   if (!PLAN_TERMS[plan]) return t;
   const p = _price(plan);
   if (p.twd !== t.twd) {
-    const why = p.winback ? (window.__refActive ? _W('priceRef') : _W('price')) : p.onSale
+    const why = p.family ? _T('Stay 家族價 8 折', 'Stay family price, 20% off', 'Stay 家族价 8 折') : p.winback ? (window.__refActive ? _W('priceRef') : _W('price')) : p.onSale
       ? (p.refOff ? _T('發奮圖強價＋推薦碼', 'Post-JLPT sale + referral code', '发奋图强价＋推荐码') : _T('發奮圖強價', 'Post-JLPT sale', '发奋图强价'))
       : (window.__refActive ? '已套用推薦碼' : '新人限定 9 折');
     t.twd = p.twd;
@@ -855,7 +864,7 @@ function renderNewbieHero(onSale) {
   try {
     const native = !!(window.STAYJP_NATIVE && STAYJP_NATIVE.isNativeApp) || document.documentElement.classList.contains('ios-app');
     const launched = window.Campaign && Campaign.NEWBIE && Campaign.now() >= Campaign.NEWBIE.launch;
-    if (!native && launched && !onSale && !window.__refActive) {
+    if (!native && launched && !onSale && !window.__refActive && !_familyOn()) {   // 家族價比新人 9 折低,不同時講兩種
       if (_newbieOn()) {
         const y = _price('yearly'), l = _price('lifetime');
         html = '<div class="sh-top"><span class="sh-tag">' + _T('新人限定 9 折', 'New member 10% off', '新人限定 9 折') + '</span><span>'
@@ -929,8 +938,28 @@ function renderWinback(y, l) {
   _saleSet('lifetimeCycle', _W('once') + ' · ' + (ref ? _W('refOn') : _W('refOff')));
   _saleSet('refHead', '<i data-ic=ticket></i> ' + _W('refHead'));
 }
+// 家族價說明條:套到家族價時出現在方案卡上面(沒套到就拿掉)
+function renderFamNote(y, l) {
+  let el = document.getElementById('famNote');
+  if (!(y.family || l.family)) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'famNote';
+    el.style.cssText = 'margin:14px 0 16px;padding:12px 14px;border:1.5px solid var(--ac);border-radius:14px;background:var(--bg2);font-size:14px;line-height:1.6;color:var(--tx)';
+    const anchor = document.getElementById('plans') || document.querySelector('.plans') || document.querySelector('[data-plan]');
+    const host = anchor && (anchor.id === 'plans' || anchor.classList.contains('plans') ? anchor : anchor.parentNode);
+    if (!host || !host.parentNode) return;
+    host.parentNode.insertBefore(el, host);
+  }
+  const parts = [];
+  if (y.family) parts.push(_T('年費', 'Annual', '年费') + ' NT$' + _fmt(y.twd));
+  if (l.family) parts.push(_T('買斷', 'Lifetime', '买断') + ' NT$' + _fmt(l.twd));
+  el.innerHTML = '<b>' + _T('Stay 家族價已套用', 'Stay family price applied', 'Stay 家族价已套用') + '</b><br>'
+    + _T('你買過其他 Stay App，這個帳號在 StayJP 是 8 折：', 'You own another Stay app, so this account gets 20% off StayJP: ', '你买过其他 Stay App，这个账号在 StayJP 是 8 折：')
+    + parts.join(_T('、', ', ', '、')) + _T('。不用輸碼，結帳金額就是這個價錢。', '. No code needed — this is the price at checkout.', '。不用输码，结账金额就是这个价钱。');
+}
 function renderRefPricing() {
   const y = _price('yearly'), l = _price('lifetime');
+  renderFamNote(y, l);
   renderNewbieHero(y.onSale);
   const was = (n) => '<span class="sale-was">NT$' + _fmt(n) + '</span>';
   const yEl = document.getElementById('yearlyPrice');
@@ -946,6 +975,12 @@ function renderRefPricing() {
     if (yNote) { yNote.hidden = true; yNote.innerHTML = ''; }
     if (lNote) { lNote.hidden = true; lNote.innerHTML = ''; }
     ['yearlySaveBadge', 'yearlyTag', 'yearlyCycle', 'yearlyRefLi', 'lifetimeCycle', 'refHead'].forEach(_saleRestore);
+    if (y.family) {   // 家族價:年費卡上的「省幾 %、平均每月、推薦碼那行」跟著實際價錢改
+      _saleSet('yearlySaveBadge', _T('省 ', 'Save ', '省 ') + Math.round((1 - y.twd / (390 * 12)) * 100) + '%');
+      _saleSet('yearlyTag', _T('Stay 家族價 8 折', 'Stay family price · 20% off', 'Stay 家族价 8 折'));
+      _saleSet('yearlyCycle', _T('平均 NT$' + Math.round(y.twd / 12) + ' / 月 · 自動續扣', 'About NT$' + Math.round(y.twd / 12) + ' / month · auto-renews', '平均 NT$' + Math.round(y.twd / 12) + ' / 月 · 自动续扣'));
+      _saleSet('yearlyRefLi', _T('Stay 家族價：之後每年續訂都是 NT$' + _fmt(y.twd), 'Stay family price: every renewal stays at NT$' + _fmt(y.twd), 'Stay 家族价：之后每年续订都是 NT$' + _fmt(y.twd)));
+    }
     return;
   }
   if (y.winback) { renderWinback(y, l); return; }   // 個人限時價(不在檔期內):另一套字樣與倒數
@@ -1262,7 +1297,7 @@ async function startSubscribe(btn) {
       // 價格不符(推薦碼失效/舊快取):重整讓頁面重新解析現行價,避免卡死
       // 個人限時價(winback)前後端認知不同也會走到這:後端把它當下認定的截止時間一起回來 → 先照它存進快取,
       // 重新整理後畫面就跟後端一致(不然 API 剛好失敗/快取過期時會「409 → 重整 → 還是 409」)。
-      if (res.status === 409 && data.error === 'price_mismatch') { try { if (window.NewbieOffer && NewbieOffer.syncWinback) NewbieOffer.syncWinback(Number(data.winback) || 0); } catch (e) {} AppUI.alert(data.reason || '價格已更新,請重新確認。'); setTimeout(() => location.reload(), 1500); unlock(); return false; }
+      if (res.status === 409 && data.error === 'price_mismatch') { try { if (window.NewbieOffer && NewbieOffer.syncWinback) NewbieOffer.syncWinback(Number(data.winback) || 0); if (window.NewbieOffer && NewbieOffer.syncFamily && typeof data.family === 'boolean') NewbieOffer.syncFamily(data.family); } catch (e) {} AppUI.alert(data.reason || '價格已更新,請重新確認。'); setTimeout(() => location.reload(), 1500); unlock(); return false; }
       AppUI.alert(data.reason || data.error || '建立訂單失敗');
       btn.textContent = '訂閱';
       unlock();

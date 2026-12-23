@@ -116,7 +116,15 @@
    *                    → 視同在檔期內(年費/買斷走 SALE.prices,有碼再折 SALE.refDiscount);= 後端 resolveWebPrice 第 5 個參數
    * @returns { twd, list, onSale, refOff, saleTwd, winback }  winback=true:這個價錢是靠個人限時價拿到的(真的檔期中為 false)
    */
-  function price(plan, hasRef, isCampaign, at, winback) {
+  // Stay 家族價(2026-12-23):買過別的 Stay App → 年費/買斷原價 8 折;跟其他優惠取最低、不疊加。= 後端 constants.ts 的 FAMILY_PRICES
+  var FAMILY = { yearly: 1590, lifetime: 3990 };
+  /** @param family  家族價資格(newbie-offer.js 的 NewbieOffer.family);= 後端 resolveWebPrice 第 6 個參數。回傳多 family=true 表示這個價是家族價 */
+  function price(plan, hasRef, isCampaign, at, winback, family) {
+    var b = priceBase(plan, hasRef, isCampaign, at, winback), fp = FAMILY[plan];
+    if (family && fp != null && fp < b.twd) return { twd: fp, list: b.list, onSale: false, refOff: 0, saleTwd: b.list, winback: false, family: true };
+    b.family = false; return b;
+  }
+  function priceBase(plan, hasRef, isCampaign, at, winback) {
     var t = at == null ? saleNow() : at;
     var list = LIST_PRICE[plan] || 0;
     var sp = SALE.prices[plan];
@@ -161,7 +169,7 @@
   }
 
   window.Campaign = { list: LIST, active: active, isExpired: isExpired, isCampaignCode: isCampaignCode, claim: claim, banner: banner,
-    SALE: SALE, LIST_PRICE: LIST_PRICE, REF_OFF: REF_OFF, now: saleNow, salePhase: salePhase, price: price, saleOpenFor: saleOpenFor, tr: tr, fmtLeft: fmtLeft,
+    SALE: SALE, LIST_PRICE: LIST_PRICE, REF_OFF: REF_OFF, FAMILY: FAMILY, now: saleNow, salePhase: salePhase, price: price, saleOpenFor: saleOpenFor, tr: tr, fmtLeft: fmtLeft,
     NEWBIE: NEWBIE, newbieUntil: newbieUntil };
 })();
 

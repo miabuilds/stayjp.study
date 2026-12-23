@@ -213,7 +213,22 @@ export function isCampaignRefCode(c: { type?: unknown; expires_at?: unknown } | 
  *                        有效推薦碼照樣再折 SALE.refDiscount);揪團、月費沒有檔期價所以不受影響。
  *                        回傳的 winback=true 表示「這個價錢是靠個人限時價拿到的」(真的檔期中則為 false)。
  */
-export function resolveWebPrice(plan: PlanKey, now: number, hasValidRefCode: boolean, isCampaignCode: boolean, winback = false) {
+/**
+ * Stay 家族價(2026-12-23 Mia:「補啊」):買過其他 Stay App(BirdSpeak、StayTW、StayKR…)的帳號,StayJP 年費/買斷 = 原價 8 折(取整 10 元)。
+ * 跟其他 App 2026-11-05 定的規則一樣:跟推薦碼、新人價、檔期價「取最低、不疊加」;月費、揪團沒有家族價。
+ * 資格由 utils/family.ts 問總部;前端 campaign.js 的 FAMILY 必須與這裡一字不差。
+ */
+export const FAMILY_PRICES: Partial<Record<PlanKey, number>> = { yearly: 1590, lifetime: 3990 };
+
+export function resolveWebPrice(plan: PlanKey, now: number, hasValidRefCode: boolean, isCampaignCode: boolean, winback = false, family = false) {
+  const base = resolveWebPriceBase(plan, now, hasValidRefCode, isCampaignCode, winback);
+  const fp = FAMILY_PRICES[plan];
+  if (family && fp != null && fp < base.twd) {
+    return { twd: fp, list: base.list, onSale: false, refOff: 0, winback: false, family: true };
+  }
+  return { ...base, family: false };
+}
+function resolveWebPriceBase(plan: PlanKey, now: number, hasValidRefCode: boolean, isCampaignCode: boolean, winback = false) {
   const list = PLANS[plan].price_twd;
   const salePrice = SALE.prices[plan];
   const inWindow = now >= SALE.start && now <= SALE.end;

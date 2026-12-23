@@ -23,7 +23,7 @@
   var ON_PRICING = false;
   try { ON_PRICING = /(^|\/)pricing(\.html)?$/.test(location.pathname); } catch (e) {}
   var NO = window.NewbieOffer = {
-    until: 0, winback: 0, uid: '',
+    until: 0, winback: 0, uid: '', family: false,   // family = Stay 家族價資格(2026-12-23,後端 utils/family.ts 判定)
     active: function () { return NO.until > now(); },
     left: function () { return Math.max(0, NO.until - now()); },
     winbackActive: function () { return NO.winback >= now(); },   // 後端判定是 now <= endsAt
@@ -48,23 +48,25 @@
       return localStorage.getItem('premium_hint') === '1';
     } catch (e) { return false; }
   }
-  function set(uid, until, winback) {
+  function set(uid, until, winback, family) {
     winback = Number(winback) || 0;
-    var changed = NO.uid !== uid || NO.until !== until || NO.winback !== winback;
-    NO.uid = uid; NO.until = until; NO.winback = winback;
-    save({ uid: uid, until: until, winback: winback, at: Date.now() });
+    if (family === undefined) family = NO.uid === uid ? NO.family : false;   // 沒帶就沿用(同一個帳號)
+    family = !!family;
+    var changed = NO.uid !== uid || NO.until !== until || NO.winback !== winback || NO.family !== family;
+    NO.uid = uid; NO.until = until; NO.winback = winback; NO.family = family;
+    save({ uid: uid, until: until, winback: winback, family: family, at: Date.now() });
     if (changed) emit();
   }
 
   if (!launched()) return;
   var c = load();
-  if (c && (c.until > now() || c.winback >= now())) { NO.uid = c.uid || ''; NO.until = Number(c.until) || 0; NO.winback = Number(c.winback) || 0; toNative(); }
+  if (c && (c.until > now() || c.winback >= now() || c.family)) { NO.uid = c.uid || ''; NO.until = Number(c.until) || 0; NO.winback = Number(c.winback) || 0; NO.family = !!c.family; toNative(); }
 
   var curUser = null;
   /** 問後端。force=true 不看「6 小時內問過」的快取。回 Promise(永遠 resolve)。 */
   function check(user, force) {
     curUser = user || null;
-    if (!user) { if (NO.uid) set('', 0, 0); return Promise.resolve(NO); }
+    if (!user) { if (NO.uid) set('', 0, 0, false); return Promise.resolve(NO); }
     // Premium 的人不會是新人:快取裡還留著新人價就先收掉(不等 API)
     if (premium() && NO.until) set(user.uid, 0, NO.uid === user.uid ? NO.winback : 0);
     var c2 = load();
@@ -74,7 +76,7 @@
       return fetch(API, { headers: { Authorization: 'Bearer ' + t } });
     }).then(function (r) { return r.json(); }).then(function (j) {
       // Premium(含已取消、還沒到期)不會是新人;winback 照後端說的
-      set(user.uid, premium() ? 0 : (Number(j && j.until) || 0), Number(j && j.winback) || 0);
+      set(user.uid, premium() ? 0 : (Number(j && j.until) || 0), Number(j && j.winback) || 0, !!(j && j.family));
       return NO;
     }).catch(function () { return NO; });
   }
@@ -88,6 +90,12 @@
     var uid = NO.uid;
     try { if (!uid && window.firebase && firebase.auth && firebase.auth().currentUser) uid = firebase.auth().currentUser.uid; } catch (e) {}
     set(uid || '', NO.until, Number(ms) || 0);
+  };
+  // createPayment 回 409 時也帶後端當下認定的家族價資格 → 照它存
+  NO.syncFamily = function (on) {
+    var uid = NO.uid;
+    try { if (!uid && window.firebase && firebase.auth && firebase.auth().currentUser) uid = firebase.auth().currentUser.uid; } catch (e) {}
+    set(uid || '', NO.until, NO.winback, !!on);
   };
   // Firebase 是各頁自己初始化的(有的頁面晚載、有的根本沒載)→ 等一下,等不到就只用快取
   var tries = 0;

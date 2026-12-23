@@ -17,12 +17,14 @@ import {
 } from "./utils/firestore";
 import { getNewbieOffer } from "./utils/newbie";
 import { getWinback } from "./utils/winback";
+import { getFamily, FAMILY_SECRETS } from "./utils/family";
+import { FAMILY_PRICES } from "./utils/constants";
 
 if (admin.apps.length === 0) admin.initializeApp();
 
 export const createPayment = functions.onRequest(
   {
-    secrets: ECPAY_SECRETS,
+    secrets: [...ECPAY_SECRETS, ...FAMILY_SECRETS],
     cors: true,
     region: "asia-east1",
     invoker: "public",
@@ -85,7 +87,9 @@ export const createPayment = functions.onRequest(
         winbackEndsAt = (await getWinback(uid, { create: false })).endsAt;
       }
       if (winbackEndsAt > 0) newbie = false;   // 新人價不跟取消後限時價疊加(只有真的推薦碼才再折;pricing.html _newbieOn 同步)
-      const priced = resolveWebPrice(plan, Date.now(), hasValidRef || newbie, hasValidRef ? isCampaign : true, winbackEndsAt > 0);
+      // Stay 家族價(買過別的 Stay App):年費/買斷 8 折,跟上面那些取最低、不疊加。揪團、月費沒有。
+      const family = FAMILY_PRICES[plan] != null ? await getFamily(uid, email) : false;
+      const priced = resolveWebPrice(plan, Date.now(), hasValidRef || newbie, hasValidRef ? isCampaign : true, winbackEndsAt > 0, family);
       const priceTwd = priced.twd;
       const discount = priced.refOff;
       if (!discount || newbie) codeApplied = "";
@@ -97,6 +101,7 @@ export const createPayment = functions.onRequest(
         res.status(409).json({
           error: "price_mismatch",
           current_twd: priceTwd,
+          family,                   // 前端照這個對齊家族價資格(newbie-offer.js syncFamily)
           winback: winbackEndsAt,   // 前端拿這個把「個人限時價」狀態對齊後端(newbie-offer.js syncWinback),重新整理後才不會再 409
           reason: "方案價格已更新(或推薦碼狀態變動),頁面將重新整理,請再訂閱一次(未扣款)。",
         });
@@ -129,7 +134,7 @@ export const createPayment = functions.onRequest(
         external_id: merchantTradeNo,
         status: "pending",
         email_hash: emailHash(email),
-        note: "等待 ECPay 扣款 callback" + (priced.winback ? `(取消後限時價 ${SALE.prices[plan]})` : priced.onSale ? `(${SALE.id} 檔期價 ${SALE.prices[plan]})` : "") + (codeApplied ? `(推薦碼 ${codeApplied} 折 ${discount})` : "") + (newbie && discount ? `(新人價 折 ${discount})` : "") + (taxId ? `(統編 ${taxId})` : ""),
+        note: "等待 ECPay 扣款 callback" + (priced.family ? `(Stay 家族價 ${priced.twd})` : "") + (priced.winback ? `(取消後限時價 ${SALE.prices[plan]})` : priced.onSale ? `(${SALE.id} 檔期價 ${SALE.prices[plan]})` : "") + (codeApplied ? `(推薦碼 ${codeApplied} 折 ${discount})` : "") + (newbie && discount ? `(新人價 折 ${discount})` : "") + (taxId ? `(統編 ${taxId})` : ""),
       });
 
       // ── 4. 組綠界表單 ──
