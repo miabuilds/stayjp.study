@@ -72,6 +72,8 @@ const FlashCard = (() => {
   let flipped = false;
   let busy = false;        // 卡片正在飛出去,先不收新的操作
   let fromAns = false;     // 這張是接在上一張後面出來的(不用再跑進場動畫)
+  let hist = [];           // 這一輪已經答過的卡 [{item, grade}](「上一張」回頭看用;2026-12-23 用戶回饋)
+  let prevAt = -1;         // 「上一張」視窗目前在看 hist 的第幾筆(-1 = 沒開)
 
   // ── Exam date / 程度 / 目標 ──
   function getExamDate() { return localStorage.getItem(EXAM_KEY) || ''; }
@@ -228,6 +230,21 @@ const FlashCard = (() => {
       @keyframes fcxPop { 40% { transform: scale(1.45); } }
       @keyframes fcxPeekIn { from { opacity: 0; transform: translateY(4px) scale(.88); } }
       .fcx-stat b { display: inline-block; }
+      .fc-prevbtn { background: none; border: 1px solid var(--bd); border-radius: 999px; min-height: 32px; padding: 0 12px; font: inherit; font-size: 13px; color: var(--tx2); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+      .fc-prevbtn[hidden] { display: none; }
+      .fcx-stat .fcx-mid { gap: 10px; }
+      .fc-prev { position: fixed; inset: 0; z-index: 10060; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+      .fc-prev-box { background: var(--bg); color: var(--tx); border-radius: 20px; width: 100%; max-width: 440px; max-height: 100%; overflow: auto; padding: 18px 18px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+      .fc-prev-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--tx2); margin-bottom: 12px; }
+      .fc-prev-hd b { font-weight: 700; color: var(--tx); }
+      .fc-prev-g { border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: var(--bg3); }
+      .fc-prev-w { font-size: clamp(30px, 9vw, 40px); font-weight: 800; text-align: center; line-height: 1.25; }
+      .fc-prev-box .fc-reading { text-align: center; margin-top: 4px; }
+      .fc-prev-box .fc-meaning { text-align: center; margin: 8px 0 12px; }
+      .fc-prev-ft { display: flex; gap: 10px; margin-top: 16px; }
+      .fc-prev-ft button { flex: 1; min-height: 46px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; border: 1px solid var(--bd); background: var(--bg2); color: var(--tx); }
+      .fc-prev-ft button.pri { background: var(--ac); border-color: var(--ac); color: #fff; }
+      .fc-prev-ft button[disabled] { opacity: .4; cursor: default; }
       /* 矮螢幕、特大字:把空間讓給卡片 */
       @media (max-height: 620px) { .fcx-hint { display: none; } .fcx-prog { margin: 10px 0 8px; } .fcx-stage { margin: 10px 0 2px; } .fcx-face { padding: 18px 14px 12px; } .fcx-spk { margin-top: 12px; } .fcx-tip { min-height: 22px; } .fcx-f .fcx-word { font-size: clamp(36px, 12vw, 52px); } .fcx-f .fcx-word.m { font-size: clamp(28px, 9vw, 38px); } .fcx-f .fcx-word.l { font-size: clamp(21px, 6.6vw, 28px); } }
       html[data-fs="large"] .fcx .srs-seg :is(i, svg), html[data-fs="xlarge"] .fcx .srs-seg :is(i, svg) { display: none; }
@@ -367,7 +384,7 @@ const FlashCard = (() => {
     queue = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
     cur = 0;
     score = { known: 0, soso: 0, unknown: 0 };
-    reappearCount = {};
+    reappearCount = {}; hist = []; prevAt = -1;
     renderCard();
   }
 
@@ -426,6 +443,7 @@ const FlashCard = (() => {
         </div>
       </div>
       <div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px">
+        ${hist.length ? `<button type="button" class="fc-prevbtn" style="min-height:44px" onclick="event.stopPropagation();FlashCard.prev()">‹ ${_E('上一張','Previous')}</button>` : ''}
         <button onclick="event.stopPropagation();speak('${(window.wordSpeakKey?wordSpeakKey(item):(item.r||item.w)).replace(/'/g,"\\'")}')" style="background:var(--bg3);border:1px solid var(--bd);border-radius:22px;padding:0 18px;min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ac2);font-size:13px"><i data-ic=volume></i> ${_E('播音','Play')}</button>
         <a href="${window.stayjpReportHref?window.stayjpReportHref('單字卡',item.w,'單字：'+item.w+'\n讀音：'+item.r+'\n意思：'+(typeof cvt==='function'?cvt(item.m):item.m)):'#'}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:var(--tx3);font-size:12px;text-decoration:none"><i data-ic=flag></i> ${_E('回報錯誤','Report')}</a>
       </div>`;
@@ -477,7 +495,7 @@ const FlashCard = (() => {
           <span class="srs-seg" role="tablist"><button type="button" class="on" onclick="FlashCard.setTypeMode(false)"><i data-ic=refresh></i>${_E('翻卡','Flip')}</button><button type="button" onclick="FlashCard.setTypeMode(true)"><i data-ic=edit></i>${_E('打字','Type')}</button></span>
         </div>
         <div class="fcx-prog"><i id="fcxProg"></i></div>
-        <div class="fcx-stat"><span class="fcx-k"><i data-ic=check></i><b id="fcxK">0</b></span><span id="fcxN"></span><span class="fcx-r"><i data-ic=refresh></i><b id="fcxR">0</b></span></div>
+        <div class="fcx-stat"><span class="fcx-k"><i data-ic=check></i><b id="fcxK">0</b></span><span class="fcx-mid"><button type="button" class="fc-prevbtn" id="fcxPrev" hidden onclick="FlashCard.prev()">‹ ${_E('上一張','Previous')}</button><span id="fcxN"></span></span><span class="fcx-r"><i data-ic=refresh></i><b id="fcxR">0</b></span></div>
         <div class="fcx-stage" id="fcStage"></div>
         <div class="fcx-hint">${_E('手機可左滑（不會）／右滑（記得）','Swipe left = don\'t know, right = got it')}</div>
         <div class="fcx-btns">
@@ -493,6 +511,7 @@ const FlashCard = (() => {
     const setN = (id, v) => { const el = document.getElementById(id); if (!el || el.textContent === String(v)) return; el.textContent = v; if (fromAns) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } };
     setN('fcxK', score.known); setN('fcxR', score.soso + score.unknown);
     const n = document.getElementById('fcxN'); if (n) n.textContent = (cur + 1) + ' / ' + queue.length;
+    const pb = document.getElementById('fcxPrev'); if (pb) pb.hidden = !hist.length;
     const pg = document.getElementById('fcxProg'); if (pg) pg.style.transform = 'scaleX(' + (cur / queue.length) + ')';
     // 這張 + 墊在後面的下一張
     const next = queue[cur + 1];
@@ -538,6 +557,35 @@ const FlashCard = (() => {
   });
 
   // 倒數只是一條會縮短的細線(CSS 動畫),時間到自動翻面
+  // ── 上一張(2026-12-23 用戶回饋:背的時候想回頭看前面的字)──
+  // 只是回去「看」:蓋一張小視窗顯示答過的那張(字、讀音、意思、例句、可播音),不改已經打的記得/不熟/不會,也不動佇列。
+  // 再按一次往更前面一張;「回到這張」關掉。翻卡模式開著的時候先把自動翻面的倒數停掉。
+  function prev() {
+    if (!hist.length) return;
+    if (prevAt < 0) { prevAt = hist.length - 1; if (!typeMode()) stopTimer(); }
+    else if (prevAt > 0) prevAt--;
+    else return;
+    const h = hist[prevAt], item = h.item;
+    const exList = Array.isArray(item.e) && item.e.length ? item.e : (item.ex && item.ex.j ? [item.ex] : []);
+    const exZ = ex => { try { if (localStorage.getItem('ui_lang') === 'en' && ex.e) return ex.e; } catch (e) {} return typeof cvt === 'function' ? cvt(ex.z) : ex.z; };
+    const gName = { known: _E('記得','Got it'), soso: _E('不熟','Fuzzy'), unknown: _E('不會','Don\'t know') }[h.grade] || '';
+    let el = document.getElementById('fcPrev');
+    if (!el) { el = document.createElement('div'); el.id = 'fcPrev'; el.className = 'fc-prev'; el.addEventListener('click', function (e) { if (e.target === el) closePrev(); }); (document.getElementById('quizBox') || document.body).appendChild(el); }   // 放在 quizBox 裡:例句那幾個樣式是掛在 #quizBox 底下的
+    el.innerHTML = `<div class="fc-prev-box" role="dialog" aria-label="${_E('上一張','Previous')}">
+        <div class="fc-prev-hd"><span><b>${_E('回頭看','Looking back')}</b> · ${prevAt + 1} / ${hist.length}</span><span class="fc-prev-g">${_E('你選了','You chose')}:${gName}</span></div>
+        <div class="fc-prev-w">${item.w}</div>
+        <div class="fc-reading">${item.w !== item.r ? item.r : ''}<button type="button" class="fcx-spk sm" onclick="speak('${_spk(item)}')" aria-label="${_E('播音','Play')}"><i data-ic=volume></i></button></div>
+        <div class="fc-meaning">${_m(item)}</div>
+        ${exList.length ? `<div class="fc-ex">${exList.slice(0, 2).map(ex => `<div class="fc-ex-row"><div class="fc-ex-j">${window.furiganaHTML ? window.furiganaHTML(ex.j) : ex.j}</div><div class="fc-ex-z">${exZ(ex) || ''}</div></div>`).join('')}</div>` : ''}
+        <div class="fc-prev-ft"><button type="button" onclick="FlashCard.prev()" ${prevAt > 0 ? '' : 'disabled'}>‹ ${_E('再上一張','One more back')}</button><button type="button" class="pri" onclick="FlashCard.closePrev()">${_E('回到這張','Back to current')}</button></div>
+      </div>`;
+    try { if (window.hydrateIcons) hydrateIcons(el); } catch (e) {}
+  }
+  function closePrev() {
+    prevAt = -1;
+    const el = document.getElementById('fcPrev'); if (el) el.remove();
+    const inp = document.getElementById('fcTypeIn'); if (inp && typeMode()) { try { inp.focus(); } catch (e) {} }
+  }
   function startTimer() {
     clearInterval(timerId);
     timerId = setTimeout(() => { if (!flipped) flip(); }, COUNTDOWN_SEC * 1000);
@@ -582,6 +630,7 @@ const FlashCard = (() => {
     const card = typeMode() ? null : document.getElementById('fcCard');
     if (card) { busy = true; flyOut(card, grade); }
     score[grade]++;
+    hist.push({ item: item, grade: grade });
     // 單一寫入點：走 SRS 模組，不再繞過直寫 localStorage
     // 記錄失敗(例:本機儲存滿)也要讓卡片前進,不能整個按鈕沒反應
     try { if (typeof SRS !== 'undefined' && SRS.recordGrade) SRS.recordGrade(level, item.w, grade); } catch (e) {}
@@ -675,6 +724,7 @@ const FlashCard = (() => {
   }
   // 鍵盤(電腦版):空白鍵翻面、← 不會、↓ 不熟、→ 記得
   document.addEventListener('keydown', function (e) {
+    if (prevAt >= 0) { if (e.key === 'Escape' || e.key === 'ArrowUp') { e.preventDefault(); closePrev(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); } return; }
     if (!document.getElementById('fcCard') || busy || e.metaKey || e.ctrlKey || e.altKey) return;
     const bg = document.getElementById('quizBg'); if (!bg || !bg.classList.contains('show')) return;
     if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test((e.target && e.target.tagName) || '')) return;
@@ -683,6 +733,7 @@ const FlashCard = (() => {
     else if (k === 'ArrowRight') { e.preventDefault(); answer('known'); }
     else if (k === 'ArrowLeft') { e.preventDefault(); answer('unknown'); }
     else if (k === 'ArrowDown') { e.preventDefault(); answer('soso'); }
+    else if (k === 'ArrowUp' && hist.length) { e.preventDefault(); prev(); }
   });
 
   function showResults() {
@@ -744,7 +795,7 @@ const FlashCard = (() => {
   }
 
   function close() {
-    clearInterval(timerId);
+    clearInterval(timerId); closePrev();
     document.getElementById('quizBg').classList.remove('show');
   }
 
@@ -766,12 +817,12 @@ const FlashCard = (() => {
     queue = [...batch].sort(() => Math.random() - 0.5);
     cur = 0;
     score = { known: 0, soso: 0, unknown: 0 };
-    reappearCount = {};
+    reappearCount = {}; hist = []; prevAt = -1;
     document.getElementById('quizBg').classList.add('show');
     try { if (window.Path && Path.fullOn) Path.fullOn(); } catch (e) {}   // 2026-11-29 跟複習卡同一套整頁面板(之前只有這裡還是小彈窗)
     renderCard();
   }
 
-  return { start, begin, beginToday, flip, answer, close, getExamDate, setExamDate, daysUntilExam, setTypeMode, checkTyped, giveUp };
+  return { start, begin, beginToday, flip, answer, close, prev, closePrev, getExamDate, setExamDate, daysUntilExam, setTypeMode, checkTyped, giveUp };
 })();
 if (typeof window !== "undefined") window.FlashCard = FlashCard;
