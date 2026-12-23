@@ -591,7 +591,7 @@
 <script src="day-key.js"></script>
 <script src="daily-log.js"></script>
 <script src="icons.js"></script>
-<script src="chat-chars.js?v=3"></script>
+<script src="chat-chars.js?v=4"></script>
 <script src="ui-modal.js?v=2"></script>
 <script src="i18n.js"></script>
 <script src="translate-layer.js"></script>
@@ -1054,7 +1054,36 @@ function startChat(k, customScene){
   if(scene.char) chEnter(); else chRenderMis();   // 角色聊天:掛角色背景與任務卡;一般情境把任務卡收掉
   applyChatPrefs();   // 設定裡關掉「場景背景圖」就不掛 has-bg
   show('chat');
-  turn();   // AI 先開場
+  if(!chFixedOpen()) turn();   // AI 先開場(角色聊天有固定開場白就直接用,不打 AI)
+}
+// 角色聊天的開場白改成固定台詞＋預錄音檔(2026-12-23 Mia 回報:進場等 3 秒多才有聲音、偶爾念的跟字不一樣)。
+// 實測 AI 每次開場幾乎一字不差,等於每場花時間花錢生同一句;即時語音偶爾會念歪。固定之後一進場就有字有聲音,音檔是驗過的。
+// 這個介面語言還沒有翻譯(語言包查不到、退成英文)→ 回 false,照舊讓 AI 開場,翻譯才會是用戶的語言。
+// 額度不受影響:「場」本來就是使用者送出第一句才扣。
+function chFixedOpen(){
+  try{
+    const sc=scene; if(!sc || !sc.char) return false;
+    const m=chMisOf(sc.char, sc.mission), op=m&&m.op; if(!op || !op.jp) return false;
+    const lang=I18n.getLang(), tr=enOr(op.tr[0], op.tr[1]);
+    if(I18n.isForeign() && lang!=='en' && tr===op.tr[1]) return false;
+    const ai={ role:'ai', jp:op.jp, kana:op.kana, zh:tr, coach:'', fix:'', mood:'smile', goals:[],
+      hints:(op.h||[]).map(function(h){ return h[0]+'｜'+enOr(h[1][0], h[1][1]); }) };
+    history.push(ai);
+    renderMsgs(); renderHints(ai.hints); chGoals(ai.goals);
+    chOpenAudio(sc, m.id, op.jp);
+    return true;
+  }catch(e){ return false; }
+}
+// 預錄檔塞進 playTTS 的快取(同一把 key)→ 自動播、按泡泡喇叭重聽、App 原生播放都走原本那條路;檔案抓不到就退回即時語音
+async function chOpenAudio(sc, mid, jp){
+  const key=(sc.voice||'f')+'|'+jp;
+  try{
+    if(!_ttsCache[key]){
+      const r=await fetch('images/chars/open/'+sc.char+'-'+mid+'.mp3?v=1');
+      if(r.ok){ const u=new Uint8Array(await r.arrayBuffer()); let b=''; for(let i=0;i<u.length;i+=0x8000) b+=String.fromCharCode.apply(null, u.subarray(i, i+0x8000)); if(u.length>1000) _ttsCache[key]=btoa(b); }
+    }
+  }catch(e){}
+  if(scene===sc && history.length===1 && _cp.auto) playTTS(jp, sc.voice);
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 
@@ -1140,14 +1169,22 @@ function kanaFix(jp, kana, opts){
     if(window.FURI_FIX && window.FURI_FIX[key] && !window.FURI_FIX[key]._ai) return;   // 站上本來就有人工更正的句子不碰
     if(window.FURI_FIX) delete window.FURI_FIX[key];
     const toks=jp.match(/[ぁ-ゖァ-ヶー]+|[一-鿿々〆0-9０-９A-Za-zＡ-Ｚａ-ｚ]+|[^ぁ-ゖァ-ヶー一-鿿々〆0-9０-９A-Za-zＡ-Ｚａ-ｚ]+/g)||[];
-    let re='^'; const runs=[]; let pos=0;
+    // 先連標點一起對(「私、葵。」兩段漢字中間只有標點,沒有標點當錨點就切不開);KANA 行的標點跟 JP 不一致才退回只看假名
+    const esc_=function(x){ return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); };
+    const pn=function(x){ return String(x).replace(/\s+/g,'').replace(/[?]/g,'？').replace(/[!]/g,'！').replace(/[,，]/g,'、').replace(/[.]/g,'。'); };
+    let re='^', re2='^'; const runs=[]; let pos=0, prevH=null;
     for(const t of toks){
-      if(/^[ぁ-ゖァ-ヶー]/.test(t)) re+=_k2h(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      else if(/^[一-鿿々〆0-9０-９A-Za-zＡ-Ｚａ-ｚ]/.test(t)){ const hasK=/[一-鿿々〆]/.test(t); re+=hasK?'(.+?)':'(.*?)'; runs.push({t:t, s:pos, pure:/^[一-鿿々〆]+$/.test(t)}); }
+      if(/^[ぁ-ゖァ-ヶー]/.test(t)){ const k=esc_(_k2h(t)); re+=k; re2+=k; prevH=null; }
+      else if(/^[一-鿿々〆0-9０-９A-Za-zＡ-Ｚａ-ｚ]/.test(t)){ const hasK=/[一-鿿々〆]/.test(t); const g=hasK?'(.+?)':'(.*?)'; re+=g; re2+=g;
+        const run={t:t, s:pos, pure:/^[一-鿿々〆]+$/.test(t), adj:false}; if(prevH){ prevH.adj=true; run.adj=true; } runs.push(run); prevH=run; }
+      else re+=esc_(pn(t));
       pos+=t.length;
     }
     if(!runs.some(function(r){ return r.pure; })) return;
-    const m=_k2h(kana).replace(/[^ぁ-ゖー]/g,'').match(new RegExp(re+'$'));
+    const kn=_k2h(kana);
+    let m=pn(kn).match(new RegExp(re+'$'));
+    if(m){ for(let i=1;i<m.length;i++) if(/[^ぁ-ゖー]/.test(m[i]||'')){ m=null; break; } }
+    if(!m){ m=kn.replace(/[^ぁ-ゖー]/g,'').match(new RegExp(re2+'$')); if(m) runs.forEach(function(r){ if(r.adj) r.pure=false; }); }   // 沒有標點可靠:相鄰的兩段切不準,不碰
     if(!m) return;   // 對不上(串流到一半、模型的假名行寫法不同)→ 照字典
     // 字典目前怎麼標:逐字記下「這個位置的讀音」
     const html=window.furiganaHTMLRich(jp, opts);
