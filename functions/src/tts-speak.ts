@@ -85,7 +85,9 @@ export const ttsSpeak = functions.onRequest(
       if (Object.prototype.hasOwnProperty.call(EL_CHAR, vKey)) {
         const [elId, back] = EL_CHAR[vKey];
         const capRaw = Number((cfg as any).elDaily);
-        const b64 = await elevenSpeak(elId, text.slice(0, 400), Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : EL_DAILY_CAP);
+        // 角色的名字寫成漢字時 ElevenLabs 會念成別的音(蓮 → はす,2026-12-23 錄開場白時抓到)→ 送去念之前換成假名;畫面上的字不變
+        const say = text.slice(0, 400).replace(/蓮/g, "れん");
+        const b64 = await elevenSpeak(elId, say, Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : EL_DAILY_CAP);
         if (b64) { res.json({ audio: b64, engine: "elevenlabs" }); return; }
         vKey = back;
       }
