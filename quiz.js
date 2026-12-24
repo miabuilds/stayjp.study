@@ -42,6 +42,8 @@ const Quiz = (() => {
         b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); };
       });
     });
+    // 等級預設跟著目前在看的等級(以前固定停在 N5:在 N2 的人沒注意就會做到 N5 的題)
+    try { const cb = typeof currentLevel !== 'undefined' && box.querySelector('#qLevel button[data-v="' + currentLevel + '"]'); if (cb) cb.click(); } catch (e) {}
     if (typeof cvtStaticUI === 'function') cvtStaticUI(box);   // 簡中:把寫死的 範圍/全部/今日學習 轉簡(設定框無日文,安全)
     document.getElementById('quizBg').classList.add('show');
     try { if (window.Path && Path.fullOn) Path.fullOn(); } catch (e) {}   // 2026-11-29 跟複習卡同一套整頁面板(之前只有這裡還是小彈窗)
