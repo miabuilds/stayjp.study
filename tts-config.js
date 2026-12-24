@@ -26,7 +26,7 @@ window.TTS_G_REV = { '24d7060bada9': 2 };
 // Premium 還沒產檔的句子(scripts/tts/gen-g-miss.mjs 自動維護,不要手改):這些一律給標準聲。
 // 沒有這張表時,選自然語音的人在文章朗讀、聽力、打字等頁面會拿到不存在的網址 → 沒聲音。
 window.TTS_G_MISS = {};
-/*G_MISS_BEGIN*/'33985e2d7d6e ae17cfba8984'/*G_MISS_END*/.split(' ').forEach(function (h) { if (h) window.TTS_G_MISS[h] = 1; });
+/*G_MISS_BEGIN*/'33985e2d7d6e 7441afa06437 ae17cfba8984'/*G_MISS_END*/.split(' ').forEach(function (h) { if (h) window.TTS_G_MISS[h] = 1; });
 window.__ttsGFile = function (v, hash) { var r = window.TTS_G_REV[hash]; return window.TTS_G_BASE + 'tts-g/' + v + '/' + hash + '.mp3' + (r ? '?r=' + r : ''); };
 window.TTS_G_FREE_PER_DAY = 10;   // (2026-12-18 Mia:20 → 10)免費版每天可用 Premium 聲音聽幾個不同音檔(試聽),之後自動退回標準聲
 window.ttsVoice = function () { try { return localStorage.getItem('tts_voice') || '2'; } catch (e) { return '2'; } };
