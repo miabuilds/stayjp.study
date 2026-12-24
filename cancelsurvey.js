@@ -74,28 +74,48 @@
   function open(sub, user) {
     const L = TX[lang()] || TX.en; let pick = "";
     css();
-    const bg = document.createElement("div"); bg.className = "cs-bg"; bg.id = "csBg";
-    bg.innerHTML = `<div class="cs-box" role="dialog" aria-modal="true">
-      <h3>${esc(L.t)}</h3><p>${esc(sub.cancelAskTrial ? L.dTrial : L.d)}</p>
-      <div class="cs-opts">${ORDER.map((k) => `<button type="button" class="cs-opt" data-k="${k}">${esc(L.o[k])}</button>`).join("")}</div>
-      <textarea class="cs-note" id="csNote" maxlength="1000" placeholder="${esc(L.ph)}"></textarea>
-      <div class="cs-acts"><button type="button" class="cs-skip" id="csSkip">${esc(L.skip)}</button><button type="button" class="cs-send" id="csSend" disabled>${esc(L.send)}</button></div>
-    </div>`;
-    document.body.appendChild(bg);
-    const done = () => { try { localStorage.setItem(key(sub, user), "1"); } catch (e) {} bg.remove(); winback(sub, user); };
-    bg.querySelectorAll(".cs-opt").forEach((b) => b.addEventListener("click", () => {
-      pick = b.dataset.k; bg.querySelectorAll(".cs-opt").forEach((x) => x.classList.toggle("on", x === b)); bg.querySelector("#csSend").disabled = false;
-    }));
-    bg.querySelector("#csSkip").addEventListener("click", done);
-    bg.querySelector("#csSend").addEventListener("click", () => {
-      if (!pick) return;
-      const note = String(bg.querySelector("#csNote").value || "").trim().slice(0, 1000);
-      const native = window.STAYJP_NATIVE && window.STAYJP_NATIVE.isNativeApp;
-      const msg = "[取消問卷] 原因:" + pick + (note ? "｜" + note : "") + "｜" + (sub.plan || "") + (sub.cancelAskTrial ? "(試用中取消)" : "") + "｜" + (sub.cancelAskWhy || "") + "｜" + (native ? "app" : "web") + "｜" + lang();
+    // 恢復訂閱(檔尾 SubRestore,2026-12-24):選「按錯了・其實沒有要取消」或被商店自動停掉(PRICE_INCREASE)的人,給他回來的路。
+    //   商店訂閱還沒到期 → 開商店的訂閱管理頁;官網刷卡的訂閱開不回來 → 告訴他用到哪天;已到期 → 看方案(App 內開原生付費牆)。
+    const R = window.SubRestore, why = String(sub.cancelAskWhy || "");
+    const native = !!(window.STAYJP_NATIVE && window.STAYJP_NATIVE.isNativeApp);
+    const act = Number(sub.expiresAt || 0) > Date.now();
+    const store = why === "web" ? "" : (sub.google_txn ? "PLAY_STORE" : sub.apple_txn ? "APP_STORE" : (native ? (String(window.STAYJP_NATIVE.platform) === "android" ? "PLAY_STORE" : "APP_STORE") : ""));
+    const save = (pickK, note) => {
+      const msg = "[取消問卷] 原因:" + pickK + (note ? "｜" + note : "") + "｜" + (sub.plan || "") + (sub.cancelAskTrial ? "(試用中取消)" : "") + "｜" + (sub.cancelAskWhy || "") + "｜" + (native ? "app" : "web") + "｜" + lang();
       try {
         firebase.firestore().collection("feedback").add({ type: "other", message: msg, uid: user.uid, email: user.email || null,
           ua: String(navigator.userAgent || "").slice(0, 300), createdAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
       } catch (e) {}
+    };
+    const restore = (lapsed, more) => R.show(Object.assign({ lang: lang(), ask: { store: store }, active: act && !!store, lapsed: lapsed, until: act ? Number(sub.expiresAt) : 0,
+      onPlans: () => {
+        if (native) { try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_PAYWALL", lang: lang() })); } catch (e) {} return; }
+        location.href = "pricing.html";
+      } }, more || {}));
+    if (R && why === "PRICE_INCREASE" && !sub._asked) {
+      restore(true, {
+        onGo: () => { save("forgot", "[restore]"); try { localStorage.setItem(key(sub, user), "1"); } catch (e) {} },
+        onNo: () => open(Object.assign({}, sub, { _asked: 1 }), user) });
+      return;
+    }
+    const bg = document.createElement("div"); bg.className = "cs-bg"; bg.id = "csBg";
+    bg.innerHTML = `<div class="cs-box" role="dialog" aria-modal="true">
+      <h3>${esc(L.t)}</h3><p>${esc(sub.cancelAskTrial ? L.dTrial : L.d)}</p>
+      <div class="cs-opts">${ORDER.filter((k) => !(k === "forgot" && sub._asked)).map((k) => `<button type="button" class="cs-opt" data-k="${k}">${esc(k === "forgot" && R ? R.label(lang()) : L.o[k])}</button>`).join("")}</div>
+      <textarea class="cs-note" id="csNote" maxlength="1000" placeholder="${esc(L.ph)}"></textarea>
+      <div class="cs-acts"><button type="button" class="cs-skip" id="csSkip">${esc(L.skip)}</button><button type="button" class="cs-send" id="csSend" disabled>${esc(L.send)}</button></div>
+    </div>`;
+    document.body.appendChild(bg);
+    const done = (noWb) => { try { localStorage.setItem(key(sub, user), "1"); } catch (e) {} bg.remove(); if (noWb !== true) winback(sub, user); };
+    bg.querySelectorAll(".cs-opt").forEach((b) => b.addEventListener("click", () => {
+      pick = b.dataset.k; bg.querySelectorAll(".cs-opt").forEach((x) => x.classList.toggle("on", x === b)); bg.querySelector("#csSend").disabled = false;
+    }));
+    bg.querySelector("#csSkip").addEventListener("click", () => done());
+    bg.querySelector("#csSend").addEventListener("click", () => {
+      if (!pick) return;
+      const note = String(bg.querySelector("#csNote").value || "").trim().slice(0, 1000);
+      save(pick, note);
+      if (pick === "forgot" && R) { done(true); restore(false); return; }   // 沒有要取消的人:給恢復的路,不跳限時價
       done();
       try { if (window.showToast) showToast(L.thanks); } catch (e) {}
     });
@@ -201,4 +221,89 @@
     } catch (e) {}
   }
   window.CancelSurvey = { maybe: maybe, due: due, winback: winback, _open: open, _wbOpen: wbOpen };
+})();
+
+// ───── 恢復訂閱(2026-12-24)─────  這一段十個站一模一樣(九個共用後端的站＋StayJP),改的時候要一起改(母本 stay-tw-notes/cancelsurvey.js)。
+// 兩種人會看到:
+//   1. 問卷選了「按錯了・其實沒有要取消」→ 不跳限時價,直接給他恢復的路。
+//   2. 商店記的取消原因是 PRICE_INCREASE(韓國等地續訂前要按同意、沒按就被商店自動停掉)→ 不問「為什麼取消」,先告訴他發生什麼事。
+// 訂閱還沒到期(active)→ 開商店的訂閱管理頁,把續訂開回來就好,不會多扣款;已經到期 → 開付費牆重新選方案。
+// 全程在商店內完成,不導去官網、不寫金額。不放 emoji、不用原生 alert。
+(function () {
+  window.SubRestoreHit = function (tag) { try { if (typeof gtag === "function") gtag("event", "restore_" + String(tag).replace(/-/g, "_")); } catch (e) {} };   // StayJP:沒有 /api/hit,記到 GA
+  try { const st = document.createElement("style"); st.textContent = ".cs-bg,.sr-bg{z-index:2147483000!important}.sr-acts .btn{padding:12px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--bd,#e5decf);background:transparent;color:var(--tx2,#6a6a6a)}.sr-acts .btn.primary{border-color:var(--ac,#b8362a);background:var(--ac,#b8362a);color:#fff}"; document.head.appendChild(st); } catch (e) {}   // StayJP 沒有全站 .btn 樣式,按鈕長相跟問卷一致;問卷和這張都要蓋過小狸助教泡泡、免費版額度標籤(原本會壓在視窗上)
+  const TX = {
+    "zh-TW": { tK: "想繼續訂閱嗎？", dK: "你的方案可以用到 {d}，之後不會再扣款。想繼續的話，到期後重新訂閱就可以，學習紀錄都會留著。", okK: "知道了", opt: "按錯了・其實沒有要取消", tA: "要把續訂開回來嗎？", dA: "你的訂閱還在有效期內。到商店的訂閱頁選這個 App、重新開啟續訂，就會照原本的方案繼續，不會多扣款，也不會中斷。", goA: "去重新開啟",
+      tB: "要繼續訂閱嗎？", dB: "你的訂閱目前已經停止。想繼續用的話，重新選一個方案就可以。", goB: "看方案",
+      tL: "你的訂閱沒有續訂成功", dL: "商店在續訂前需要你按下「同意」，這次沒有按到，所以訂閱被自動停止了，不是你取消的。", no: "先不用", noL: "不用了" },
+    "zh-CN": { tK: "想继续订阅吗？", dK: "你的方案可以用到 {d}，之后不会再扣款。想继续的话，到期后重新订阅就可以，学习记录都会保留。", okK: "知道了", opt: "点错了・其实没有要取消", tA: "要把续订开回来吗？", dA: "你的订阅还在有效期内。到商店的订阅页选这个 App、重新开启续订，就会按原来的方案继续，不会多扣款，也不会中断。", goA: "去重新开启",
+      tB: "要继续订阅吗？", dB: "你的订阅目前已经停止。想继续用的话，重新选一个方案就可以。", goB: "看方案",
+      tL: "你的订阅没有续订成功", dL: "商店在续订前需要你点“同意”，这次没有点到，所以订阅被自动停止了，不是你取消的。", no: "先不用", noL: "不用了" },
+    ja: { tK: "サブスクリプションを続けますか？", dK: "現在のプランは {d} までご利用いただけます。その後は請求されません。続けたい場合は、期限が切れたあとにもう一度ご登録ください。学習記録はそのまま残ります。", okK: "わかりました", opt: "間違えて解約した・解約するつもりはなかった", tA: "自動更新を再開しますか？", dA: "ご利用中のプランはまだ有効です。ストアのサブスクリプション画面でこのアプリを選び、更新を再開すると、今のプランのまま続けられます。追加の請求や中断はありません。", goA: "再開しに行く",
+      tB: "サブスクリプションを続けますか？", dB: "現在、サブスクリプションは停止しています。続けたい場合は、もう一度プランをお選びください。", goB: "プランを見る",
+      tL: "サブスクリプションが更新されませんでした", dL: "更新の前にストアで「同意」を押す必要がありましたが、今回は押されなかったため、自動的に停止されました。お客様が解約したわけではありません。", no: "今はいい", noL: "必要ない" },
+    ko: { tK: "구독을 계속할까요?", dK: "현재 플랜은 {d}까지 이용할 수 있고, 그 이후에는 결제되지 않아요. 계속 이용하려면 만료 후 다시 구독하면 됩니다. 학습 기록은 그대로 남아요.", okK: "확인", opt: "실수로 해지했어요 · 해지할 생각은 없었어요", tA: "자동 갱신을 다시 켤까요?", dA: "구독은 아직 이용 기간 중이에요. 스토어의 구독 화면에서 이 앱을 선택해 갱신을 다시 켜면 지금 플랜 그대로 이어집니다. 추가 결제나 중단은 없어요.", goA: "다시 켜러 가기",
+      tB: "구독을 계속할까요?", dB: "현재 구독이 중지된 상태예요. 계속 이용하려면 플랜을 다시 선택해 주세요.", goB: "플랜 보기",
+      tL: "구독이 갱신되지 않았어요", dL: "갱신 전에 스토어에서 '동의'를 눌러야 하는데, 이번에는 누르지 않아 구독이 자동으로 중지되었어요. 직접 해지하신 것이 아니에요.", no: "괜찮아요", noL: "필요 없어요" },
+    en: { tK: "Want to keep your subscription?", dK: "Your plan stays active until {d} and you won't be charged after that. To continue, just subscribe again once it ends. Your study history is kept.", okK: "Got it", opt: "It was a mistake / I didn't mean to cancel", tA: "Turn auto-renewal back on?", dA: "Your subscription is still active. Open the store's subscriptions page, choose this app and turn renewal back on. Your current plan simply continues, with no extra charge and no interruption.", goA: "Open subscriptions",
+      tB: "Continue your subscription?", dB: "Your subscription has stopped. To keep using it, just choose a plan again.", goB: "See plans",
+      tL: "Your subscription didn't renew", dL: "The store needed you to tap \"Agree\" before renewing. That didn't happen this time, so the subscription was stopped automatically. You didn't cancel it.", no: "Not now", noL: "No thanks" },
+    vi: { tK: "Bạn muốn tiếp tục đăng ký?", dK: "Gói của bạn dùng được đến {d}, sau đó sẽ không bị trừ tiền nữa. Nếu muốn dùng tiếp, bạn chỉ cần đăng ký lại sau khi hết hạn. Lịch sử học vẫn được giữ.", okK: "Đã hiểu", opt: "Tôi bấm nhầm / không định hủy", tA: "Bật lại tự động gia hạn?", dA: "Gói của bạn vẫn còn hiệu lực. Mở trang quản lý gói đăng ký của cửa hàng, chọn ứng dụng này và bật lại gia hạn. Gói hiện tại sẽ tiếp tục như cũ, không bị trừ thêm tiền và không bị gián đoạn.", goA: "Mở trang đăng ký",
+      tB: "Tiếp tục đăng ký?", dB: "Gói đăng ký của bạn đã dừng. Nếu muốn dùng tiếp, bạn chỉ cần chọn lại gói.", goB: "Xem các gói",
+      tL: "Gói của bạn chưa được gia hạn", dL: "Cửa hàng cần bạn bấm \"Đồng ý\" trước khi gia hạn. Lần này chưa bấm nên gói đã tự động dừng, không phải do bạn hủy.", no: "Để sau", noL: "Không cần" },
+    id: { tK: "Mau lanjut berlangganan?", dK: "Paketmu masih bisa dipakai sampai {d}, setelah itu tidak ada tagihan lagi. Kalau mau lanjut, tinggal berlangganan lagi setelah masa aktifnya habis. Riwayat belajarmu tetap tersimpan.", okK: "Mengerti", opt: "Salah pencet / tidak berniat batal", tA: "Aktifkan lagi perpanjangan otomatis?", dA: "Langgananmu masih aktif. Buka halaman langganan di toko aplikasi, pilih aplikasi ini, lalu aktifkan lagi perpanjangannya. Paketmu lanjut seperti biasa, tanpa biaya tambahan dan tanpa terputus.", goA: "Buka halaman langganan",
+      tB: "Lanjutkan langganan?", dB: "Langgananmu sudah berhenti. Kalau mau lanjut, tinggal pilih paket lagi.", goB: "Lihat paket",
+      tL: "Langgananmu tidak diperpanjang", dL: "Toko aplikasi perlu kamu menekan \"Setuju\" sebelum perpanjangan. Kali ini tidak ditekan, jadi langganan berhenti otomatis. Bukan kamu yang membatalkan.", no: "Nanti saja", noL: "Tidak usah" },
+    th: { tK: "ต้องการสมัครสมาชิกต่อไหม?", dK: "แพ็กเกจของคุณใช้ได้ถึง {d} หลังจากนั้นจะไม่มีการเรียกเก็บเงินอีก หากต้องการใช้ต่อ สมัครใหม่ได้หลังหมดอายุ ประวัติการเรียนจะยังอยู่ครบ", okK: "รับทราบ", opt: "กดผิด / ไม่ได้ตั้งใจยกเลิก", tA: "เปิดการต่ออายุอัตโนมัติอีกครั้งไหม?", dA: "การสมัครสมาชิกของคุณยังใช้งานได้ เปิดหน้าการสมัครสมาชิกของสโตร์ เลือกแอปนี้ แล้วเปิดการต่ออายุอีกครั้ง แพ็กเกจเดิมจะใช้ต่อได้เลย ไม่มีค่าใช้จ่ายเพิ่มและไม่สะดุด", goA: "เปิดหน้าการสมัครสมาชิก",
+      tB: "ต้องการสมัครสมาชิกต่อไหม?", dB: "การสมัครสมาชิกของคุณหยุดไปแล้ว หากต้องการใช้ต่อ เลือกแพ็กเกจอีกครั้งได้เลย", goB: "ดูแพ็กเกจ",
+      tL: "การสมัครสมาชิกของคุณไม่ได้ต่ออายุ", dL: "สโตร์ต้องให้คุณกด \"ยินยอม\" ก่อนต่ออายุ ครั้งนี้ไม่ได้กด การสมัครสมาชิกจึงหยุดโดยอัตโนมัติ คุณไม่ได้เป็นคนยกเลิก", no: "ไว้ทีหลัง", noL: "ไม่เป็นไร" },
+  };
+  const pick = (lg) => { lg = String(lg || ""); return TX[lg] || TX[lg.split("-")[0]] || (/^zh/.test(lg) ? TX["zh-TW"] : TX.en); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const MANAGE = { APP_STORE: "https://apps.apple.com/account/subscriptions", PLAY_STORE: "https://play.google.com/store/account/subscriptions" };
+  function css() {
+    if (document.getElementById("sr-css")) return;
+    const st = document.createElement("style"); st.id = "sr-css";
+    st.textContent = `
+.sr-bg{position:fixed;inset:0;z-index:9001;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+@media(min-width:560px){.sr-bg{align-items:center}}
+.sr-box{width:100%;max-width:440px;max-height:100%;overflow:auto;box-sizing:border-box;background-color:var(--bg,#fff);background-image:linear-gradient(var(--bg2,#fff),var(--bg2,#fff));color:var(--tx,#1c1c1e);border:1px solid var(--line,#ddd5c0);border-radius:16px;padding:22px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.sr-box h3{margin:0 0 10px;font-size:18px;line-height:1.4}
+.sr-box p{margin:0 0 12px;font-size:14.5px;line-height:1.7;color:var(--tx,#1c1c1e);overflow-wrap:anywhere}
+.sr-box p:last-of-type{margin-bottom:18px}
+.sr-acts{display:flex;gap:10px}
+.sr-acts .btn{flex:1;min-width:0;padding:12px;font-size:15px}
+.sr-acts .sr-no{color:var(--tx2,#6a6a6a)}`;
+    document.head.appendChild(st);
+  }
+  function hit(tag) { if (window.SubRestoreHit) { try { window.SubRestoreHit(tag); } catch (e) {} return; } try { fetch("/api/hit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: "/__restore/" + tag }), keepalive: true }).catch(function () {}); } catch (e) {} }
+  function openManage(url) {
+    try { if (window.ReactNativeWebView) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_STORE", url: url })); return; } } catch (e) {}
+    try { const w = window.open(url, "_blank", "noopener"); if (!w) window.location.href = url; } catch (e) { try { window.location.href = url; } catch (e2) {} }
+  }
+  // o: { lang, ask:{store,cr}, active(訂閱還沒到期), lapsed(被商店自動停掉的), onGo(), onNo(),
+  //      until(毫秒;有給 = 還沒到期但開不回續訂,例如官網刷卡的訂閱:只告訴他用到哪天、到期後再訂), untilText, onPlans()(不給就開 Paywall) }
+  function show(o) {
+    o = o || {};
+    if (document.getElementById("srBg")) return;
+    const L = pick(o.lang), url = o.active ? MANAGE[String((o.ask && o.ask.store) || "")] : "";
+    const keep = !url && o.until > Date.now() ? (o.untilText || (function (d) { return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate(); })(new Date(o.until))) : "";
+    css();
+    const bg = document.createElement("div"); bg.className = "sr-bg cs-bg"; bg.id = "srBg";
+    bg.innerHTML = `<div class="sr-box" role="dialog" aria-modal="true"><h3>${esc(o.lapsed ? L.tL : (url ? L.tA : (keep ? L.tK : L.tB)))}</h3>
+      ${o.lapsed ? `<p>${esc(L.dL)}</p>` : ""}<p>${esc(url ? L.dA : (keep ? L.dK.replace("{d}", keep) : L.dB))}</p>
+      <div class="sr-acts"><button type="button" class="btn sr-no" id="srNo">${esc(keep ? L.okK : (o.lapsed ? L.noL : L.no))}</button><button type="button" class="btn primary" id="srGo">${esc(url ? L.goA : L.goB)}</button></div></div>`;
+    document.body.appendChild(bg);
+    const kind = (o.lapsed ? "lapsed" : "mistake") + (url ? "-manage" : (keep ? "-keep" : "-plans"));
+    hit("show-" + kind);
+    bg.querySelector("#srNo").addEventListener("click", () => { bg.remove(); hit("no-" + kind); try { if (o.onNo) o.onNo(); } catch (e) {} });
+    bg.querySelector("#srGo").addEventListener("click", () => {
+      bg.remove(); hit("go-" + kind);
+      try { if (o.onGo) o.onGo(); } catch (e) {}
+      if (url) openManage(url);
+      else if (o.onPlans) { try { o.onPlans(); } catch (e) {} }
+      else { try { if (window.Paywall && Paywall.show) Paywall.show("restore"); } catch (e) {} }
+    });
+  }
+  window.SubRestore = { show: show, label: (lg) => pick(lg).opt };
 })();

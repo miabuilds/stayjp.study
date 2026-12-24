@@ -219,7 +219,7 @@
             // 取消問卷(2026-11-19):後端標了「自己取消」才載入 cancelsurvey.js 問一次。只在主程式頁和帳號頁問。
             try {
               if (sub && sub.cancelAskAt && sub.willRenew === false && /(app|account)\.html$/.test(location.pathname)) {
-                var _cs = document.createElement('script'); _cs.src = 'cancelsurvey.js?v=2';
+                var _cs = document.createElement('script'); _cs.src = 'cancelsurvey.js?v=3';
                 _cs.onload = function () { try { window.CancelSurvey && CancelSurvey.maybe(sub, user); } catch (e3) {} };
                 document.head.appendChild(_cs);
               }
