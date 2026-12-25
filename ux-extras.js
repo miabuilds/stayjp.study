@@ -509,6 +509,7 @@
       '#jlkPop .jacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}',   // 2026-10-06:五顆鈕(發音/收藏/辭典/Jisho/問小狸)在手機會爆出卡片右邊 → 允許換行
       '#jlkPop .jact{flex:1 1 auto;min-width:0;white-space:nowrap;text-align:center;border:1px solid var(--bd,#e0e0e0);background:var(--bg,#faf9f6);color:var(--tx,#333);border-radius:10px;padding:9px 6px;font-size:13px;font-weight:700;cursor:pointer}',
       '#jlkPop .jact:active{transform:scale(.96)}',
+      '#jlkPop .jact-ask{flex:1 1 100%}','#jlkPop .jacts:has(a.jact) .jact:not(.jact-ask){flex:1 1 40%}',   // 2026-12-25 探長回饋:問小狸跟收藏同一排,拇指按收藏會碰到、白扣一次額度 → 一律獨立一排(跟未收錄詞的卡長一樣)
       '#jlkPop .jreport{display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--tx3,#9a9a9a);text-decoration:none}',
       '#jlkPop .jreport:hover{color:var(--ac,#d4654a);text-decoration:underline}',
       '#jlkPop .jact.on{background:var(--ac,#d4654a);color:#fff;border-color:var(--ac,#d4654a)}',
