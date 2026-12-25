@@ -32,7 +32,7 @@
     if (document.getElementById('igfCss')) return;
     var s = document.createElement('style'); s.id = 'igfCss';
     s.textContent =
-      '.igf-card{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 0;padding:14px;border:1px solid var(--bd);border-radius:16px;background:var(--bg2);color:var(--tx);text-align:left;font:inherit;cursor:pointer;box-sizing:border-box}' +
+      '.igf-card{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:var(--bg2);color:var(--tx);text-align:left;font:inherit;cursor:pointer;box-sizing:border-box}' +
       '.igf-card:active{background:var(--bg3)}' +
       '.igf-ic{flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:rgba(var(--ac-rgb),.1);color:var(--ac);display:flex;align-items:center;justify-content:center}' +
       '.igf-ic svg{width:24px;height:24px}' +
@@ -54,10 +54,14 @@
     return b;
   }
 
+  // 放在「我的 → 學習統計」的考試紀錄上面(頁尾太低沒人看到)
   function addToProfile() {
     var box = document.querySelector('#mn .pf2');
     if (!box || document.getElementById('igfCard')) return;
-    css(); box.appendChild(card());
+    var ic = box.querySelector('.st-section > .st-title [data-ic="clipboard"]');
+    var sec = ic && ic.closest('.st-section');
+    if (!sec) return;
+    css(); sec.parentNode.insertBefore(card(), sec);
   }
 
   function addToMore() {
@@ -75,11 +79,17 @@
   function init() {
     if (!usable()) return;
     addToMore();
-    if (window.Stats && Stats.openProfile && !Stats.__igf) {
-      var orig = Stats.openProfile;
-      Stats.openProfile = function () { var r = orig.apply(this, arguments); try { addToProfile(); } catch (e) {} return r; };
-      Stats.__igf = 1;
+    // 「我的」是整塊重畫的(切子分頁也會重畫)→ 盯著 #mn,有考試紀錄那塊就把卡片補回去
+    var mn = document.getElementById('mn');
+    if (mn && window.MutationObserver) {
+      var busy = 0;
+      new MutationObserver(function () {
+        if (busy) return; busy = 1;
+        setTimeout(function () { busy = 0; try { addToProfile(); } catch (e) {} }, 0);
+      }).observe(mn, { childList: true, subtree: true });
     }
+    try { addToProfile(); } catch (e) {}
   }
+  window.IGFollow = { usable: usable, go: go };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
