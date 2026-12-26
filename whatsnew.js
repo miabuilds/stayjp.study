@@ -26,6 +26,15 @@ const WhatsNew = (() => {
   // ====== 公告清單(新的放最上面)======
   const LIST = [
     {
+      // StayJP 的 IG(2026-12-26 Mia 看過文字)。只給繁中介面;舊版 iPhone App 殼開不了 IG 就不公告(判斷在 ig-follow.js)
+      id: '2026-12-ig-follow', date: '2026-12-26', icon: 'camera',
+      ok: () => { try { return /^zh/.test(lang()) && !!(window.IGFollow && IGFollow.usable()); } catch (e) { return false; } },
+      go: () => { try { if (window.IGFollow) IGFollow.go('whatsnew'); } catch (e) {} },
+      tx: {
+        'zh-TW': { tag: '新消息', t: 'StayJP 的 IG 開張了', d: '每兩天一支短片，教一句在日本用得到的日文。點餐、問路、買東西，滑一下就學一句。', cta: '去追蹤' },
+      },
+    },
+    {
       // 角色聊天＋首頁精簡版(2026-12-20 Mia 看過公告文字)。date 是上線日,真的上線那天要改成當天
       id: '2026-12-char-chat', date: '2026-12-21', icon: 'chat', demos: ['chars', 'today3'],
       go: () => { location.href = 'speak-chat.html'; },
