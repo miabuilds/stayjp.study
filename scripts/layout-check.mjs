@@ -153,7 +153,7 @@ const reset = () => {
 };
 const longWords = () => ((typeof getVocabData === 'function' ? getVocabData('n3') : []) || []).slice().sort((a, b) => ((b.ex && b.ex.j) || '').length - ((a.ex && a.ex.j) || '').length).slice(0, 3);
 const quizQ = (ty) => { Quiz.start(); document.querySelector('#qType [data-v="' + ty + '"]').click(); document.querySelector('#qCount [data-v="10"]').click(); Quiz.begin(); };
-const quizA = () => { const i = document.getElementById('tyInput'); if (i) { i.value = 'あ'; Quiz.submitTyping(); } else { Quiz.pick(0); Quiz.submit(); } };
+const quizA = () => { const i = document.getElementById('tyInput'); if (i) { i.value = 'あ'; Quiz.submitTyping(); } else if (document.querySelector('#quizBox .hw-grid')) { Quiz.markUnknown(); } else { Quiz.pick(0); Quiz.submit(); } };
 // 模擬考整套跑完停在結果頁(弱點分析 + 分數曲線)。prem=true 看 Premium 版,false 看免費的鎖頭示意畫面
 const mockResult = (prem) => {
   const mk = (d, sc) => ({ date: new Date(Date.now() - d * 86400e3).toISOString(), level: 'n3', totalScore: sc, totalQuestions: 50, sections: [], timeUsed: '20:00', passed: sc >= 30,
@@ -182,7 +182,7 @@ const SCREENS = [
   ['複習卡背面', () => { const c = document.querySelector('.srs-card'); if (c) c.click(); }, true],
   ['複習卡打字', () => SRS.setTypeMode && SRS.setTypeMode(true), true],
   ['單字測驗設定', () => Quiz.start()],
-  ...['word2meaning', 'meaning2word', 'reading', 'typing', 'listen', 'cloze'].flatMap(ty => [
+  ...['word2meaning', 'meaning2word', 'reading', 'typing', 'listen', 'cloze', 'handwrite'].flatMap(ty => [
     ['單字測驗 ' + ty + ' 題目', `(${quizQ})('${ty}')`], ['單字測驗 ' + ty + ' 詳解', quizA, true]]),
   ['文法測驗題目', () => { GrammarDrill.start(); const m = document.querySelector('#gdMode [data-v="quiz"]'); if (m) m.click(); GrammarDrill.begin(); }],
   ['文法測驗詳解', () => { const o = document.querySelector('#quizBox .qopt'); if (o) o.click(); const s = document.querySelector('#quizBox .ps-submit, #quizBox .qstart'); if (s) s.click(); }, true],

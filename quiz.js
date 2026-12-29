@@ -26,6 +26,7 @@ const Quiz = (() => {
         <button data-v="typing">${t('type_typing')}</button>
         <button data-v="listen"><i data-ic=headphones></i> ${_pk('聽音選意思', 'Listen → meaning')}</button>
         <button data-v="cloze"><i data-ic=edit></i> ${_pk('例句填空', 'Fill in the sentence')}</button>
+        <button data-v="handwrite"><i data-ic=hand></i> ${_pk('手寫', 'Handwriting')}</button>
       </div></div>
       <div class="qf"><label>範圍</label><div class="qo" id="qRange">
         <button class="on" data-v="all">全部</button>
@@ -101,6 +102,10 @@ const Quiz = (() => {
               'The words in this range are all kana-only, so there is no reading to test. Please pick another type or range.'));
       return;
     }
+    if (quizType === 'handwrite' && !source.some(_hwOk)) {
+      _say(_pk('這個範圍沒有可以手寫的字，請換一個題型或範圍。', 'No words in this range can be used for handwriting. Please pick another type or range.'));
+      return;
+    }
     if (quizType === 'cloze' && !source.some(_clozeOk)) {
       _say(_pk('這個範圍的字沒有可以挖空的例句，請換一個題型或範圍。', 'No example sentences can be used for this range. Please pick another type or range.'));
       return;
@@ -161,6 +166,8 @@ const Quiz = (() => {
   // 「他」類(招呼語、接續詞、なければならない 這種句型)不出填空:同類的字太雜,湊不出像樣的誤答,一眼就能選(2026-12-02 線上重驗時發現)
   function _clozeOk(d) { const p = _plainEx(d); return !!(p && d.w && d.c && d.c !== '他' && p.indexOf(d.w) >= 0 && p.length > String(d.w).length + 2); }
   // 這個題型的選項是「意思」還是「字」
+  // 手寫:只出 1~5 個字、全是漢字/假名的字(有 〜・括號・英文的不出)
+  function _hwOk(d) { return !!(d && d.w && /^[\u3040-\u30ff\u3400-\u9fff々ー]{1,5}$/.test(d.w)); }
   function _optIsMeaning() { return quizType === 'word2meaning' || quizType === 'listen'; }
   function generate(source, distractorPool, count) {
     // 兼容舊呼叫：如果只傳 1~2 個參數，補成同個 pool
@@ -170,6 +177,7 @@ const Quiz = (() => {
     const VD = window.VocabDistract;
     const filtered = quizType === 'reading' ? source.filter(_hasKanji)
       : quizType === 'cloze' ? source.filter(_clozeOk)
+      : quizType === 'handwrite' ? source.filter(_hwOk)
       : quizType === 'listen' ? source          // 聽音題看不到字,不用避開「漢字=中文」的字
       : (VD ? VD.preferOpaque(source, Math.min(count, source.length)) : source);
     // 已經會的字少出:用 SRS 紀錄(每題答完 SRS.record 會寫)把「連續答對、間隔已拉長」的字排到後面,
@@ -218,7 +226,7 @@ const Quiz = (() => {
 
   function disp(item) {
     if (_optIsMeaning()) return typeof cvt==='function'?cvt(item.m):item.m;
-    if (quizType === 'meaning2word') return item.w + (item.w !== item.r ? '（' + item.r + '）' : '');
+    if (quizType === 'meaning2word' || quizType === 'handwrite') return item.w + (item.w !== item.r ? '（' + item.r + '）' : '');
     return item.r;
   }
 
@@ -363,12 +371,15 @@ const Quiz = (() => {
     _sayWord(q.word);
     if (typeof Stats !== 'undefined' && Stats.addToNotebook) Stats.addToNotebook(q.word.w, q.word.r, q.word.m, quizLevel, true);
     if (typeof SRS !== 'undefined' && SRS.record) SRS.record(quizLevel, q.word.w, false);   // 不會 → SRS 記錯，會再排複習
-    results.push({ word: q.word, correct: false, dunno: true, options: q.options, correctIdx: q.correctIdx, typing: quizType === 'typing' });
+    results.push({ word: q.word, correct: false, dunno: true, options: q.options, correctIdx: q.correctIdx, typing: quizType === 'typing', hw: quizType === 'handwrite' });
     if (typeof showToast === 'function') showToast('<i data-ic=bookmark></i> 已加入單字本：' + q.word.w);
     const b = document.getElementById('qDunno');
     if (b) { b.disabled = true; b.style.opacity = '.6'; b.style.cursor = 'default'; }
     // 顯示正解 + 例句詳解卡（「我不會」也要能學到東西）
-    if (quizType === 'typing') {
+    if (quizType === 'handwrite') {
+      _hwLock();
+      const res = document.getElementById('hwRes'); if (res) res.innerHTML = _hwAnsHtml(q.word);
+    } else if (quizType === 'typing') {
       const inp = document.getElementById('tyInput'); if (inp) inp.disabled = true;
       const fb = document.getElementById('tyFeedback');
       if (fb) fb.innerHTML = `<span style="color:var(--ac)">${t('ty_correct_is')}：<b>${q.word.r}</b></span>`;
@@ -379,8 +390,100 @@ const Quiz = (() => {
     _injectExplainNext(q.word);
   }
 
+  // ===== 手寫(2026-12-29,StayTW 用戶回饋 #69 同一個需求:看得懂、會唸,但寫不出來)=====
+  // 看意思＋聽發音 → 在格子裡用手指寫日文的寫法(漢字＋送り仮名)→ 答え合わせ:正解並排 → 自己判斷寫對沒。
+  // 日文寫法跟中文不同的字(気/氣、駅/驛、歩/步)最容易寫錯,這題型正好練到。不做筆順判定。
+  let hwInk = false;
+  function renderHandwrite() {
+    const q = questions[current];
+    const main = typeof cvt === 'function' ? cvt(q.word.m) : q.word.m;
+    const chars = [...q.word.w], n = chars.length;
+    const box = document.getElementById('quizBox');
+    const avail = Math.min(box.clientWidth || 340, 520) - 24;
+    const sz = Math.max(56, Math.min(n === 1 ? 190 : 140, Math.floor((avail - (n - 1) * 8) / n)));
+    hwInk = false;
+    box.innerHTML = `
+      <div class="qhd"><span>${current+1} / ${questions.length}</span><span>${t('quiz_score', { n: score })}</span><button class="qclose" style="width:auto;margin:0;padding:2px 10px" onclick="Quiz.close()"><i data-ic=x></i></button></div>
+      <div class="qprompt"><div class="qmain">${main}</div>
+        <div style="margin-top:10px"><button type="button" class="q-listen q-listen-sm" onclick="Quiz.sayNow()" aria-label="${_pk('再聽一次', 'Play again')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg></button></div>
+        <div class="qsub">${_pk('用日文的寫法寫出來（漢字＋假名）', 'Write it the Japanese way (kanji + kana)')}</div></div>
+      ${dunnoBtnHtml()}
+      <div class="hw-grid">${chars.map(() => `<div class="hw-cell" style="width:${sz}px;height:${sz}px"><div class="hw-guide"></div><canvas></canvas></div>`).join('')}</div>
+      <div class="hw-tools" id="hwTools">
+        <button type="button" class="qstart hw-clear" onclick="Quiz.hwClear()">${_pk('清除', 'Clear')}</button>
+        <button type="button" class="qstart" onclick="Quiz.hwCheck()">${_pk('對答案', 'Check')}</button>
+      </div>
+      <div id="hwRes"></div>`;
+    picked = null; judged = false;
+    _css();
+    box.querySelectorAll('.hw-cell canvas').forEach(cv => _hwInit(cv, sz));
+    sayNow();
+  }
+  function _hwInit(cv, sz) {
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = sz * dpr; cv.height = sz * dpr;
+    const g = cv.getContext('2d');
+    g.scale(dpr, dpr); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = getComputedStyle(document.body).getPropertyValue('--tx').trim() || '#222';
+    g.lineWidth = Math.max(4, sz / 26);
+    let down = false, lx = 0, ly = 0;
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * sz / r.width, (e.clientY - r.top) * sz / r.height]; };
+    cv.addEventListener('pointerdown', e => {
+      if (cv.dataset.lock) return;
+      e.preventDefault(); down = true; hwInk = true; [lx, ly] = pos(e);
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      g.beginPath(); g.arc(lx, ly, g.lineWidth / 2, 0, Math.PI * 2); g.fillStyle = g.strokeStyle; g.fill();
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!down) return; e.preventDefault();
+      const [x, y] = pos(e);
+      g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y;
+    });
+    const up = () => { down = false; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+  }
+  function _hwLock() { document.querySelectorAll('#quizBox .hw-cell canvas').forEach(cv => cv.dataset.lock = '1'); const tl = document.getElementById('hwTools'); if (tl) tl.remove(); }
+  function hwClear() {
+    document.querySelectorAll('#quizBox .hw-cell canvas').forEach(cv => { if (!cv.dataset.lock) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); });
+    hwInk = false;
+  }
+  function _hwAnsHtml(word) {
+    const cell = document.querySelector('#quizBox .hw-cell'), sz = cell ? cell.offsetWidth : 110;
+    return `<div class="hw-lab">${_pk('正確寫法', 'Answer')}</div>
+      <div class="hw-ans" lang="ja">${[...word.w].map(c => `<span style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .72)}px">${c}</span>`).join('')}</div>
+      ${word.w !== word.r ? `<div class="hw-read" lang="ja">${word.r}</div>` : ''}`;
+  }
+  function hwCheck() {
+    const q = questions[current];
+    if (judged || !q) return;
+    if (!hwInk) { if (typeof showToast === 'function') showToast(_pk('先在格子裡寫寫看', 'Write in the boxes first')); return; }
+    _hwLock();
+    const d = document.getElementById('qDunno'); if (d) { d.disabled = true; d.style.opacity = '.5'; d.style.cursor = 'default'; }
+    document.getElementById('hwRes').innerHTML = _hwAnsHtml(q.word) + `
+      <div class="hw-ask">${_pk('跟自己寫的比比看，寫對了嗎？', 'Compare with your writing. Did you get it?')}</div>
+      <div class="hw-self" id="hwSelf">
+        <button type="button" class="qstart hw-no" onclick="Quiz.hwGrade(false)"><i data-ic=x></i> ${_pk('沒寫對', 'Not quite')}</button>
+        <button type="button" class="qstart" onclick="Quiz.hwGrade(true)"><i data-ic=check></i> ${_pk('寫對了', 'Got it')}</button>
+      </div>`;
+    _sayWord(q.word);
+    const r = document.getElementById('hwRes'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function hwGrade(ok) {
+    const q = questions[current];
+    const self = document.getElementById('hwSelf');
+    if (judged || !q || !self) return;
+    self.remove();
+    const ask = document.querySelector('#quizBox .hw-ask'); if (ask) ask.remove();
+    if (ok) score++;
+    results.push({ word: q.word, correct: ok, hw: true });
+    if (typeof SRS !== 'undefined' && SRS.record) SRS.record(quizLevel, q.word.w, ok);
+    if (!ok && typeof Stats !== 'undefined' && Stats.addToNotebook) Stats.addToNotebook(q.word.w, q.word.r, q.word.m, quizLevel, true);
+    _injectExplainNext(q.word, ok ? '' : '<div class="q-why"><i data-ic=x></i> ' + _pk('沒關係，再看一次正確寫法，這個字會再排進複習。', 'No problem. Take another look at the answer; this word will come back in your reviews.') + _savedNote() + '</div>');
+  }
+
   function renderQ() {
     if (quizType === 'typing') { renderTyping(); return; }
+    if (quizType === 'handwrite') { renderHandwrite(); return; }
     const q = questions[current];
     const box = document.getElementById('quizBox');
     let main, sub;
@@ -425,6 +528,17 @@ const Quiz = (() => {
       + '#qSubmit{margin-top:14px}#qSubmit:disabled{opacity:.4!important;cursor:default}'
       + '.q-listen{width:88px;height:88px;border-radius:50%;border:0;background:var(--ac);color:#fff;cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.14)}.q-listen{padding:0}.q-listen svg{width:40px;height:40px;display:block;margin:auto}.q-listen:active{transform:scale(.96)}'
       + '.qmain:has(.q-sent){font-size:19px !important;line-height:2.1 !important;font-weight:600;text-align:left}.q-blank{color:var(--ac);font-weight:800;letter-spacing:1px;margin:0 2px}'
+      + '.q-listen-sm{width:52px;height:52px;box-shadow:0 4px 12px rgba(0,0,0,.12)}.q-listen-sm svg{width:24px;height:24px}'
+      + '.quiz-box:has(#qDunno):has(.hw-grid)>.qprompt{flex:0 0 auto!important;padding:6px 0 4px!important;gap:8px!important}.quiz-box:has(#qDunno):has(.hw-grid) .qmain{font-size:clamp(26px,7.5vw,36px)!important}.quiz-box:has(.hw-grid) .qsub{margin-top:2px}'
+      + '.hw-grid,.hw-ans{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px auto 0}'
+      + '.hw-cell{position:relative;border:2px solid var(--bd);border-radius:12px;background:var(--bg2);touch-action:none}'
+      + '.hw-cell canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:10px}'
+      + '.hw-guide{position:absolute;inset:0;pointer-events:none;opacity:.55;background:linear-gradient(var(--bd),var(--bd)) center/100% 1px no-repeat,linear-gradient(var(--bd),var(--bd)) center/1px 100% no-repeat}'
+      + '.hw-tools,.hw-self{display:flex;gap:12px;justify-content:center;margin-top:14px}.hw-tools .qstart,.hw-self .qstart{flex:1;max-width:180px;margin:0}'
+      + '.hw-clear,.hw-no{background:var(--bg3)!important;color:var(--tx)!important}'
+      + '.hw-lab{font-size:12px;color:var(--tx3);text-align:center;margin:16px 0 6px}'
+      + '.hw-ans span{display:flex;align-items:center;justify-content:center;border:2px solid var(--ac);border-radius:12px;background:var(--bg);color:var(--tx);font-family:"YuKyokasho","UD Digi Kyokasho N-R","Klee","Hiragino Sans","Noto Sans JP",sans-serif}'
+      + '.hw-read{text-align:center;font-size:15px;color:var(--tx2);margin-top:6px}.hw-ask{text-align:center;font-size:14px;color:var(--tx2);margin-top:12px}'
       + '.q-why{margin-top:12px;padding:11px 14px;border-radius:10px;border:1px solid var(--wrong-bd);background:var(--wrong-bg);color:var(--wrong-tx);font-size:13.5px;line-height:1.7;text-align:left}';
     document.head.appendChild(st);
   }
@@ -520,6 +634,8 @@ const Quiz = (() => {
           const ca = r.typing ? r.word.r : disp(r.word);
           return `<div class="qr ng"><span class="qrc"><i data-ic=bookmark></i></span> ${summary}　${t('ty_correct_is')}：${ca}${exLine}</div>`;
         }
+        // 手寫題錯:沒有「選了什麼」,只列正確寫法
+        if (r.hw) return `<div class="qr ng"><span class="qrc"><i data-ic=x></i></span> ${summary}${exLine}</div>`;
         // 打字題錯：顯示你打的 + 正解
         if (r.typing) {
           return `<div class="qr ng"><span class="qrc"><i data-ic=x></i></span> ${summary}　${t('ty_you_typed')}：${r.typed || '—'} → ${t('ty_correct_is')}：${r.word.r}${exLine}</div>`;
@@ -540,6 +656,6 @@ const Quiz = (() => {
     renderQ();
   }
 
-  return { start, begin, answer, pick, submit, close, toggleKanji, retrySame, submitTyping, genPhoneticConfusables, markUnknown, sayExample, sayNow };
+  return { start, begin, answer, pick, submit, close, toggleKanji, retrySame, submitTyping, genPhoneticConfusables, markUnknown, sayExample, sayNow, hwClear, hwCheck, hwGrade };
 })();
 window.Quiz = Quiz;   // const 不會上 window:path.js 用 root.Quiz.genPhoneticConfusables 拿讀音混淆項,以前一直拿不到
