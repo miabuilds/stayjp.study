@@ -8,7 +8,7 @@ import * as functions from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import * as admin from "firebase-admin";
 import { GoogleAuth } from "google-auth-library";
-import { getAiConfig, consumeQuota } from "./ai-quota";
+import { getAiConfig, consumeQuota, isPremiumUser } from "./ai-quota";
 
 if (admin.apps.length === 0) admin.initializeApp();
 
@@ -30,25 +30,56 @@ const EL_CHAR: Record<string, [string, string]> = {
   aoi: ["lhTvHflPVOqgSWyuWQry", "f2"],
   ren: ["pUgmTF2V1ptIKsYb6qON", "m"],
 };
-// ElevenLabs 按字計費、點數是預付的 → 全站每天最多幾句,超過就退回 Google。
-// 2026-12-21 Mia:「先做每日上限」→ 預設 200 句(原本 3000 等於沒設);config/ai 的 elDaily 可以不部署直接調。
-const EL_DAILY_CAP = 200;
+// ElevenLabs 按字計費、點數是預付的 → 全站每天有上限,超過就退回 Google。
+// 2026-12-21 Mia:「先做每日上限」→ 200 句。
+// 2026-12-29:12/21 升級的點數 8 天用完 → 上限改成照「字元」算(句子長短差很多,照句數擋不住);
+//   config/ai 的 elDailyChars 可以不部署直接調。失敗的那次把字元退回去;
+//   ElevenLabs 回「額度用完」後 30 分鐘內不再去問(省一趟來回,使用者不用多等)。
+const EL_DAILY_CHARS = 1200;
+const elDay = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 async function elQuota(chars: number, cap: number): Promise<boolean> {
   try {
-    const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-    const ref = admin.firestore().doc("counters/tts_el_" + day);
+    const ref = admin.firestore().doc("counters/tts_el_" + elDay());
     return await admin.firestore().runTransaction(async (tx) => {
       const d: any = (await tx.get(ref)).data() || {};
-      if ((d.n || 0) >= cap) return false;
+      if ((d.chars || 0) + chars > cap) return false;
       tx.set(ref, { n: (d.n || 0) + 1, chars: (d.chars || 0) + chars }, { merge: true });
       return true;
     });
   } catch { return false; }   // 計數壞了就不用按字計費的那條路
 }
+async function elRefund(chars: number): Promise<void> {
+  try {
+    await admin.firestore().doc("counters/tts_el_" + elDay()).set(
+      { n: admin.firestore.FieldValue.increment(-1), chars: admin.firestore.FieldValue.increment(-chars) }, { merge: true });
+  } catch { /* 退不回去就算了,只會讓當天少用一點 */ }
+}
+// 好聲音(ElevenLabs)只給付費用戶;免費帳號一共可以試聽幾句(預設 5,一生一次;config/ai 的 elFreeTrial 可調)(2026-12-29 Mia)。
+const EL_FREE_TRIAL = 5;
+async function elTrialLeft(uid: string, max: number): Promise<boolean> {
+  try { const d: any = (await admin.firestore().doc("el_trial/" + uid).get()).data() || {}; return Number(d.n || 0) < max; } catch { return false; }
+}
+async function elTrialUse(uid: string): Promise<void> {
+  try { await admin.firestore().doc("el_trial/" + uid).set({ n: admin.firestore.FieldValue.increment(1) }, { merge: true }); } catch { /* ignore */ }
+}
+let elDownUntil = 0;   // 這台執行個體記得的「額度用完」時間;另外寫一份到 Firestore 給其他執行個體看
+async function elIsDown(): Promise<boolean> {
+  if (Date.now() < elDownUntil) return true;
+  try {
+    const d: any = (await admin.firestore().doc("counters/tts_el_down").get()).data() || {};
+    if (Number(d.until) > Date.now()) { elDownUntil = Number(d.until); return true; }
+  } catch { /* 讀不到就當作沒壞 */ }
+  return false;
+}
+async function elMarkDown(): Promise<void> {
+  elDownUntil = Date.now() + 30 * 60 * 1000;
+  try { await admin.firestore().doc("counters/tts_el_down").set({ until: elDownUntil }); } catch { /* ignore */ }
+}
 async function elevenSpeak(voiceId: string, text: string, cap: number): Promise<string | null> {
   let key = "";
   try { key = ELEVENLABS_API_KEY.value(); } catch { key = ""; }
   if (!key) return null;
+  if (await elIsDown()) return null;
   if (!(await elQuota(text.length, cap))) return null;
   try {
     const r = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + voiceId + "?output_format=mp3_44100_64", {
@@ -57,9 +88,15 @@ async function elevenSpeak(voiceId: string, text: string, cap: number): Promise<
       signal: (AbortSignal as any).timeout ? (AbortSignal as any).timeout(20000) : undefined,
       body: JSON.stringify({ text, model_id: "eleven_v3", language_code: "ja" }),   // 試聽時用的同一組設定
     });
-    if (!r.ok) { console.warn("[tts-el] " + r.status); return null; }
+    if (!r.ok) {
+      const et = await r.text().catch(() => "");
+      console.warn("[tts-el] " + r.status + " " + et.slice(0, 120));
+      if (/quota_exceeded/.test(et)) await elMarkDown();
+      await elRefund(text.length);
+      return null;
+    }
     return Buffer.from(await r.arrayBuffer()).toString("base64");
-  } catch { return null; }
+  } catch { await elRefund(text.length); return null; }
 }
 
 export const ttsSpeak = functions.onRequest(
@@ -84,11 +121,14 @@ export const ttsSpeak = functions.onRequest(
       let vKey = voice || "f";
       if (Object.prototype.hasOwnProperty.call(EL_CHAR, vKey)) {
         const [elId, back] = EL_CHAR[vKey];
-        const capRaw = Number((cfg as any).elDaily);
+        const capRaw = Number((cfg as any).elDailyChars);
         // 角色的名字寫成漢字時 ElevenLabs 會念成別的音(蓮 → はす,2026-12-23 錄開場白時抓到)→ 送去念之前換成假名;畫面上的字不變
         const say = text.slice(0, 400).replace(/蓮/g, "れん");
-        const b64 = await elevenSpeak(elId, say, Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : EL_DAILY_CAP);
-        if (b64) { res.json({ audio: b64, engine: "elevenlabs" }); return; }
+        const trialRaw = Number((cfg as any).elFreeTrial);
+        const paid = isAdmin || (await isPremiumUser(decoded.uid));
+        const trial = !paid && (await elTrialLeft(decoded.uid, Number.isFinite(trialRaw) && trialRaw >= 0 ? trialRaw : EL_FREE_TRIAL));
+        const b64 = paid || trial ? await elevenSpeak(elId, say, Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : EL_DAILY_CHARS) : null;
+        if (b64) { if (trial) await elTrialUse(decoded.uid); res.json({ audio: b64, engine: "elevenlabs" }); return; }
         vKey = back;
       }
       const voiceName = VOICES[vKey] || VOICES.f;
