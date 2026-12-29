@@ -302,7 +302,7 @@
         if (!(window.ReactNativeWebView && window.ReactNativeWebView.postMessage)) return;
         var lng = (window.localStorage && localStorage.getItem('ui_lang')) || 'zh-TW';
         // 看方案不用登入 → 一律開 paywall;真的要訂閱(按 CTA)時 paywall 內才要求登入
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: lng }));
+        try{gtag('event','paywall_view',{src:'app'})}catch(_e){} window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: lng }));
       } catch (_) {}
     }, true);
   }

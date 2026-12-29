@@ -346,7 +346,7 @@
       if (window.STAYJP_NATIVE && window.STAYJP_NATIVE.isNativeApp && window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
         const lng = uiLang();
         // 看方案不用登入 → 一律開 paywall;訂閱才要求登入(paywall 內處理)
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: lng }));
+        try{gtag('event','paywall_view',{src:'app'})}catch(_e){} window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: lng }));
         return;
       }
     } catch (_) {}

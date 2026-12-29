@@ -123,7 +123,7 @@ const VoicePick = (() => {
     try { if (root.ToolQuota && root.ToolQuota.goToPlans) { close(); root.ToolQuota.goToPlans(); return; } } catch (e) {}
     try {
       if (root.STAYJP_NATIVE && root.STAYJP_NATIVE.isNativeApp && root.ReactNativeWebView && root.ReactNativeWebView.postMessage) {
-        close(); root.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: (localStorage.getItem('ui_lang') || 'zh-TW') })); return;
+        close(); try{gtag('event','paywall_view',{src:'app'})}catch(_e){} root.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: (localStorage.getItem('ui_lang') || 'zh-TW') })); return;
       }
     } catch (e) {}
     location.href = 'pricing.html';

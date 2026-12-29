@@ -89,7 +89,7 @@
     };
     const restore = (lapsed, more) => R.show(Object.assign({ lang: lang(), ask: { store: store }, active: act && !!store, lapsed: lapsed, until: act ? Number(sub.expiresAt) : 0,
       onPlans: () => {
-        if (native) { try { window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_PAYWALL", lang: lang() })); } catch (e) {} return; }
+        if (native) { try { try{gtag('event','paywall_view',{src:'app'})}catch(_e){} window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_PAYWALL", lang: lang() })); } catch (e) {} return; }
         location.href = "pricing.html";
       } }, more || {}));
     if (R && why === "PRICE_INCREASE" && !sub._asked) {
@@ -197,8 +197,9 @@
       if (isNative()) {
         // App 內一律開原生付費牆(商店內購),不導去官網價格頁
         try {
-          if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage)
-            window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_PAYWALL", lang: lang() }));
+          if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
+            try{gtag('event','paywall_view',{src:'app'})}catch(_e){} window.ReactNativeWebView.postMessage(JSON.stringify({ type: "OPEN_PAYWALL", lang: lang() }));
+          }
         } catch (e) {}
         return;
       }

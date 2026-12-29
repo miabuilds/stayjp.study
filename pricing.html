@@ -419,7 +419,11 @@ a:hover{text-decoration:underline}
     // 徹底清掉綠界/PayPal/信用卡等外部金流字眼與連結(App Store 3.1.1 反導流)。
     function stayjpScrubPricing(){
       try {
-        if (!(window.STAYJP_NATIVE && window.STAYJP_NATIVE.isNativeApp)) return;
+        if (!(window.STAYJP_NATIVE && window.STAYJP_NATIVE.isNativeApp)) {
+          // 網頁版:價目表被打開一次 = 付費牆曝光一次(總部的「付費牆曝光」讀這個事件)
+          if (!window.__pwvSent) { window.__pwvSent = 1; try{gtag('event','paywall_view',{src:'web'})}catch(_e){} }
+          return;
+        }
         var main = document.querySelector('main.main');
         if (!main) return;
         // App 內不渲染「升級 Premium」卡(避免被導到本頁時閃那張中間頁);只放中性 placeholder,
@@ -432,7 +436,7 @@ a:hover{text-decoration:underline}
             var u = (window.firebase && firebase.auth && firebase.auth().currentUser) || null;
             var _lng = (window.localStorage && localStorage.getItem('ui_lang')) || 'zh-TW';
             // 看方案不用登入 → 一律開 paywall(帶 lang 讓原生跟著繁/簡);訂閱才在 paywall 內要求登入。
-            window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: _lng }));
+            try{gtag('event','paywall_view',{src:'app'})}catch(_e){} window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'OPEN_PAYWALL', lang: _lng }));
           } catch(_) {}
         }
         document.getElementById('iapGo').onclick = iapOpen;

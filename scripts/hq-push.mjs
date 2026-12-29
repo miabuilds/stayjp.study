@@ -67,7 +67,8 @@ for (const d of (await db.collection('ref_codes').get()).docs) {
   partners.push({ code: d.id, name: c.kol || c.display_name || '', email: c.email || c.payout_email || '', rate_pct: typeof c.commission_pct === 'number' ? c.commission_pct : 20, active: c.active !== false });
 }
 // 流量:GA4 每日活躍用戶/工作階段/瀏覽(需要 Actions 的 OAUTH_* + GA4_PROPERTY_ID;本機沒有就略過,欄位維持上次的值)
-let gaOk = false;
+const PW_SINCE = '2026-12-29'; // 付費牆曝光事件上線日,要跟 stayhq worker.js 的 PRODUCTS.stayjp.paywallSince 一樣
+let gaOk = false, pwOk = false;
 try {
   if (process.env.OAUTH_REFRESH_TOKEN && process.env.GA4_PROPERTY_ID) {
     const tk = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -81,6 +82,19 @@ try {
       if (k < dayTW(since)) continue;
       const x = D(k); x.visitors = Number(row.metricValues[0].value) || 0; x.pageviews = Number(row.metricValues[1].value) || 0;
     }
+    // 付費牆曝光(2026-12-29 起才有記):網頁=價目表被打開、App=原生付費牆被叫出來,兩邊都送 GA 事件 paywall_view
+    try {
+    const pw = await (await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${process.env.GA4_PROPERTY_ID}:runReport`, { method: 'POST', headers: { Authorization: `Bearer ${tk.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dateRanges: [{ startDate: `${n}daysAgo`, endDate: 'today' }], dimensions: [{ name: 'date' }], metrics: [{ name: 'eventCount' }],
+        dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { matchType: 'EXACT', value: 'paywall_view' } } }, limit: 400 }) })).json();
+    if (pw.error) throw new Error('GA paywall_view: ' + (pw.error.message || 'error'));
+    for (const row of pw.rows || []) {
+      const d = row.dimensionValues[0].value; const k = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+      if (k < dayTW(since) || k < PW_SINCE) continue;
+      D(k).paywall_n = Number(row.metricValues[0].value) || 0;
+    }
+    pwOk = true;
+    } catch (e) { console.log('付費牆曝光沒抓到(這次不送,總部保留原值):' + e.message); }
     gaOk = true;
   }
 } catch (e) { console.error('GA 抓失敗(流量欄位略過):', e.message); }
@@ -141,6 +155,8 @@ const rows = Object.values(days).sort((a, b) => (a.day < b.day ? -1 : 1)).map((r
   ...r,
   new_users: authOk ? r.new_users : null,
   visitors: gaOk ? (r.visitors || 0) : null, pageviews: gaOk ? (r.pageviews || 0) : null,
+  // 開始記之前的日子送 null(總部保留原值),之後沒事件的日子是真的 0
+  paywall_n: pwOk && r.day >= PW_SINCE ? (r.paywall_n || 0) : null,
 }));
 console.log(`StayJP 近 ${DAYS} 天:${rows.length} 天有資料,夥伴碼 ${partners.length} 組,家族價名單 ${family.length} 人,未處理回饋 ${feedback.length} 則`);
 for (const r of rows.slice(-(Number(process.env.SHOW) || 7))) console.log(`  ${r.day}  ${r.paid_n} 筆  毛 NT$${r.gross_twd}  淨≈NT$${Math.round(r.net_twd)}  退 ${r.refund_n}  試用 ${r.trial_n}  新帳號 ${r.new_users}`);
