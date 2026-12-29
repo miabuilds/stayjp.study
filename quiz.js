@@ -93,6 +93,7 @@ const Quiz = (() => {
       + '#quizBox .qgrid button:active{transform:scale(.96)}'
       + '#quizBox:has(>.qf)>.qstart{border-radius:16px;min-height:54px;font-size:17px!important;font-weight:800;letter-spacing:.04em;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 30%,transparent);transition:transform .15s ' + E + ',box-shadow .2s!important}'
       + '#quizBox:has(>.qf)>.qstart:active{transform:scale(.97);box-shadow:0 3px 10px color-mix(in srgb,var(--ac) 25%,transparent)}'
+      + '#quizBox .qf:has(+.qstart){margin-bottom:22px}'
       + '#quizBox:has(>.qf)>.qclose{border:0;background:transparent;color:var(--tx2)}'
       + 'html[data-fs=xlarge] #quizBox .qgrid{grid-template-columns:1fr}'
       + '@media(prefers-reduced-motion:reduce){#quizBox .qseg .qseg-ind,#quizBox .qgrid button,#quizBox .qgrid button i{transition:none!important}}';
@@ -421,7 +422,7 @@ const Quiz = (() => {
     if (typeof Stats !== 'undefined' && Stats.addToNotebook) Stats.addToNotebook(q.word.w, q.word.r, q.word.m, quizLevel, true);
     if (typeof SRS !== 'undefined' && SRS.record) SRS.record(quizLevel, q.word.w, false);   // 不會 → SRS 記錯，會再排複習
     results.push({ word: q.word, correct: false, dunno: true, options: q.options, correctIdx: q.correctIdx, typing: quizType === 'typing', hw: quizType === 'handwrite' });
-    if (typeof showToast === 'function') showToast('<i data-ic=bookmark></i> 已加入單字本：' + q.word.w);
+    if (typeof showToast === 'function') showToast(_pk('已加入單字本：', 'Added to your word list: ') + q.word.w);
     const b = document.getElementById('qDunno');
     if (b) { b.disabled = true; b.style.opacity = '.6'; b.style.cursor = 'default'; }
     // 顯示正解 + 例句詳解卡（「我不會」也要能學到東西）
