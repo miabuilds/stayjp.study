@@ -14,40 +14,89 @@ const Quiz = (() => {
   function start() {
     const box = document.getElementById('quizBox');
     box.innerHTML = `
-      <h3 style="margin-bottom:8px">${t('quiz_title')}</h3>
-      <div class="qf"><label>${t('quiz_level')}</label><div class="qo" id="qLevel">
+      <h3 class="qs-title">${t('quiz_title')}</h3>
+      <div class="qf"><label>${t('quiz_level')}</label><div class="qo qseg" id="qLevel">
         <button class="on" data-v="n5">N5</button><button data-v="n4">N4</button>
         <button data-v="n3">N3</button><button data-v="n2">N2</button><button data-v="n1">N1</button>
       </div></div>
-      <div class="qf"><label>${t('quiz_type')}</label><div class="qo" id="qType">
-        <button class="on" data-v="word2meaning">${t('type_ja_zh')}</button>
-        <button data-v="meaning2word">${t('type_zh_ja')}</button>
-        <button data-v="reading">${t('type_reading')}</button>
-        <button data-v="typing">${t('type_typing')}</button>
-        <button data-v="listen"><i data-ic=headphones></i> ${_pk('聽音選意思', 'Listen → meaning')}</button>
-        <button data-v="cloze"><i data-ic=edit></i> ${_pk('例句填空', 'Fill in the sentence')}</button>
-        <button data-v="handwrite"><i data-ic=hand></i> ${_pk('手寫', 'Handwriting')}</button>
+      <div class="qf"><label>${t('quiz_type')}</label><div class="qo qgrid" id="qType">
+        <button class="on" data-v="word2meaning"><i data-ic=eye></i><span>${t('type_ja_zh')}</span></button>
+        <button data-v="meaning2word"><i data-ic=globe></i><span>${t('type_zh_ja')}</span></button>
+        <button data-v="reading"><i data-ic=speak></i><span>${t('type_reading')}</span></button>
+        <button data-v="typing"><i data-ic=grid></i><span>${t('type_typing')}</span></button>
+        <button data-v="listen"><i data-ic=headphones></i><span>${_pk('聽音選意思', 'Listen → meaning')}</span></button>
+        <button data-v="cloze"><i data-ic=clipboard></i><span>${_pk('例句填空', 'Fill in the sentence')}</span></button>
+        <button data-v="handwrite"><i data-ic=edit></i><span>${_pk('手寫', 'Handwriting')}</span></button>
       </div></div>
-      <div class="qf"><label>範圍</label><div class="qo" id="qRange">
+      <div class="qf"><label>範圍</label><div class="qo qseg" id="qRange">
         <button class="on" data-v="all">全部</button>
-        <button data-v="today"><i data-ic=book></i> 今日學習</button>
+        <button data-v="today">今日學習</button>
         <button data-v="new">還沒學過</button>
       </div></div>
-      <div class="qf"><label>${t('quiz_count')}</label><div class="qo" id="qCount">
+      <div class="qf"><label>${t('quiz_count')}</label><div class="qo qseg" id="qCount">
         <button data-v="10">10</button><button class="on" data-v="20">20</button><button data-v="50">50</button>
       </div></div>
       <button class="qstart" onclick="Quiz.begin()">${t('quiz_start')}</button>
       <button class="qclose" onclick="Quiz.close()">${t('quiz_cancel')}</button>`;
+    _cssSet();
     box.querySelectorAll('.qo').forEach(g => {
+      if (g.classList.contains('qseg')) g.insertAdjacentHTML('afterbegin', '<span class="qseg-ind" aria-hidden="true"></span>');
       g.querySelectorAll('button').forEach(b => {
-        b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); };
+        b.onclick = () => {
+          if (b.classList.contains('on')) return;
+          g.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+          _segMove(g, true);
+        };
       });
     });
+    // 等面板滑上來、字型排好後再量位置(不量的話指示塊會停在 0 寬)
+    const _segAll = () => box.querySelectorAll('.qseg').forEach(g => _segMove(g, false));
+    requestAnimationFrame(() => requestAnimationFrame(_segAll));
+    setTimeout(_segAll, 350);
+    if (!window.__qsegRz) { window.__qsegRz = 1; addEventListener('resize', () => document.querySelectorAll('#quizBox .qseg').forEach(g => _segMove(g, false))); }
     // 等級預設跟著目前在看的等級(以前固定停在 N5:在 N2 的人沒注意就會做到 N5 的題)
     try { const cb = typeof currentLevel !== 'undefined' && box.querySelector('#qLevel button[data-v="' + currentLevel + '"]'); if (cb) cb.click(); } catch (e) {}
     if (typeof cvtStaticUI === 'function') cvtStaticUI(box);   // 簡中:把寫死的 範圍/全部/今日學習 轉簡(設定框無日文,安全)
     document.getElementById('quizBg').classList.add('show');
     try { if (window.Path && Path.fullOn) Path.fullOn(); } catch (e) {}   // 2026-11-29 跟複習卡同一套整頁面板(之前只有這裡還是小彈窗)
+  }
+
+  // ===== 設定頁的按鈕(2026-12-29 Mia:「按鈕可以好看一點嗎 uiux 優化下 絲滑點」)=====
+  // 級別／範圍／題數 = 分段切換:選中的白色滑塊會滑過去;題型 = 兩欄卡片(圖示＋字),選中有主色框＋淡底。
+  function _segMove(g, anim) {
+    const ind = g.querySelector('.qseg-ind'), on = g.querySelector('button.on');
+    if (!ind || !on || !on.offsetWidth) return;
+    if (!anim) ind.style.transition = 'none';
+    ind.style.width = on.offsetWidth + 'px'; ind.style.height = on.offsetHeight + 'px';
+    ind.style.transform = 'translate3d(' + on.offsetLeft + 'px,' + on.offsetTop + 'px,0)';
+    ind.style.opacity = '1';
+    if (!anim) { void ind.offsetWidth; ind.style.transition = ''; }
+  }
+  function _cssSet() {
+    if (document.getElementById('qSetCss')) return;
+    const st = document.createElement('style'); st.id = 'qSetCss';
+    const E = 'cubic-bezier(.2,.8,.2,1)';
+    st.textContent = '#quizBox .qs-title{margin:2px 0 6px;font-size:22px;font-weight:800;letter-spacing:.01em}'
+      + '#quizBox .qf{margin:16px 0 0}#quizBox .qf>label{font-size:12.5px;font-weight:700;color:var(--tx3);letter-spacing:.06em;margin-bottom:8px}'
+      + '#quizBox .qseg{position:relative;display:flex;flex-wrap:nowrap;gap:0;padding:4px;border-radius:14px;background:var(--bg3);isolation:isolate}'
+      + '#quizBox .qseg .qseg-ind{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:var(--bg2);opacity:0;box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.08);transition:transform .38s ' + E + ',width .38s ' + E + ',opacity .2s;pointer-events:none}'
+      + '#quizBox .qseg button{position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:42px!important;padding:6px 4px!important;border:0!important;border-radius:10px;background:transparent!important;color:var(--tx2)!important;font-size:15px!important;font-weight:600;box-shadow:none!important;transition:color .25s,transform .15s ' + E + '!important;white-space:normal;line-height:1.2;overflow-wrap:anywhere}'
+      + '#quizBox .qseg button.on{color:var(--ac)!important;font-weight:800}'
+      + '#quizBox .qseg button:active{transform:scale(.94)}'
+      + '#quizBox .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
+      + '#quizBox .qgrid button{display:flex;align-items:center;gap:10px;min-height:50px!important;padding:8px 12px!important;border:1.5px solid var(--bd)!important;border-radius:14px;background:var(--bg2)!important;color:var(--tx)!important;font-size:14.5px!important;font-weight:600;text-align:left;line-height:1.3;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;transition:border-color .25s,background-color .25s,box-shadow .25s,transform .15s ' + E + '!important}'
+      + '#quizBox .qgrid button i{flex:none;width:30px;height:30px;border-radius:9px;display:grid!important;place-items:center;background:var(--bg3);color:var(--tx2);transition:background-color .25s,color .25s,transform .35s ' + E + '}'
+      + '#quizBox .qgrid button i svg{width:17px!important;height:17px!important;vertical-align:0!important;display:block}'
+      + '#quizBox .qgrid button span{min-width:0;overflow-wrap:anywhere}'
+      + '#quizBox .qgrid button.on{border-color:var(--ac)!important;background:color-mix(in srgb,var(--ac) 9%,var(--bg2))!important;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 18%,transparent)!important}'
+      + '#quizBox .qgrid button.on i{background:var(--ac);color:#fff;transform:scale(1.06)}'
+      + '#quizBox .qgrid button:active{transform:scale(.96)}'
+      + '#quizBox:has(>.qf)>.qstart{border-radius:16px;min-height:54px;font-size:17px!important;font-weight:800;letter-spacing:.04em;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 30%,transparent);transition:transform .15s ' + E + ',box-shadow .2s!important}'
+      + '#quizBox:has(>.qf)>.qstart:active{transform:scale(.97);box-shadow:0 3px 10px color-mix(in srgb,var(--ac) 25%,transparent)}'
+      + '#quizBox:has(>.qf)>.qclose{border:0;background:transparent;color:var(--tx2)}'
+      + 'html[data-fs=xlarge] #quizBox .qgrid{grid-template-columns:1fr}'
+      + '@media(prefers-reduced-motion:reduce){#quizBox .qseg .qseg-ind,#quizBox .qgrid button,#quizBox .qgrid button i{transition:none!important}}';
+    document.head.appendChild(st);
   }
 
   // 站內提示視窗(不用原生 alert);AppUI 沒載到才退 toast
