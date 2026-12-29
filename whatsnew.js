@@ -26,6 +26,19 @@ const WhatsNew = (() => {
   // ====== 公告清單(新的放最上面)======
   const LIST = [
     {
+      // 單字測驗「手寫」題型(2026-12-29 Mia:「StayJP 也加手寫測驗」,StayTW 用戶回饋 #69 同一個需求)
+      id: '2026-12-handwrite', date: '2026-12-29', icon: 'edit',
+      go: () => { try { Quiz.start(); const b = document.querySelector('#qType button[data-v="handwrite"]'); if (b) b.click(); } catch (e) {} },
+      tx: {
+        'zh-TW': { t: '單字測驗可以手寫了', d: '看意思、聽發音，用手指寫出日文的寫法（漢字＋假名），再跟正確寫法並排對照。「気・駅・歩」這種跟中文不一樣的字最容易寫錯，來練練看。', cta: '寫寫看' },
+        en: { t: 'Handwriting in the vocabulary quiz', d: 'See the meaning, hear the word, and write it the Japanese way (kanji + kana) with your finger. Then compare with the correct characters side by side.', cta: 'Try it' },
+        ko: { t: '단어 퀴즈에서 손글씨를 쓸 수 있어요', d: '뜻을 보고 소리를 들은 뒤, 손가락으로 일본어 표기(한자＋가나)를 써 보세요. 그다음 정답과 나란히 비교할 수 있어요.', cta: '써 보기' },
+        vi: { t: 'Kiểm tra từ vựng giờ có viết tay', d: 'Nhìn nghĩa, nghe âm rồi dùng ngón tay viết theo cách viết tiếng Nhật (kanji + kana). Sau đó so với chữ đúng đặt ngay bên cạnh.', cta: 'Thử ngay' },
+        id: { t: 'Kuis kosakata kini bisa tulis tangan', d: 'Lihat artinya, dengar suaranya, lalu tulis dengan cara penulisan Jepang (kanji + kana) memakai jari. Setelah itu bandingkan dengan tulisan yang benar di sebelahnya.', cta: 'Coba' },
+        th: { t: 'แบบทดสอบคำศัพท์เขียนด้วยมือได้แล้ว', d: 'ดูความหมาย ฟังเสียง แล้วใช้นิ้วเขียนแบบภาษาญี่ปุ่น (คันจิ + คานะ) จากนั้นเทียบกับวิธีเขียนที่ถูกต้องที่วางอยู่ข้าง ๆ', cta: 'ลองเขียน' },
+      },
+    },
+    {
       // StayJP 的 IG(2026-12-26 Mia 看過文字)。只給繁中介面;舊版 iPhone App 殼開不了 IG 就不公告(判斷在 ig-follow.js)
       id: '2026-12-ig-follow', date: '2026-12-26', icon: 'camera',
       ok: () => { try { return /^zh/.test(lang()) && !!(window.IGFollow && IGFollow.usable()); } catch (e) { return false; } },
