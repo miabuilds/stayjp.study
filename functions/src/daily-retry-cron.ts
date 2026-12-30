@@ -47,11 +47,22 @@ export const dailyRetryCron = functions.onSchedule(
       // 否則使用者這期是付過錢的(expiresAt 在未來),失敗的是「下一期續扣」,
       // 提早降 expired 會發生「付費到 7/9、卻 6/28 就顯示已過期」的誤殺。
       const paidPeriodEnded = (sub.expiresAt || 0) <= nowMs();
+      // 2026-12-30:已經是 expired 的人,綠界每月再試扣失敗一次 failed_retries 又會 +1,
+      // 15 天後這裡會再降級一次、再寫一筆假的「Final retry exhausted」→ 只清零,不重寫。
+      if (sub.status === "expired") {
+        if (daysSinceLastFail > FAILED_PAYMENT_GRACE_DAYS) await patchSubscription(uid, { failed_retries: 0 });
+        continue;
+      }
       if (daysSinceLastFail > FAILED_PAYMENT_GRACE_DAYS && paidPeriodEnded) {
+        // 綠界那張定期定額不會因為我們降級而停,之後每月照樣試扣 → 標記起來,
+        // 帳號頁才會給這個人「停止自動扣款」(cancelSubscription 的 expired 分支)。
+        const stillCharging = !!sub.ecpay_order && sub.source === "web" && sub.plan !== "lifetime"
+          && sub.pay_type !== "atm" && sub.pay_type !== "cvs";
         await patchSubscription(uid, {
           status: "expired",
           willRenew: false,
           failed_retries: 0,   // 清零 → 隔天 cron 不再撈到同一人重複降級+重寫假失敗交易(本來會每天洗一筆)
+          ...(stillCharging ? { ecpay_live: true } : {}),
         });
         await writeTransaction({
           uid,

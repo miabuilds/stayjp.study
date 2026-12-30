@@ -65,7 +65,10 @@ export interface SubscriptionDoc {
   // 不能只看 willRenew=false —— ATM/超商、兌換碼、PayPal、贈送本來就是 false,會問錯人。
   cancelAskAt?: number;
   cancelAskTrial?: boolean;    // 試用期內取消
-  cancelAskWhy?: string;       // RevenueCat cancel_reason(UNSUBSCRIBE / PRICE_INCREASE)或 "web"
+  cancelAskWhy?: string;
+  // 2026-12-30:訂閱已降成 expired、但綠界定期定額還在每月試扣 → true。
+  // 前端 account.html 看到才顯示「停止自動扣款」;停掉(或綠界自己終止)後改 false。
+  ecpay_live?: boolean;       // RevenueCat cancel_reason(UNSUBSCRIBE / PRICE_INCREASE)或 "web"
 }
 
 export async function getSubscription(uid: string): Promise<SubscriptionDoc | null> {

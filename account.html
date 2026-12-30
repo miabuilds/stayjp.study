@@ -184,6 +184,10 @@ document.addEventListener('DOMContentLoaded',function(){ function h(){ var n=win
  </div>
 
  <div id="freeActions" style="display:none">
+ <div id="stopChargeBox" class="info-box" style="display:none;margin:14px 0 0">
+ <div style="line-height:1.7">你之前的訂閱因為信用卡扣款沒有成功,已經到期。不過扣款設定還在,每個月仍會再試扣一次。不打算續訂的話,可以在這裡停掉。</div>
+ <button class="btn" id="btnStopCharge" onclick="stopCharge()" style="margin-top:12px">停止自動扣款</button>
+ </div>
  <p style="font-size:13px;color:var(--tx2);margin-top:14px;line-height:1.7">
  免費版能用所有內容瀏覽 + 每個練習工具每天免費 1 次(SRS / 跟讀 / 動詞變化練習等)+ 模考每等級 1 套。
  升級 Premium 解鎖無限次。
@@ -646,6 +650,8 @@ function renderSubscription(sub) {
  const inPeriod = !!(sub.expiresAt && sub.expiresAt > now);
  const isPrem = (sub.status === 'active' || sub.status === 'trialing' || sub.status === 'cancelled') && inPeriod;
  if (!isPrem) {
+ // 訂閱已過期、但綠界定期定額還在每月試扣(後端標 ecpay_live)→ 給「停止自動扣款」
+ try { document.getElementById('stopChargeBox').style.display = (!nativePrem && sub.status === 'expired' && sub.source === 'web' && sub.ecpay_live === true) ? 'block' : 'none'; } catch (e) {}
  if (nativePrem) {
  planLabel.innerHTML = 'Premium <span class="badge b-active">開通同步中</span>';
  rowStatus.style.display = 'none'; rowExpiry.style.display = 'none'; rowRenew.style.display = 'none'; rowSource.style.display = 'none';
@@ -869,6 +875,27 @@ async function deleteAccount() {
   } catch (e) {
     AppUI.alert('刪除失敗:' + e.message);
   }
+}
+
+async function stopCharge() {
+ if (!(await AppUI.confirm('確定停止自動扣款?停止後不會再扣款,之後想訂閱要重新購買。'))) return;
+ const btn = document.getElementById('btnStopCharge');
+ if (btn) { btn.disabled = true; btn.textContent = '處理中…'; }
+ try {
+ const idToken = await currentUser.getIdToken();
+ const res = await fetch(FN_CANCEL, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+ });
+ const data = await res.json();
+ if (!res.ok) { AppUI.alert(data.reason || data.error || '操作失敗'); return; }
+ await AppUI.alert(data.message || '已停止自動扣款。');
+ location.reload();
+ } catch (err) {
+ AppUI.alert('操作失敗:' + err.message);
+ } finally {
+ if (btn) { btn.disabled = false; btn.textContent = '停止自動扣款'; }
+ }
 }
 
 async function cancelRenew() {

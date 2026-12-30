@@ -12,7 +12,7 @@
 
 import crypto from "crypto";
 import axios from "axios";
-import { ecpayConfig, ecpayPeriodActionEndpoint } from "./constants";
+import { ecpayConfig, ecpayPeriodActionEndpoint, ecpayPeriodQueryEndpoint } from "./constants";
 
 /** ECPay 的 URL encode 規則,跟 JS 內建的有幾個差異 */
 function ecpayUrlEncode(str: string): string {
@@ -95,4 +95,29 @@ export async function ecpayPeriodCancel(merchantTradeNo: string): Promise<{ ok: 
   }
   const orderNotFound = /RtnCode=90100150\b/.test(msg) || msg.includes("不存在的訂單");
   return { ok, msg, orderNotFound };
+}
+
+/** 問綠界這張定期定額還會不會扣款(QueryCreditCardPeriodInfo 的 ExecStatus:1=啟用、其餘=已停)。
+ *  回 "live" / "stopped" / "unknown"(查詢失敗或查無此單)。唯讀。 */
+export async function ecpayPeriodState(merchantTradeNo: string): Promise<"live" | "stopped" | "unknown"> {
+  const cfg = ecpayConfig();
+  const params: Record<string, string | number> = {
+    MerchantID: cfg.merchantId,
+    MerchantTradeNo: merchantTradeNo,
+    TimeStamp: Math.floor(Date.now() / 1000),
+  };
+  params.CheckMacValue = checkMacValue(params);
+  try {
+    const r = await axios.post(
+      ecpayPeriodQueryEndpoint(),
+      new URLSearchParams(params as Record<string, string>).toString(),
+      { headers: { "Content-Type": "application/x-www-form-urlencoded" }, timeout: 15000 },
+    );
+    const st = r.data && typeof r.data === "object" ? (r.data as { ExecStatus?: unknown }).ExecStatus : undefined;
+    if (st === undefined || st === null || st === "") return "unknown";
+    return String(st) === "1" ? "live" : "stopped";
+  } catch (e) {
+    console.error("ECPay period query failed:", e);
+    return "unknown";
+  }
 }

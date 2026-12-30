@@ -294,6 +294,8 @@ export const ecpayCallback = functions.onRequest(
           await patchSubscription(uid, {
             failed_retries: (existingSub.failed_retries || 0) + 1,
             last_retry_at: nowMs(),
+            // 已過期還收到綠界的扣款失敗通知 = 那張定期定額還活著 → 帳號頁給「停止自動扣款」
+            ...(existingSub.status === "expired" ? { ecpay_live: true } : {}),
           }).catch(e => console.error("patchSubscription(failed_retries) 失敗(user doc 可能超限):", e));
         }
 

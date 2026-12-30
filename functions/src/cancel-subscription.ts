@@ -8,7 +8,7 @@
 import * as functions from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import { ECPAY_SECRETS, isLifetimePlan } from "./utils/constants";
-import { ecpayPeriodCancel } from "./utils/ecpay";
+import { ecpayPeriodCancel, ecpayPeriodState } from "./utils/ecpay";
 import { getSubscription, patchSubscription, writeTransaction } from "./utils/firestore";
 
 if (admin.apps.length === 0) admin.initializeApp();
@@ -44,6 +44,36 @@ export const cancelSubscription = functions.onRequest(
           error: "wrong_platform",
           reason: "App 訂閱請至「設定 → Apple ID / Google Pay」管理。",
         });
+        return;
+      }
+
+      // 2026-12-30:訂閱因扣款失敗降成 expired,但綠界那張定期定額沒停、每月還在試扣。
+      // 以前這裡一律回 already_cancelled → 用戶畫面是免費版、卻沒有任何地方能停扣款。
+      // 只停綠界的扣款約定,不動 status / expiresAt(本來就沒有權益了)。
+      if (sub.status === "expired" && !isLifetimePlan(sub.plan) && sub.ecpay_order && sub.pay_type !== "atm" && sub.pay_type !== "cvs") {
+        const order = String(sub.ecpay_order);
+        const before = await ecpayPeriodState(order);
+        let stopped = before === "stopped";
+        let note = "綠界已是停止狀態";
+        if (!stopped) {
+          const r = await ecpayPeriodCancel(order);
+          stopped = r.ok || r.orderNotFound;
+          note = r.msg;
+          // 取消回應看不懂時再問一次狀態,以綠界實際狀態為準
+          if (!stopped) stopped = (await ecpayPeriodState(order)) === "stopped";
+        }
+        await writeTransaction({
+          uid, type: "cancel", source: "web", plan: sub.plan, amount_twd: 0,
+          payment_method: "ecpay", external_id: order,
+          status: stopped ? "success" : "failed",
+          note: `過期訂閱停止扣款: ${String(note).slice(0, 300)}`,
+        });
+        if (!stopped) {
+          res.status(500).json({ error: "ecpay_cancel_failed", reason: "綠界端停止扣款失敗,請稍後再試或聯絡客服。" });
+          return;
+        }
+        await patchSubscription(uid, { ecpay_live: false, willRenew: false, failed_retries: 0 });
+        res.json({ ok: true, message: "已停止自動扣款,之後不會再扣款。", new_status: sub.status, expires_at: sub.expiresAt });
         return;
       }
 
