@@ -349,7 +349,7 @@ const SRS = (() => {
             : `<div class="qmain">${item.w}</div>
           ${item.w!==item.r?'<div class="qsub">'+item.r+'</div>':''}
           <div class="srs-spk-row">${spkBtn(window.wordSpeakKey ? wordSpeakKey(item) : (item.r || item.w))}</div>
-          <div class="srs-hint">${t('srs_flip')}</div>`}
+          <div class="srs-hint">${t('srs_flip')}</div>${(typeMode() && item.m && item.m === item.w) ? '<div class="srs-hint" style="margin-top:8px">' + _E('這個字的中文和日文寫法一樣，所以這張用翻卡','Written the same in Chinese, so this one is a flip card') + '</div>' : ''}`}
         </div>
         <div class="srs-back" id="srsBack" style="display:none">
           <div class="qmain">${item.w}${(window.StudyPlan&&StudyPlan.pitchMark)?StudyPlan.pitchMark(item):''}</div>
