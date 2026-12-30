@@ -37,8 +37,9 @@ const HubGuide = (() => {
   }
   function chat(k) { tk('guide_char', { k: k }); location.href = 'speak-chat.html?ch=' + encodeURIComponent(k); }
   function jdToday() {
-    const rec = lsJson('jd_rec', {}), d = today(); let n = 0;
-    for (const k in rec) if (rec[k] && rec[k].last === d) n++;
+    // 刷題頁寫的 last 是「2026/12/30」(斜線、不補零),這裡的 today() 是「2026-12-30」→ 兩種都認(回饋 2026-12-30:刷了 60 題還是 0 / 5)
+    const rec = lsJson('jd_rec', {}), d = today(), x = new Date(), d2 = x.getFullYear() + '/' + (x.getMonth() + 1) + '/' + x.getDate(); let n = 0;
+    for (const k in rec) if (rec[k] && (rec[k].last === d || rec[k].last === d2)) n++;
     return n;
   }
   function zero() { try { return !ls('hg_skip_zero') && typeof _hubShowZero === 'function' && _hubShowZero(); } catch (e) { return false; } }
