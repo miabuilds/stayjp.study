@@ -189,9 +189,12 @@ const SRS = (() => {
     return String(x || '').normalize('NFKC').trim().replace(/[\s・･]/g, '')
       .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
   }
+  // 中文意思和日文寫法一模一樣的字:「看中文打日文」等於直接給答案 → 打字模式改成看漢字打讀音
+  function readOnly(item) { return !!(item && item.m && item.m === item.w && item.r && item.r !== item.w) && !listenMode(); }
   function isTypedRight(item, val) {
     const v = normJa(val); if (!v) return false;
-    return [item.w, item.r].filter(Boolean).some(c => {
+    // 中日同字的卡(三月、時間…)在打字模式是「看漢字打讀音」,照抄漢字不算(回饋 2026-12-30)
+    return (readOnly(item) ? [item.r] : [item.w, item.r]).filter(Boolean).some(c => {
       const n = normJa(c);
       return n === v || n.replace(/[〜~()（）]/g, '') === v;   // 「〜する」「（お）金」這類註記去掉再比
     });
@@ -229,6 +232,9 @@ const SRS = (() => {
     const top = L
       ? `<button type="button" class="srs-spk" style="margin:8px auto 0;padding:12px 22px;font-size:15px" onclick="event.stopPropagation();speak('${key.replace(/'/g, "\\'")}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg><span>${_E('再聽一次','Play again')}</span></button>
         <div style="font-size:12px;color:var(--tx2);margin-top:8px">${_E('聽發音，打出日文（假名就可以）→ Enter','Listen, then type it — kana is fine → Enter')}</div>`
+      : readOnly(item)
+      ? `<div class="qmain" style="margin-top:6px">${item.w}</div>
+        <div style="font-size:12px;color:var(--tx2);margin-top:4px">${item.c ? '［' + item.c + '］ ' : ''}${_E('和中文同字，請打出讀音（平假名）→ Enter','Same as the Chinese word — type its reading in hiragana → Enter')}</div>`
       : `<div class="srs-meaning" style="font-size:22px;font-weight:800;margin-top:6px">${C(item.m)}</div>
         <div style="font-size:12px;color:var(--tx2);margin-top:4px">${item.c ? '［' + item.c + '］ ' : ''}${_E('打出日文，漢字或假名都可以 → Enter','Type the Japanese — kanji or kana → Enter')}</div>
         <div class="srs-spk-row" style="margin-top:8px">${spkBtn(key, _E('聽發音（提示）', 'Hint: listen'))}</div>`;
@@ -281,7 +287,7 @@ const SRS = (() => {
       (right
         ? '<button class="qstart" style="margin-top:10px" onclick="SRS.nextTyped(true)">' + (cur + 1 >= queue.length ? _E('看結果 →','Results →') : _E('下一題 →','Next →')) + '</button>'
         : '<div style="margin-top:10px;font-size:13px;font-weight:700;color:var(--ac)"><span id="srsRetypeTip">' + _E('照著打一次', 'Type it once') + '</span> <span id="srsRetypeProg" style="color:var(--tx2);font-weight:600">0 / ' + RETYPE_NEED + '</span></div>' +
-          '<input id="srsRetypeIn" class="srs-type-in" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="' + E(item.w) + '" onkeydown="if(event.key===\'Enter\'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();SRS.checkRetype();}" oncompositionstart="this.dataset.c=1" oncompositionend="this.dataset.c=\'\'">' +
+          '<input id="srsRetypeIn" class="srs-type-in" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="' + E(readOnly(item) ? item.r : item.w) + '" onkeydown="if(event.key===\'Enter\'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();SRS.checkRetype();}" oncompositionstart="this.dataset.c=1" oncompositionend="this.dataset.c=\'\'">' +
           '<div style="display:flex;gap:8px;margin-top:8px"><button class="qstart" style="margin:0;width:auto;flex:1 1 0" onclick="SRS.checkRetype()">' + _E('送出','Check') + '</button>' +
           '<button class="qstart" style="margin:0;width:auto;flex:0 0 92px;background:none;color:var(--tx2);border:1px solid var(--bd,#ddd)" onclick="SRS.nextTyped(false)">' + _E('跳過','Skip') + '</button></div>');
     if (!right) { const ri = document.getElementById('srsRetypeIn'); if (ri) setTimeout(() => { try { ri.focus(); } catch (e) {} }, 80); }
@@ -339,7 +345,7 @@ const SRS = (() => {
     const item = queue[cur];
     const itemLv = item.level || lvl;
     const st = getStats(itemLv);
-    if (listenMode() || (typeMode() && item.m && item.m !== item.w)) return renderTyped(item, itemLv, st);
+    if (listenMode() || (typeMode() && item.m && (item.m !== item.w || readOnly(item)))) return renderTyped(item, itemLv, st);
     const cfHint = window.sameReadingHint ? window.sameReadingHint(item) : '';
     document.getElementById('quizBox').innerHTML = headerHtml(item, itemLv) + `
       <div class="srs-card" id="srsCard" onclick="SRS.flip()">
