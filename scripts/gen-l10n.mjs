@@ -406,7 +406,8 @@ function unitsDrillTrans() {
 const DRILLTRANS_SYS = lang => baseRules(lang) + `
 
 Each input: {q: a Japanese sentence (【】 marks the tested word, (　) a blank to be filled by option o[a]), o, a, zh: Chinese translation, en?: English translation}.
-Output: {id: translation of the full sentence in the target language}. Mark the translated tested word with 【】 the same way; if the sentence has a blank, translate it as completed with the correct option.`;
+Output: {id: translation of the full sentence in the target language}. Mark the translated tested word with 【】 the same way; if the sentence has a blank, translate it as completed with the correct option.
+Reading passages (q contains 【問い】): translate the whole passage, then a blank line (\\n\\n), then the question line prefixed with the target-language word for "Question" in 【】 (e.g. 【질문】/【Câu hỏi】/【Pertanyaan】/【คำถาม】). Translate everything — leave no Japanese sentences untranslated — and never include the answer or the options.`;
 
 // 文章
 function unitsArticles(lang) {

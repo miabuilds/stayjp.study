@@ -41,7 +41,8 @@ You get a JSON object: id -> { ja: the Japanese sentence, zh: an existing Chines
 Translate the JAPANESE into natural English. Use the Chinese only to resolve ambiguity — never translate the Chinese itself.
 
 - The sentence may contain a blank written as ( ) or 【...】 — keep that marker in the same place in the English.
-- Natural everyday English, one sentence, no explanation.
+- Natural everyday English, no explanation. Single sentences stay one sentence.
+- Reading passages (the Japanese contains 【問い】): translate the whole passage, then a blank line, then the question as "【Question】...". Keep line breaks as \\n in the JSON string. Never include the answer.
 - Output ONLY a JSON object mapping id -> English sentence. No markdown fence, no commentary.`;
 
 const todo = Q.filter(q => ZH[q.id] && !done[q.id]).slice(0, LIMIT || undefined);
